@@ -1,5 +1,5 @@
 // app.js: decides which page is showing and starts the 3D views when they are needed.
-import { Flight } from './home.js';
+import { Flight } from './home.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const top = $('.top'), home = $('#home'), pages = $$('.page'), title = document.title; let flight = null, open = null, back = 0;
@@ -13,7 +13,7 @@ function show(first) {
     if (!open && page) back = scrollY;
     if (open) { open.hidden = true; open.close?.(); }
     home.hidden = !!page; if (flight) flight.paused = !!page;
-    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js').then(m => { if (open === page) page.close = m.open(page, gl); }); }
+    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=5').then(m => { if (open === page) page.close = m.open(page, gl); }); }
     else { document.title = title; if (!flight && gl) startFlight(); }
     open = page || null;
   }

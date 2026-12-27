@@ -1,7 +1,7 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm } from './viewer.js';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js';
-import { cpuModel, CPU, otaModel, OTA, OTAC } from './models.js';
+import { Explorer, calm } from './viewer.js?v=5';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=5';
+import { cpuModel, CPU, otaModel, OTA, OTAC } from './models.js?v=5';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local wires', ['li1', 'licon'], 'li1'], ['Transistor gates', ['poly'], 'poly'], ['Silicon', ['diff', 'tap', 'nwell'], 'diff']];

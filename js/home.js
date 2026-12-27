@@ -1,7 +1,7 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js';
-import { makeView, spread, flight, scaleBar, small, calm, BG } from './viewer.js';
-import { Life, LifeOnChip } from './live.js';
+import { loadChip, hex, smooth } from './chip.js?v=5';
+import { makeView, spread, flight, scaleBar, small, calm, BG } from './viewer.js?v=5';
+import { Life, LifeOnChip } from './live.js?v=5';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const WHITE = [.93, 1, .97], MINT = [.45, 1, .80], GOLD = [1, .78, .36];
@@ -79,15 +79,16 @@ export class Flight {
     for (const m of this.marks) { const show = Math.abs(this.k - m.k) < .16 && this.root.classList.contains('ready'); m.el.classList.toggle('show', show); if (show) { const p = v.project(...m.at); m.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translateY(-50%)`; const left = (m.el.dataset.side === 'left' && p[0] > 190) || p[0] > w - 170; m.el.classList.toggle('left', left); if (left) m.el.style.transform += ' translateX(-100%)'; if (p[1] < 0 || p[1] > h) m.el.classList.remove('show'); } }
   }
   loop() {
-    let last = performance.now(), slow = 0;
+    let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr;
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused) return;
       const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7);
       if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520) this.life.load('Acorn'); } }
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
-      if (!(gap || moving || sway || this.dirty || Math.abs(this.turn - (this.turned || 0)) > .01)) return; this.turned = this.turn; this.dirty = false;
-      this.update(dt); if (this.view.render()) this.dirty = true; this.label(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
-      slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
+      if (!(gap || moving || sway || this.dirty || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }
+      moved = now; if (low) { this.view.dpr = low; low = 0; } this.turned = this.turn; this.dirty = false;
+      this.update(dt); const wait = this.view.render(); if (wait) this.dirty = true; this.label(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
+      if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }
 }

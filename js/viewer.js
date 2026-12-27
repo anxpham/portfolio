@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js';
-import { cpuPalette, otaPalette } from './models.js';
+import { ChipView, loadChip } from './chip.js?v=5';
+import { cpuPalette, otaPalette } from './models.js?v=5';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -40,7 +40,7 @@ export class Explorer {
   // o: { id, label, poster, url or layout, extra, map, view, min, spots: [{name, cam, lift, hide}], layers: [[name, [ids], colour]], ready, tap, name, tags }
   constructor(root, o) {
     this.root = root; this.o = o; this.live = null; this.lift = 0; root.className = 'viewer';
-    root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><div class="tags"></div>
+    root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><canvas class="veil" aria-hidden="true" hidden></canvas><div class="tags"></div>
       <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div><p class="hint">${matchMedia('(hover: none)').matches ? 'Swipe sideways to turn, pinch to zoom' : 'Drag to turn, right or wheel button to move, click and scroll to zoom'}</p>
       <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
       <div class="tools"><div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div>
@@ -64,9 +64,15 @@ export class Explorer {
   fail() { this.root.classList.add('flat'); this.bar.innerHTML = '<span>This browser can’t show the 3D view, so here is a still picture.</span>'; this.o.flat?.(); }
   close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); this.view?.free(); }
   pose(i) { const c = this.o.spots[i].cam; return { sx: 0, sy: 0, ...c, width: Math.max(c.width, c.h * this.cv.clientWidth / Math.max(1, this.cv.clientHeight)) }; } // both the width and the height must fit
-  goto(i) { const s = this.o.spots[i]; this.root.querySelectorAll('.spots button').forEach((b, k) => b.classList.toggle('on', k === i)); if (!this.view) return; this.o.leave?.(this, s); this.hideAll(s.hide || []); this.fly(this.pose(i), s.lift || 0);
+  goto(i) { const s = this.o.spots[i]; this.root.querySelectorAll('.spots button').forEach((b, k) => b.classList.toggle('on', k === i)); if (!this.view) return; const swap = this.part !== (s.cut || s.only ? s : null); if (swap) this.still(); this.part = s.cut || s.only ? s : null; this.o.leave?.(this, s); this.hideAll(s.hide || []); this.fly(this.pose(i), s.lift || 0);
+    // a part on its own replaces the chip, so fade across instead of flying through empty space
+    if (swap && !calm()) { const to = this.path.to; this.path.from = { ...to, width: to.width * 1.22, az: to.az + 9 }; this.path.ms = 1100; this.path.l0 = 0; this.view.alpha = this.goal.slice(); }
     // the exploded view cuts a block out of the chip and names each layer
     this.view.cut = s.cut || null; this.view.show?.(s.only || null); if (s.cut && !s.tags) this.namesOf(s.cut); else if (s.tags || this.cutTags) this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); }
+  still() { // hold the last picture until the next one is ready
+    const v = this.view, h = this.veil ??= this.root.querySelector('.veil'); clearTimeout(this.veilEnd); v.render(); h.width = this.cv.width; h.height = this.cv.height; h.getContext('2d').drawImage(this.cv, 0, 0); h.className = 'veil'; h.hidden = false; this.held = performance.now();
+  }
+  reveal() { this.held = 0; this.veil.classList.add('gone'); this.veilEnd = setTimeout(() => { this.veil.hidden = true; }, 400); }
   namesOf(cut) { this.tags(this.o.layers.map(([n, ids, c]) => ({ at: () => { const z = this.view.z(this.view.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
   hideAll(list) { this.o.layers.forEach((_, i) => { const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
   toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; for (const n of this.o.layers[i][1]) this.goal[this.view.L.index[n]] = on ? 1 : 0; this.draw(); if (this.o.map) { clearTimeout(this.later); this.later = setTimeout(() => this.repaint(), 250); } }
@@ -109,16 +115,18 @@ export class Explorer {
   tags(list) { const box = this.root.querySelector('.tags'); box.innerHTML = ''; this.tagList = list.map(t => { const el = document.createElement('span'); el.innerHTML = t.html; if (t.cls) el.className = t.cls; box.append(el); return { ...t, el }; }); this.draw(); return this.tagList; }
   draw() { this.dirty = true; }
   loop() {
-    let last = performance.now(), slow = 0; const levels = this.o.lift === 0 ? 0 : 6;
+    let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr; const levels = this.o.lift === 0 ? 0 : 6;
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), v = this.view; last = now; if (!this.seen || document.hidden) return;
       let go = this.dirty;
       if (this.path) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t; this.slide.value = this.lift; if (p.t >= 1) this.path = null; go = true; }
       if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
-      v.lift = this.lift * v.cam.width * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true; if (!go) return;
-      this.dirty = false; if (v.render()) this.dirty = true; if (!this.ruler.hidden) scaleBar(this.ruler, v);
+      v.lift = this.lift * v.cam.width * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true;
+      // while it moves the picture may get coarser to stay smooth; once it rests, draw it sharp again
+      if (!go) { if (v.dpr < full && now - moved > 250) { low = v.dpr; v.dpr = full; v.render(); } return; } moved = now; if (low) { v.dpr = low; low = 0; }
+      this.dirty = false; const wait = v.render(); if (wait) this.dirty = true; if (this.held && (!wait || now - this.held > 1500)) this.reveal(); if (!this.ruler.hidden) scaleBar(this.ruler, v);
       if (this.tagList) for (const t of this.tagList) { const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)); t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${t.cls === 'side' ? '14px,-50%' : '-50%,-100%'})`; }
-      slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; }
+      if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; }
     }; this.raf = requestAnimationFrame(tick); this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv);
   }
 }
