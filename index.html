@@ -8,7 +8,7 @@
 <meta name="description" content="An Pham designs digital chips at the University of Washington. Turn his real chip layouts around in 3D and fly from the whole die down to one transistor.">
 <meta property="og:title" content="An Pham, digital chip design">
 <meta property="og:description" content="Real chip layouts in 3D, from the whole die down to one transistor.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230b1614'/%3E%3Cpath d='M12 5h7v7h-7zM19 12h7v7h-7zM5 19h7v7H5zM12 19h7v7h-7zM19 19h7v7h-7z' fill='%238df5d0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23171717'/%3E%3Cpath d='M12 5h7v7h-7zM19 12h7v7h-7zM5 19h7v7H5zM12 19h7v7h-7zM19 19h7v7h-7z' fill='%238df5d0'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
@@ -208,7 +208,9 @@
 <div class="wrap">
   <section class="part two"><h2>How it works</h2><div>
     <p>Each bit is a flip-flop with a small switch in front of it. When its word is chosen for writing, the switch lets the new value in. Otherwise it feeds the stored value back, and the bit keeps what it has. That takes 42 transistors per bit.</p>
-    <p>Sixteen bits side by side share a clock and a write signal and make a word. Thirteen words make the array. Two sets of switches pick the words to read, and a decoder on the edge picks the word to write. My teammates designed those two parts, and we drew all three to line up with almost no wiring in between.</p>
+    <p>Sixteen bits side by side share a clock and a write signal and make a word. Thirteen words make the array. My teammates designed the parts that read and write it, and we drew all three to line up with almost no wiring in between.</p>
+    <p><b>Read mux.</b> Each bit column has a tall, thin mux beside it that picks one of the 13 words for each read port. It is built from two-way switches: pairs of transmission gates, stacked in layers until one value is left. Each word enters at the same height as its bits.</p>
+    <p><b>Write decoder.</b> One gate for each word runs down the left edge. It checks the four address bits and the write signal, and switches on only for its own word. When the write signal is off, no word is selected, so nothing changes. The buttons under the 3D view show each part on its own.</p>
   </div></section>
   <section class="part two"><h2>Fixing the clock</h2><div>
     <p>The circuit passed its test at 1 GHz as a drawing. Once the real wires were included, 238 reads came back wrong. One clock signal had to drive all 208 flip-flops, and it was too weak to do it in time.</p>

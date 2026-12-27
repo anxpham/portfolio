@@ -45,8 +45,8 @@ float cov(vec2 p, int k, float lod){
 }
 uniform float uRoom;                // 0: dark studio, 1: a bright white room
 vec3 studio(vec3 d){
-  vec3 c = mix(vec3(.020,.030,.030), vec3(.17,.21,.21), smoothstep(-.3, 1., d.z));
-  c = mix(c, mix(vec3(.30,.33,.33), vec3(.86,.90,.90), smoothstep(-.2, .9, d.z)), uRoom * .62);
+  vec3 c = mix(vec3(.027), vec3(.20), smoothstep(-.3, 1., d.z));
+  c = mix(c, mix(vec3(.32), vec3(.89), smoothstep(-.2, .9, d.z)), uRoom * .62);
   c += vec3(1.,.94,.85) * 2.1 * smoothstep(.72, .97, dot(d, normalize(vec3(-.30,.66,.62))));
   c += vec3(.60,.84,.98) * .85 * smoothstep(.80, .97, dot(d, normalize(vec3(.86,.22,.46))));
   c += vec3(1.,.74,.52) * .40 * smoothstep(.45, .95, dot(d, normalize(vec3(-.25,-.92,.28))));
@@ -152,7 +152,7 @@ void main(){
     vec2 h = (uDie.zw - uDie.xy) * .5, q = vP.xy - (uDie.xy + uDie.zw) * .5;
     vec2 a = abs(q - uSoft * vec2(.55, -.42)) - h, b = abs(q) - h;
     float d = length(max(a, 0.)) + min(max(a.x, a.y), 0.), e = length(max(b, 0.));
-    o = vec4(0, .03, .025, uFade * (.42 * exp(-max(d, 0.) / uSoft) * (1. - smoothstep(2.2, 4.2, d / uSoft)) + .30 * exp(-e / (uSoft * .16)))); return;
+    o = vec4(0, 0, 0, uFade * (.42 * exp(-max(d, 0.) / uSoft) * (1. - smoothstep(2.2, 4.2, d / uSoft)) + .30 * exp(-e / (uSoft * .16)))); return;
   }
   vec3 V = normalize(uEye - vP), N = vec3(0,0,1);
   float ao, sh; occlusion(vP, ao, sh);
@@ -192,7 +192,7 @@ void main(){
     float halo = exp(-max(d, 0.) / (vPad * .26)) * .55 * (1. - smoothstep(vPad * .7, vPad, d)) * (1. - core);
     o = vec4(vC.rgb * (core * 1.05 + halo), core * .85) * vC.a;
   } else {                                  // an outline with a light fill
-    float edge = 1. - smoothstep(px * .4, px * 1.6, abs(d));
+    float edge = 1. - smoothstep(px * .9, px * 2.1, abs(d));
     float a = max(edge, step(d, 0.) * .14) * vC.a;
     o = vec4(vC.rgb * a, a);
   }
@@ -264,12 +264,17 @@ class Layout {
   // Boxes of one tile, sorted from the top layer down. kind: 'wires' (routing and vias) or 'gates'.
   expand(t, kind, keep) {
     const nl = this.layers.length, count = new Uint32Array(nl), jobs = [];
-    const more = kind === 'wires' ? this.tilePieces[t] : [];
-    if (kind === 'wires') for (const [l, s, n] of this.tileWires[t]) if (keep(l)) { count[l] += n; jobs.push([0, l, s, n]); }
+    const bare = kind !== 'wires' || (this.only && !this.only.wires), more = bare ? [] : this.tilePieces[t];
+    if (!bare) for (const [l, s, n] of this.tileWires[t]) if (keep(l)) { count[l] += n; jobs.push([0, l, s, n]); }
     for (let i = 0; i < more.length; i += 5) if (keep(more[i])) count[more[i]]++;
     for (const [c, f, s, n] of this.tileRuns[t]) {
-      const cell = this.cells[c], gate = !/_PR|VIA/.test(cell.name);
+      const cell = this.cells[c], gate = !/_PR|VIA/.test(cell.name); if (this.only && (!gate || !this.only.cells.test(cell.name))) continue;
       if (gate !== (kind === 'gates')) continue;
+      if (this.only?.rects) { // keep just the copies whose middle lies in one of the chosen spots
+        const [mx, my] = this.middle(cell), S = this.tile, tx = (t % this.nt) * S, ty = Math.floor(t / this.nt) * S, u = this.unit;
+        for (let i = s; i < s + n; i++) { const x = (tx + this.ix[i] + (f & 1 ? -mx : mx)) * u, y = (ty + this.iy[i] + (f >> 1 ? -my : my)) * u; if (this.only.rects.some(r => x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3])) for (const [l, o, m] of cell.runs) if (keep(l)) { count[l] += m; jobs.push([1, l, i, 1, o, m, f]); } }
+        continue;
+      }
       for (const [l, o, m] of cell.runs) if (keep(l)) { count[l] += n * m; jobs.push([1, l, s, n, o, m, f]); }
     }
     const start = new Uint32Array(nl + 1); let sum = 0;
@@ -290,6 +295,11 @@ class Layout {
     for (let i = 0; i < more.length; i += 5) { const l = more[i]; if (!keep(l)) continue; const q = at[l]++ * 5; F[q] = more[i + 1]; F[q + 1] = more[i + 2]; F[q + 2] = more[i + 3]; F[q + 3] = more[i + 4]; F[q + 4] = l; }
     const range = []; for (let l = 0; l < nl; l++) range.push([start[l], count[l]]);
     return { data: F, n: sum, range };
+  }
+  middle(cell) {                                 // the middle of a cell, from its own silicon and wires
+    if (cell.mid) return cell.mid; let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    for (const [, o, m] of cell.runs) for (let i = o; i < o + m; i++) { a = Math.min(a, this.lx[i]); b = Math.min(b, this.ly[i]); c = Math.max(c, this.lx[i] + this.lw[i]); d = Math.max(d, this.ly[i] + this.lh[i]); }
+    return cell.mid = [(a + c) / 2, (b + d) / 2];
   }
   // The gate under a point, in um.
   cellAt(x, y) {
@@ -320,12 +330,12 @@ const norm = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l,
 export class ChipView {
   // opts: palette {layer: [colour, metalness]}, slices [layers that cast shadows], bg, top [layers always drawn]
   constructor(canvas, layout, opts) {
-    this.cv = canvas; this.L = layout; this.o = opts;
+    this.cv = canvas; this.L = layout; this.o = opts; layout.only = null;
     const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('This browser has no WebGL2');
     this.W = layout.size[0]; this.H = layout.size[1];
     this.cam = { x: this.W / 2, y: this.H / 2, z: 0, width: this.W * 1.5, az: -30, el: 50 };
-    this.lift = 0; this.off = layout.layers.map(() => 0); this.alpha = layout.layers.map(() => 1); this.vis = layout.layers.map(() => 1); this.dim = 1; this.glowAmt = 0; this.mapFade = 1; this.room = 0; this.bg = hex(opts.bg); this.cut = null;
+    this.lift = 0; this.off = layout.layers.map(() => 0); this.alpha = layout.layers.map(() => 1); this.vis = layout.layers.map(() => 1); this.dim = 1; this.glowAmt = 0; this.mapFade = 1; this.room = opts.room ?? 0; this.bg = hex(opts.bg); this.cut = null;
     this.names = layout.layers.map(l => l[0]);
     this.slices = opts.slices.map(n => layout.index[n]);
     this.topSet = new Set((opts.top || []).map(n => layout.index[n]));
@@ -392,7 +402,7 @@ export class ChipView {
     const gl = this.gl, c = this.cam, far = this.usesMap();
     let S = Math.min(Math.max(c.width * 1.9, 3), Math.max(this.W, this.H) * 1.12); S = 2 ** (Math.ceil(Math.log2(S) * 2) / 2);
     const step = S / 8, cx = Math.round(c.x / step) * step, cy = Math.round(c.y / step) * step;
-    const key = [S, cx, cy, far, this.vis.join(''), this.cut].join(); if (this.win?.key === key && !this.fresh) return; this.fresh = false;
+    const key = [S, cx, cy, far, !!this.L.only, this.vis.join(''), this.cut].join(); if (this.win?.key === key && !this.fresh) return; this.fresh = false;
     const N = this.covN, x = cx - S / 2, y = cy - S / 2, texel = S / N; this.win = { key, x, y, S, texel };
     const { p, u } = this.prog.cov; gl.useProgram(p); gl.viewport(0, 0, N, N); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.CULL_FACE);
     gl.uniform1f(u.uUnit, this.L.unit); this.cutTo(u); gl.uniform4f(u.uWin, x, y, 1 / S, 1 / S); gl.uniform1f(u.uTexel, texel);
@@ -400,7 +410,7 @@ export class ChipView {
     this.slices.forEach((l, k) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.covFbo[k]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (!this.vis[l]) return;
-      if (this.topSet.has(l)) { gl.uniform2f(u.uTile, 0, 0); this.drawLayers(this.top, l, l, 4, gl.TRIANGLE_STRIP); return; }
+      if (this.topSet.has(l)) { if (this.L.only) return; gl.uniform2f(u.uTile, 0, 0); this.drawLayers(this.top, l, l, 4, gl.TRIANGLE_STRIP); return; }
       if (far) return;
       for (const t of tiles) { gl.uniform2f(u.uTile, (t % this.L.nt) * this.L.tile * this.L.unit, Math.floor(t / this.L.nt) * this.L.tile * this.L.unit);
         for (const kind of ['wires', 'gates']) { const e = this[kind].get(t); if (e) this.drawLayers(e, l, l, 4, gl.TRIANGLE_STRIP); } }
@@ -412,7 +422,7 @@ export class ChipView {
     for (let j = Math.max(0, Math.floor((y0 - m) / T)); j <= Math.min(n - 1, Math.floor(y1 / T)); j++) for (let i = Math.max(0, Math.floor((x0 - m) / T)); i <= Math.min(n - 1, Math.floor(x1 / T)); i++) o.push(j * n + i);
     return o;
   }
-  usesMap() { return !!this.map && this.cam.width > this.o.mapFrom * 1.02; }
+  usesMap() { return !!this.map && !this.L.only && this.cam.width > this.o.mapFrom * 1.02; }
 
   // ---- a flat picture of the full chip for the far view, painted once from the same boxes
   *bakeMap(N = 4096) {
@@ -425,7 +435,7 @@ export class ChipView {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = i * w, y = j * w, tiles = this.tilesIn(x - 20, y - 20, x + w, y + w);
       this.budget = 1e9; const es = []; for (const t of tiles) { es.push([t, this.tileOf('wires', t)]); if (es.length % 4 === 0) yield (j * n + i) / (n * n); }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, B, B); const b = this.o.mapBase || [.10, .15, .15]; gl.clearColor(b[0], b[1], b[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, B, B); const b = this.o.mapBase || [.14, .14, .14]; gl.clearColor(b[0], b[1], b[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
       const { p, u } = this.flat ??= this.build(VS_BOX, `#version 300 es
 precision highp float; in vec3 vP; in float vL; uniform vec4 uCol[17]; uniform vec4 uZ[17]; out vec4 o;
 void main(){ int L = int(vL + .5); o = vec4(sqrt(uCol[L].rgb) * mix(.62, 1., smoothstep(1.2, 3.7, uZ[L].y)), 1.); }`);
@@ -440,11 +450,11 @@ void main(){ int L = int(vL + .5); o = vec4(sqrt(uCol[L].rgb) * mix(.62, 1., smo
     gl.deleteFramebuffer(ms); gl.deleteRenderbuffer(rb); gl.deleteRenderbuffer(db); gl.deleteFramebuffer(partF); gl.deleteTexture(part); gl.deleteFramebuffer(out);
     if (this.map) gl.deleteTexture(this.map); this.map = map; this.mapRect = [0, 0, S, S]; this.win = null;
   }
-  cutTo(u, off) { this.gl.uniform4f(u.uCut, ...(!off && this.cut || [-1e5, -1e5, 1e5, 1e5])); }
+  cutTo(u, off, base) { this.gl.uniform4f(u.uCut, ...(!off && (base || !this.L.only) && this.cut || [-1e5, -1e5, 1e5, 1e5])); }
   setLayers(u, flat, only) {                     // only: draw just the layers fading at this strength
     const n = 17, Z = new Float32Array(n * 4), C = new Float32Array(n * 4);
     this.L.layers.forEach((a, l) => { const [z0, z1] = flat ? [a[1], a[2]] : this.z(l), [c, m] = this.o.palette[a[0]] || ['#888888', 0], k = this.slices.indexOf(l); const show = (flat && this.mapVis ? this.mapVis : this.vis)[l] && (flat || (only === undefined ? this.alpha[l] >= .999 : Math.abs(this.alpha[l] - only) < .001)); Z.set([z0, z1, show ? 1 : 0, k], l * 4); C.set([...srgb(c), m], l * 4); });
-    Z.set([-(this.cut ? (this.cut[2] - this.cut[0]) * .13 : this.o.slab ?? 0), -.05, this.o.slab && only === undefined ? 1 : 0, -1], 64); C.set([...srgb(this.o.silicon || '#1b2624'), .35], 64);
+    Z.set([-this.thick(), -.05, this.o.slab && only === undefined ? 1 : 0, -1], 64); C.set([...srgb(this.o.silicon || '#4a4a4a'), .35], 64);
     this.cutTo(u, flat); this.gl.uniform4fv(u.uZ, Z); if (u.uCol) this.gl.uniform4fv(u.uCol, C);
   }
   setLight(u) {
@@ -497,10 +507,16 @@ void main(){ int L = int(vL + .5); o = vec4(sqrt(uCol[L].rgb) * mix(.62, 1., smo
   free() { this.lost = true; this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
   resize() { const w = Math.round(this.cv.clientWidth * this.dpr), h = Math.round(this.cv.clientHeight * this.dpr); if (w && h && (this.cv.width !== w || this.cv.height !== h)) { this.cv.width = w; this.cv.height = h; } }
 
+  // draw one kind of part by itself: only = { cells: /name/, wires: true or false }, or null for everything
+  show(only) {
+    if (this.L.only === only) return; this.L.only = only; const gl = this.gl;
+    for (const m of [this.wires, this.gates]) { for (const e of m.values()) { gl.deleteBuffer(e.b); gl.deleteVertexArray(e.vao); } m.clear(); } this.win = null; this.fresh = true;
+  }
+  thick() { return this.cut ? Math.min(this.cut[2] - this.cut[0], this.cut[3] - this.cut[1]) * .13 : this.o.slab ?? 0; }
   drawShadow(vp) {
-    const gl = this.gl, { p, u } = this.prog.plane, d = this.o.die || [0, 0, this.W, this.H], m = this.W * .9; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); this.setLight(u); gl.bindVertexArray(this.empty);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white); gl.uniform1i(u.uMap, 2); gl.uniform1f(u.uMapOn, 2); gl.uniform1f(u.uFade, this.room); gl.uniform4f(u.uDie, ...d); gl.uniform1f(u.uSoft, this.o.slab * 1.25);
-    gl.uniform4f(u.uRect, d[0] - m, d[1] - m, d[2] + m, d[3] + m); gl.uniform1f(u.uPz, -this.o.slab); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); gl.disable(gl.BLEND);
+    const gl = this.gl, { p, u } = this.prog.plane, d = this.cut || this.o.die || [0, 0, this.W, this.H], h = this.thick(), m = Math.max(d[2] - d[0], d[3] - d[1]) * .9; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); this.setLight(u); gl.bindVertexArray(this.empty);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white); gl.uniform1i(u.uMap, 2); gl.uniform1f(u.uMapOn, 2); gl.uniform1f(u.uFade, this.room); gl.uniform4f(u.uDie, ...d); gl.uniform1f(u.uSoft, h * 1.25);
+    gl.uniform4f(u.uRect, d[0] - m, d[1] - m, d[2] + m, d[3] + m); gl.uniform1f(u.uPz, -h); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); gl.disable(gl.BLEND);
   }
   render() {
     if (this.lost) return; const gl = this.gl, L = this.L, nl = L.layers.length; this.frame++; this.budget = this.o.budget || 5; this.resize();
@@ -510,7 +526,7 @@ void main(){ int L = int(vL + .5); o = vec4(sqrt(uCol[L].rgb) * mix(.62, 1., smo
     const xs = corners.map(p => p ? clamp(p[0], c.x - R, c.x + R) : c.x + R * Math.sign(Math.sin(-c.az * Math.PI / 180) || 1)), ys = corners.map(p => p ? clamp(p[1], c.y - R, c.y + R) : c.y + R * Math.sign(Math.cos(c.az * Math.PI / 180) || 1));
     const box = [Math.min(...xs, c.x - c.width * .5), Math.min(...ys, c.y - c.width * .5), Math.max(...xs, c.x + c.width * .5), Math.max(...ys, c.y + c.width * .5)];
     const near = t => Math.hypot(((t % L.nt) + .5) * u0 - this.eye[0], (Math.floor(t / L.nt) + .5) * u0 - this.eye[1]);
-    const geo = !this.map || c.width < this.o.mapFrom * 1.02, showGates = c.width < (this.o.gatesFrom || 1e9);
+    const geo = !this.map || L.only || c.width < this.o.mapFrom * 1.02, showGates = L.only || c.width < (this.o.gatesFrom || 1e9);
     const tiles = geo ? this.tilesIn(...box).sort((a, b) => near(a) - near(b)) : [], wires = [], gates = [];
     for (const t of tiles) { const e = this.tileOf('wires', t); if (e) wires.push([t, e]); }
     if (showGates) for (const t of tiles) { const e = this.tileOf('gates', t); if (e) gates.push([t, e]); }
@@ -520,20 +536,20 @@ void main(){ int L = int(vL + .5); o = vec4(sqrt(uCol[L].rgb) * mix(.62, 1., smo
     if (this.o.slab && this.room > .01) this.drawShadow(vp);
     // wires and gates
     const { p, u } = this.prog.box; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uUnit, L.unit); this.setLayers(u); this.setLight(u); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uNear, 1 - smooth(20, 90, c.width));
-    if (this.o.slab) { gl.uniform2f(u.uTile, 0, 0); this.slab ??= this.upload({ data: new Float32Array([...(this.o.die || [0, 0, this.W, this.H]).map(v => v / L.unit), 16]), n: 1, range: [[0, 1]] }); this.bindRange(this.slab, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 16, 1); }
-    if (this.top) { gl.uniform2f(u.uTile, 0, 0); this.drawLayers(this.top, 0, nl - 1, 16, gl.TRIANGLE_STRIP); }
+    if (this.o.slab) { gl.uniform2f(u.uTile, 0, 0); this.slab ??= this.upload({ data: new Float32Array([...(this.o.die || [0, 0, this.W, this.H]).map(v => v / L.unit), 16]), n: 1, range: [[0, 1]] }); this.cutTo(u, false, true); this.bindRange(this.slab, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 16, 1); this.cutTo(u); }
+    if (this.top && !L.only) { gl.uniform2f(u.uTile, 0, 0); this.drawLayers(this.top, 0, nl - 1, 16, gl.TRIANGLE_STRIP); }
     const lowest = c.width > (this.o.fineBelow || 1e9) ? L.index[this.o.fineFrom] : 0;
     for (const [t, e] of wires) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.drawLayers(e, 0, nl - 1, 16, gl.TRIANGLE_STRIP); }
     for (const [t, e] of gates) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.drawLayers(e, lowest, nl - 1, 16, gl.TRIANGLE_STRIP); }
     this.fading = () => { const some = [...new Set(this.alpha.filter((a, l) => this.vis[l] && a > .01 && a < .999))]; if (!some.length) return;
       const { p, u } = this.prog.box; gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.setLight(u);
-      for (const a of some) { this.setLayers(u, false, a); gl.uniform1f(u.uFade, a); if (this.top) { gl.uniform2f(u.uTile, 0, 0); this.drawLayers(this.top, 0, nl - 1, 16, gl.TRIANGLE_STRIP); }
+      for (const a of some) { this.setLayers(u, false, a); gl.uniform1f(u.uFade, a); if (this.top && !L.only) { gl.uniform2f(u.uTile, 0, 0); this.drawLayers(this.top, 0, nl - 1, 16, gl.TRIANGLE_STRIP); }
         for (const [t, e] of [...wires, ...gates]) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.drawLayers(e, 0, nl - 1, 16, gl.TRIANGLE_STRIP); } }
       gl.disable(gl.BLEND); };
     // silicon, then the far picture on top of it
     const P = this.prog.plane; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, vp); this.setLight(P.u); gl.bindVertexArray(this.empty); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white); gl.uniform1i(P.u.uMap, 2);
-    gl.uniform3fv(P.u.uBase, srgb(this.o.silicon || '#1b2624')); gl.uniform1f(P.u.uMapOn, 0); gl.uniform1f(P.u.uFade, 1); gl.uniform4f(P.u.uRect, ...(this.cut || this.o.die || [0, 0, this.W, this.H])); gl.uniform1f(P.u.uPz, -.03); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (this.map) { const f = smooth(this.o.mapFrom * .55, this.o.mapFrom, c.width) * this.mapFade; if (f > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.u.uMapOn, 1); gl.uniform1f(P.u.uFade, f); gl.uniform4f(P.u.uRect, ...this.mapRect); gl.uniform1f(P.u.uPz, this.z(L.index[this.o.mapAt])[1]); if (f < 1) gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); } }
+    gl.uniform3fv(P.u.uBase, srgb(this.o.silicon || '#4a4a4a')); gl.uniform1f(P.u.uMapOn, 0); gl.uniform1f(P.u.uFade, 1); gl.uniform4f(P.u.uRect, ...(this.cut || this.o.die || [0, 0, this.W, this.H])); gl.uniform1f(P.u.uPz, -.03); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (this.map && !L.only) { const f = smooth(this.o.mapFrom * .55, this.o.mapFrom, c.width) * this.mapFade; if (f > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.u.uMapOn, 1); gl.uniform1f(P.u.uFade, f); gl.uniform4f(P.u.uRect, ...this.mapRect); gl.uniform1f(P.u.uPz, this.z(L.index[this.o.mapAt])[1]); if (f < 1) gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); } }
     this.fading();
     // lights and lines
     gl.enable(gl.BLEND); gl.depthMask(false); const view = [this.cv.width, this.cv.height];

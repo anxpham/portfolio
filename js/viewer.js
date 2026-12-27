@@ -3,23 +3,23 @@ import { ChipView, loadChip } from './chip.js';
 import { cpuPalette, otaPalette } from './models.js';
 
 export const PALETTE = {
-  nwell: ['#18211f', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
+  nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
   met1: ['#2a8fb5', 1], via: ['#c4cccd', 1], met2: ['#27b088', 1], via2: ['#c4cccd', 1], met3: ['#d6a02c', 1], via3: ['#c4cccd', 1], met4: ['#dc6a30', 1], via4: ['#c4cccd', 1], met5: ['#8c989b', 1],
   ndiff: ['#4fa884', 0], pdiff: ['#c9963a', 0], cont: ['#b7c1c3', 1], m1: ['#2a8fb5', 1], via1: ['#c4cccd', 1], m2: ['#27b088', 1], m3: ['#d6a02c', 1], m4: ['#dc6a30', 1], m5: ['#a3afb1', 1],
 };
-export const BG = '#0b1614';
+export const BG = '#f2f2f1';
 const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], bg: BG, mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
   liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
 const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], bg: BG, slab: 4, covSize: 2048,
   liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
-const step = names => Object.fromEntries(names.map((n, i) => [n, i])), silicon = '#22332f';
+const step = names => Object.fromEntries(names.map((n, i) => [n, i])), silicon = '#bdbdbb';
 const CPUM = { palette: cpuPalette, slices: ['line', 'stage', 'bus', 'reg', 'beam1', 'beam2'], bg: BG, slab: 1.6, silicon, covSize: 2048, liftGroup: { line: 0, stage: 0, bus: 0, reg: 0, post1: 0, post2: 0, beam1: 0, beam2: 0, taps: 0 } };
 const OTAM = { palette: otaPalette, slices: ['gate', 'wire1', 'wire2', 'rail', 'wire3', 'out', 'nsi', 'psi'], bg: BG, slab: 1.6, silicon, covSize: 2048, liftGroup: { ...step(['nsi', 'gate', 'pin', 'wire1', 'pin2', 'wire2', 'pin3', 'wire3']), psi: 0, rail: 5, out: 5 } };
 export const small = () => matchMedia('(max-width: 760px)').matches;
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function makeView(canvas, layout, over = {}) {
   const base = layout.index.met1 !== undefined ? SKY : layout.index.stage !== undefined ? CPUM : layout.index.nsi !== undefined ? OTAM : FREE, phone = small();
-  return new ChipView(canvas, layout, { ...base, maxDpr: phone ? 1.6 : 2, covSize: phone ? 1024 : base.covSize || 1024, ...over });
+  return new ChipView(canvas, layout, { ...base, room: .92, maxDpr: phone ? 1.6 : 2, covSize: phone ? 1024 : base.covSize || 1024, ...over });
 }
 // Run a long job a few milliseconds at a time so the page stays smooth.
 export const spread = (gen, onStep) => new Promise(res => { const go = () => { const t = performance.now(); let s; do { s = gen.next(); if (s.done) return res(); } while (performance.now() - t < 9); onStep?.(s.value); requestAnimationFrame(go); }; go(); });
@@ -41,7 +41,7 @@ export class Explorer {
   constructor(root, o) {
     this.root = root; this.o = o; this.live = null; this.lift = 0; root.className = 'viewer';
     root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><div class="tags"></div>
-      <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div><p class="hint">${matchMedia('(hover: none)').matches ? 'Swipe sideways to turn, pinch to zoom' : 'Drag to turn, click and scroll to zoom'}</p>
+      <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div><p class="hint">${matchMedia('(hover: none)').matches ? 'Swipe sideways to turn, pinch to zoom' : 'Drag to turn, right or wheel button to move, click and scroll to zoom'}</p>
       <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
       <div class="tools"><div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div>
       <label class="lift">Lift the layers <input type="range" min="0" max="1" step=".01" value="0"></label>
@@ -66,7 +66,7 @@ export class Explorer {
   pose(i) { const c = this.o.spots[i].cam; return { sx: 0, sy: 0, ...c, width: Math.max(c.width, c.h * this.cv.clientWidth / Math.max(1, this.cv.clientHeight)) }; } // both the width and the height must fit
   goto(i) { const s = this.o.spots[i]; this.root.querySelectorAll('.spots button').forEach((b, k) => b.classList.toggle('on', k === i)); if (!this.view) return; this.o.leave?.(this, s); this.hideAll(s.hide || []); this.fly(this.pose(i), s.lift || 0);
     // the exploded view cuts a block out of the chip and names each layer
-    this.view.cut = s.cut || null; if (s.cut) this.namesOf(s.cut); else if (s.tags || this.cutTags) this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); }
+    this.view.cut = s.cut || null; this.view.show?.(s.only || null); if (s.cut && !s.tags) this.namesOf(s.cut); else if (s.tags || this.cutTags) this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); }
   namesOf(cut) { this.tags(this.o.layers.map(([n, ids, c]) => ({ at: () => { const z = this.view.z(this.view.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
   hideAll(list) { this.o.layers.forEach((_, i) => { const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
   toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; for (const n of this.o.layers[i][1]) this.goal[this.view.L.index[n]] = on ? 1 : 0; this.draw(); if (this.o.map) { clearTimeout(this.later); this.later = setTimeout(() => this.repaint(), 250); } }
@@ -78,11 +78,13 @@ export class Explorer {
   clampW(w) { return Math.min(this.view.W * 2.2, Math.max(this.o.min || 1, w)); }
   full() { if (document.fullscreenElement) document.exitFullscreen(); else if (this.root.classList.contains('wide')) this.root.classList.remove('wide'); else { const wide = () => this.root.classList.add('wide'); try { (this.root.requestFullscreen?.() || Promise.reject()).catch(wide); } catch { wide(); } } setTimeout(this.wake, 250); }
   controls() {
+    this.cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // no auto-scroll when the wheel is pressed
+    this.cv.addEventListener('auxclick', e => e.preventDefault());
     const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } };
     cv.addEventListener('pointerdown', e => { if (!this.view) return; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
     cv.addEventListener('pointermove', e => {
       const v = this.view; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
-      if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1]; if (e.shiftKey || e.buttons === 2) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
+      if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1]; if (e.shiftKey || e.buttons & 6) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
       else { const o = [...P].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(q[0] - o[0], q[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]); this.pan((p[0] - q[0]) / 2 * per, (p[1] - q[1]) / 2 * per); this.zoomAt((p[0] + o[0]) / 2, (p[1] + o[1]) / 2, d0 / Math.max(20, d1)); }
       P.set(e.pointerId, p); this.draw();
     });

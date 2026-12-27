@@ -1,6 +1,7 @@
 // live.js lights up the layouts. Each class turns a small simulation into lights at real places on a chip.
 
 const MINT = [.45, 1, .80], PALE = [.78, 1, .93], WARM = [1, .62, .30];
+const INK = [.02, .50, .38], RUST = [.72, .36, .08];                          // lines, which must show on a light ground
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 
 // ---------------------------------------------------------------- Conway's Game of Life, 32 x 32, dead border
@@ -48,12 +49,12 @@ export class LifeOnChip {
   }
   draw(strength = 1) {
     const F = this.q.data, g = this.life.glow, near = this.v.cam.width < 190, idle = .035 * this.unfold;
-    for (let i = 0, k = 0; i < 1024; i++, k += 9) { const p = this.place(i), a = g[i] * strength; F[k] = p[0]; F[k + 1] = p[1]; F[k + 2] = p[3] / 2; F[k + 3] = p[4] / 2; F[k + 4] = MINT[0]; F[k + 5] = MINT[1]; F[k + 6] = MINT[2]; F[k + 7] = Math.max(a * (near ? .95 : 1), idle * 2); F[k + 8] = p[2]; }
+    for (let i = 0, k = 0; i < 1024; i++, k += 9) { const p = this.place(i), a = g[i] * strength; F[k] = p[0]; F[k + 1] = p[1]; F[k + 2] = p[3] / 2; F[k + 3] = p[4] / 2; F[k + 4] = MINT[0] + (INK[0] - MINT[0]) * this.unfold; F[k + 5] = MINT[1] + (INK[1] - MINT[1]) * this.unfold; F[k + 6] = MINT[2] + (INK[2] - MINT[2]) * this.unfold; F[k + 7] = Math.max(a * (near ? .95 : 1), idle * 2); F[k + 8] = p[2]; }
     this.q.through = !near; this.q.hidden = !!this.v.cut; this.v.touchQuads('glow'); this.v.glowAmt = 1.7 * strength * (1 - this.unfold);
     const on = this.threads > .002; this.v.lines.threads.hidden = !on;
-    if (on) { const T = this.ln, d = this.life.d; for (let i = 0, k = 0; i < 1024; i++, k += 10) { const p = this.place(i), a = (.05 + .42 * g[i]) * this.threads; T[k] = d.x[i]; T[k + 1] = d.y[i]; T[k + 2] = 3.8; T[k + 3] = p[0]; T[k + 4] = p[1]; T[k + 5] = p[2]; T[k + 6] = MINT[0]; T[k + 7] = MINT[1]; T[k + 8] = MINT[2]; T[k + 9] = a; } this.v.touchLines('threads'); }
+    if (on) { const T = this.ln, d = this.life.d; for (let i = 0, k = 0; i < 1024; i++, k += 10) { const p = this.place(i), a = (.07 + .55 * g[i]) * this.threads; T[k] = d.x[i]; T[k + 1] = d.y[i]; T[k + 2] = 3.8; T[k + 3] = p[0]; T[k + 4] = p[1]; T[k + 5] = p[2]; T[k + 6] = INK[0]; T[k + 7] = INK[1]; T[k + 8] = INK[2]; T[k + 9] = a; } this.v.touchLines('threads'); }
     const lk = this.links > .002; this.v.lines.links.hidden = !lk;
-    if (lk) { const T = this.gl2; this.pairs.forEach(([a, b], n) => { const k = n * 10, p = this.place(a), q = this.place(b), row = b - a === 1; T[k] = p[0]; T[k + 1] = p[1]; T[k + 2] = p[2] + .2; T[k + 3] = q[0]; T[k + 4] = q[1]; T[k + 5] = q[2] + .2; const c = row ? MINT : WARM; T[k + 6] = c[0]; T[k + 7] = c[1]; T[k + 8] = c[2]; T[k + 9] = this.links * (row ? .42 : .55); }); this.v.touchLines('links'); }
+    if (lk) { const T = this.gl2; this.pairs.forEach(([a, b], n) => { const k = n * 10, p = this.place(a), q = this.place(b), row = b - a === 1; T[k] = p[0]; T[k + 1] = p[1]; T[k + 2] = p[2] + .2; T[k + 3] = q[0]; T[k + 4] = q[1]; T[k + 5] = q[2] + .2; const c = row ? INK : RUST; T[k + 6] = c[0]; T[k + 7] = c[1]; T[k + 8] = c[2]; T[k + 9] = this.links * (row ? .42 : .55); }); this.v.touchLines('links'); }
   }
 }
 
@@ -70,7 +71,7 @@ export class GcdOnChip {
     this.g = view.setQuads('gates', d.gates.map(r => ({ ...it(r, [.62, 1, .86]), a: .34 })), 1); this.t = new Float32Array(64); this.show(0, 0);
   }
   show(a, b) { for (let i = 0; i < 32; i++) { this.t[i] = Math.floor(a / 2 ** i) % 2; this.t[32 + i] = Math.floor(b / 2 ** i) % 2; } }
-  settle(dt) { const F = this.q.data, near = this.v.cam.width < 190; let m = false; for (let i = 0; i < 64; i++) { const k = i * 9 + 7, t = this.t[i]; if (Math.abs(F[k] - t) > .01) { F[k] += (t - F[k]) * Math.min(1, dt * 18); m = true; } else F[k] = t; F[i * 9 + 8] = near ? 1.12 : 3.8; } this.q.through = this.g.through = !near; this.q.hidden = this.g.hidden = !!this.v.cut; const g = this.v.cam.width > 420 ? .26 : .34; if (this.g.data[7] !== Math.fround(g)) { for (let i = 7; i < this.g.data.length; i += 9) this.g.data[i] = g; this.v.touchQuads('gates'); m = true; } this.v.touchQuads('glow'); this.v.glowAmt = this.v.cut ? 0 : 1.5; return m; }
+  settle(dt) { const F = this.q.data, near = this.v.cam.width < 190; let m = false; for (let i = 0; i < 64; i++) { const k = i * 9 + 7, t = this.t[i]; if (Math.abs(F[k] - t) > .01) { F[k] += (t - F[k]) * Math.min(1, dt * 18); m = true; } else F[k] = t; F[i * 9 + 8] = near ? 1.12 : 3.8; } this.q.through = this.g.through = !near; this.q.hidden = !!this.v.cut && !this.v.L.only; this.g.hidden = !!this.v.cut; const g = this.v.cam.width > 420 ? .26 : .34; if (this.g.data[7] !== Math.fround(g)) { for (let i = 7; i < this.g.data.length; i += 9) this.g.data[i] = g; this.v.touchQuads('gates'); m = true; } this.v.touchQuads('glow'); this.v.glowAmt = this.q.hidden ? 0 : 1.5; return m; }
 }
 
 // ---------------------------------------------------------------- the register file: 13 words of 16 bits
@@ -81,11 +82,11 @@ export class RegisterFile {
     this.q = view.setQuads('glow', it, 0); this.q.pad = .55; this.q.minPx = 1; this.sel = view.setQuads('select', [], 1); this.focus = [];
   }
   row(w) { const a = this.d.bits[w][15], b = this.d.bits[w][0]; return { x: (a[0] + b[0] + b[2]) / 2, y: a[1] + a[3] / 2, w: b[0] + b[2] - a[0] + 1.2, h: a[3] + .15 }; }
-  mark(list) { this.v.setQuads('select', list.map(([w, c]) => ({ ...this.row(w), z: 2.05, color: c, a: .95 })), 1).through = true; }
+  mark(list, span) { this.v.setQuads('select', list.map(([w, c]) => ({ ...this.row(w), ...(span && { x: (span[0] + span[1]) / 2, w: span[1] - span[0] }), z: span ? .03 : 2.05, color: c, a: .95 })), 1).through = !span; }
   settle(dt) {
-    const F = this.q.data, z = this.v.cam.width, on = z > 60 ? .62 : z > 25 ? .30 : z > 5 ? .10 : 0; let m = false; this.q.hidden = this.v.quads.select.hidden = !!this.v.cut;
-    for (let w = 0; w < 13; w++) for (let b = 0; b < 16; b++) { const k = (w * 16 + b) * 9 + 7, t = (this.mem[w] >> b & 1) * on; if (Math.abs(F[k] - t) > .01) { F[k] += (t - F[k]) * Math.min(1, dt * 14); m = true; } else F[k] = t; }
-    this.q.through = z > 40; this.v.touchQuads('glow'); this.v.glowAmt = this.v.cut ? 0 : 1.5 * on; return m;
+    const F = this.q.data, z = this.v.cam.width, on = this.quiet ? 0 : this.v.cut ? .24 : z > 60 ? .62 : z > 25 ? .30 : z > 5 ? .10 : 0, C = this.v.cut; let m = false; this.q.hidden = !!this.apart || on === 0; this.v.quads.select.hidden = !!this.apart;
+    for (let w = 0; w < 13; w++) for (let b = 0; b < 16; b++) { const k = (w * 16 + b) * 9 + 7, r = this.d.bits[w][b], t = C && (r[0] < C[0] - .1 || r[0] + r[2] > C[2] + .1 || r[1] < C[1] - .1 || r[1] + r[3] > C[3] + .1) ? 0 : (this.mem[w] >> b & 1) * on; if (Math.abs(F[k] - t) > .01) { F[k] += (t - F[k]) * Math.min(1, dt * 14); m = true; } else F[k] = t; }
+    this.q.through = z > 40; this.v.touchQuads('glow'); this.v.glowAmt = this.apart ? 0 : 1.5 * on; return m;
   }
 }
 
@@ -97,7 +98,7 @@ export class Ring {
     const path = []; this.d.ring.forEach((st, k) => { const sw = { 2: 0, 4: 1, 6: 2, 8: 3 }[k]; if (sw === undefined || this.code >> sw & 1) path.push(...st); });
     this.path = path; const on = new Set(path); this.count = path.length;
     this.q = this.v.setQuads('glow', this.all.map(r => ({ x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2], h: r[3], z: .3, color: MINT, a: on.has(r) ? .16 : 0 })), 0); this.q.pad = .9; this.q.minPx = 1.2; this.index = new Map(this.all.map((r, i) => [r, i]));
-    const P = path.map(r => [r[0] + r[2] / 2, r[1] + r[3] / 2]), F = new Float32Array(P.length * 10); P.forEach((p, i) => { const n = P[(i + 1) % P.length]; F.set([p[0], p[1], 2.5, n[0], n[1], 2.5, ...MINT, .55], i * 10); }); this.v.setLines('ring', F, 1.6); this.v.lines.ring.hidden = false;
+    const P = path.map(r => [r[0] + r[2] / 2, r[1] + r[3] / 2]), F = new Float32Array(P.length * 10); P.forEach((p, i) => { const n = P[(i + 1) % P.length]; F.set([p[0], p[1], 2.5, n[0], n[1], 2.5, ...INK, .75], i * 10); }); this.v.setLines('ring', F, 1.6); this.v.lines.ring.hidden = false;
   }
   set(code) { this.code = code; this.build(); }
   settle(dt) { const n = this.path.length; this.t = (this.t + dt * 9) % n; const F = this.q.data; for (const r of this.path) { const i = this.path.indexOf(r), d = ((this.t - i) % n + n) % n; F[this.index.get(r) * 9 + 7] = .14 + .95 * Math.exp(-d * .55); } this.q.through = this.v.cam.width > 14; this.q.hidden = !!this.v.cut; this.v.touchQuads('glow'); this.v.glowAmt = this.v.cut ? 0 : 1.1; return !this.v.cut; }

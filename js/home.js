@@ -22,7 +22,7 @@ export class Flight {
     const bar = this.root.querySelector('.load i');
     try {
       const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
-      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#33413e', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, onLost: () => this.still() });
+      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, onLost: () => this.still() });
       this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330;
       const f = places.one; this.cell = v.setQuads('cell', [...f.gates.map(g => box(g.slice(1), WHITE)), box(f.flop, MINT)], 1);
       this.gate = v.setQuads('gate', [box([205.945, 574.155, .15, .65], GOLD, .285)], 1); function box(r, color, z = 1.9) { return { x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2], h: r[3], z, color, a: 0 }; }
@@ -63,10 +63,10 @@ export class Flight {
     v.cam.az += this.sway[0] * -7 + this.turn; v.cam.el = Math.max(10, v.cam.el + this.sway[1] * 5);
     // the room goes dark as you go in, and the chip's own lights take over
     const paper = getComputedStyle(document.documentElement).getPropertyValue('--room').trim() || '#ffffff', a = hex(paper), b = hex(BG), d = smooth(.12, .62, k), lum = a[0] * .3 + a[1] * .6 + a[2] * .1;
-    v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum * (1 - d); this.dark = d > .5 || lum < .5;
+    v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum; this.dark = d > .5 || lum < .5;
     // layers in the way fade out one group at a time
     const fade = [smooth(2.30, 2.62, k), smooth(2.45, 2.78, k), smooth(3.18, 3.50, k), smooth(4.25, 4.62, k), 0]; v.alpha = this.group.map(g => 1 - fade[g]);
-    v.dim = 1 - .62 * smooth(2.62, 2.95, k) * (1 - smooth(3.12, 3.5, k));
+    v.dim = 1 - .78 * smooth(2.62, 2.95, k) * (1 - smooth(3.12, 3.5, k));
     const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9;
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const c = this.cell.data, n = c.length / 9, on = smooth(2.72, 2.95, k), live = this.life.now[22 * 32 + 23]; for (let q = 0; q < n; q++) c[q * 9 + 7] = q === n - 1 ? on * (1 - smooth(4.1, 4.4, k)) : on * .8 * (1 - smooth(3.1, 3.4, k)); this.cell.hidden = on <= 0; this.cell.through = true; if (on) v.touchQuads('cell');
