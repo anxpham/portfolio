@@ -1,7 +1,8 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=40';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=40';
-import { Life, LifeOnChip } from './live.js?v=40';
+import { loadChip, hex, smooth } from './chip.js?v=41';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=41';
+import { Life, LifeOnChip } from './live.js?v=41';
+import { spark } from './spark.js?v=41';
 const NIGHT = '#222222';                          // neutral charcoal; lighter than the silicon so the chip still stands out
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -37,7 +38,7 @@ export class Flight {
       for (let g = 0; g < 18; g++) this.life.step();
       await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 40 + '%'; });
       this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) await new Promise(requestAnimationFrame); // finish the first picture before showing it
-      this.root.classList.add('ready'); this.loop();
+      this.root.classList.add('ready'); this.loop(); spark(this);
     } catch (e) { console.warn('3D view unavailable:', e.message); this.still(); }
   }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
