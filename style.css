@@ -427,3 +427,7 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5vw,84px);align-items:start}.team .specs{grid-template-columns:1fr;gap:38px}
 .phone{margin:0}.phone img{width:100%;border:9px solid #171717;border-radius:30px;background:#171717}.phone figcaption{text-align:center;text-wrap:balance}
 @media(max-width:760px){.photos.three{grid-template-columns:1fr;gap:26px}.team{grid-template-columns:1fr}.phone{width:230px;margin-inline:auto}}
+/* what was hard: one problem per block, with the number that made it hard */
+.hard{display:grid;gap:clamp(30px,3.4vw,46px) clamp(28px,3.6vw,60px)}.hard.two{grid-template-columns:1fr 1fr}.hard.four{grid-template-columns:repeat(4,1fr);column-gap:clamp(22px,2.3vw,36px)}.hard>div{border-top:1px solid var(--line);padding-top:18px}
+.hard b{display:block;font-size:clamp(28px,2.5vw,40px);font-weight:500;letter-spacing:-.025em;line-height:1.1;margin-bottom:14px}.hard h3{font-size:18px;line-height:1.3;margin:0 0 8px}.hard p{margin:0;color:var(--soft);max-width:62ch}.hard.four p{font-size:15.5px;line-height:1.55}
+@media(max-width:1000px){.hard.four{grid-template-columns:1fr 1fr}}@media(max-width:760px){.hard.two,.hard.four{grid-template-columns:1fr;row-gap:28px}}
