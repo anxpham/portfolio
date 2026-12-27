@@ -451,3 +451,4 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .wire.dark button,.wire.dark a{color:#f1f1ef}.wire.dark span{background:#222222d9}.wire .on span,.wire a span,.wire :hover>span,.wire :focus-visible>span{opacity:1}.wire :hover>span{color:var(--accent)}.wire.dark :hover>span{color:#ff9a55}
 #projects{position:relative}#projects>.trace{position:absolute;left:0;top:0;pointer-events:none}
 @media(max-width:760px){.live .stick .wire{width:26px}.wire button,.wire a{width:26px}.wire span{display:none}}@media(max-height:540px){.live .stick .wire{display:none}}
+.viewer .tags .who{position:static;background:none;padding:0;display:flex;align-items:center;gap:8px;font-size:16px}.viewer .tags .who i{width:13px;height:13px;border-radius:2px}.viewer .tags small{display:block;font-size:13.5px;color:#4a4a4a;margin-top:1px}

@@ -1,10 +1,10 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm, small } from './viewer.js?v=41';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=41';
-import WORD_WIRES from './wires-rf.js?v=41';
-import LIFE_WIRES from './wires-life.js?v=41';
-import { otaModel } from './models.js?v=41';
-import { schematic } from './rtl.js?v=41';
+import { Explorer, calm, small } from './viewer.js?v=42';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=42';
+import WORD_WIRES from './wires-rf.js?v=42';
+import LIFE_WIRES from './wires-life.js?v=42';
+import { otaModel } from './models.js?v=42';
+import { schematic } from './rtl.js?v=42';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Vias', ['via4', 'via3', 'via2', 'via', 'mcon', 'licon'], 'via'], ['Transistor gates', ['poly'], 'poly'], ['Silicon', ['diff', 'tap', 'nwell'], 'diff'], ['Power grid', ['power'], 'grid']];
@@ -111,7 +111,7 @@ const PAGES = {
     load(7979, 790);
     ex = explore({ id: 'gcd', size: ['Whole die', '500 × 500 µm'], label: 'The GCD chip in 3D.', poster: 'img/gcd.webp', url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, photo: PHOTO, min: .8, layers: SKY, view: { slab: 30, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 745, h: 632, az: -32, el: 46, sy: .07 } }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 231.8, h: 158.6, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
-      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=41').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=42').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     bars($('[data-chart=gcdcycles]', page), RUNS.map(r => [`${fmt(r[0])} and ${fmt(r[1])}`, [[gcdSteps(r[0], r[1]).length - 1, '', undefined], [r[2], 'm']]]), 169);
   },
@@ -136,22 +136,23 @@ const PAGES = {
   // ============================================================ FPGA rhythm game
   'rhythm-game'({ page, demo, explore, bye }) {
     let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); const view = $('[data-view]', page);
-    import('./rhythm.js?v=41').then(m => {
+    import('./rhythm.js?v=42').then(m => {
       if (gone) return; const game = m.rhythm(demo, bye, calm);
       // the 3D window starts when it comes near
       const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); inside(game); }, { rootMargin: '700px 0px' }); io.observe(view); bye(() => io.disconnect());
     });
     async function inside(game) {
-      const [F, D] = await Promise.all([import('./fpga.js?v=41'), json('data/fpga.json')]); if (gone) return;
-      const model = F.build(D), P = Object.fromEntries(D.parts.map((n, i) => [n, i])), mid = (...n) => { const b = F.middle(model, n.map(k => P[k])); return [(b[0] + b[2]) / 2, b[3] + 1, 3]; };
-      const label = (n, at) => ({ at, html: `<b>${n}</b>` }), [W, H] = model.size; let lights, mini, last = 0;
+      const [F, D] = await Promise.all([import('./fpga.js?v=42'), json('data/fpga.json')]); if (gone) return;
+      const model = F.build(D), all = small(); let lights, mini, last = 0;
+      const label = (g, what, at) => ({ at, html: `<span class="who"><i style="background:${F.GROUPS[g].color}"></i><b>${F.GROUPS[g].name}</b></span>${all ? '' : `<small>${what}</small>`}` }), [W, H] = model.size, part = g => F.GROUPS[g].parts;
       explore({ id: 'fpga', size: ['The whole game', 'under 1% of the FPGA'], ruler: false, label: 'The rhythm game inside the FPGA, in 3D.', poster: 'img/rhythm.webp?v=37', layout: model, min: 9, layers: F.LAYERS, nameAt: .9, name: (x, p) => x.view.cam.width < 300 ? model.cellAt(...p) : null, view: { ...F.VIEW, die: [-3, -3, W + 3, H + 3] },
         spots: [
-          { name: 'Whole game', cam: small() ? { x: W * .56, y: H * .5, width: 196, h: 0, az: -62, el: 34 } : { x: W / 2 - 9, y: H * .5, width: 494, h: 166, az: -8, el: 46 }, tags: [label('Timers', mid('Timers')), label('Buttons', [34, 49, 3]), label('Arrows', [272, 49, 3]), label('Score', [335, 49, 3]), label('Score in decimal', mid('Score in decimal'))] },
-          { name: 'Timers', part: [P.Timers], cam: { x: 181, y: 29, width: 108, h: 48, az: -20, el: 42 }, note: 'Seven counters. Each one counts clock cycles until it is time to move the arrows, or to add a new one. Their low bits change too fast to see, so they look half lit.' },
-          { name: 'Arrows', part: [P.Arrows], hide: [0, 1, 2], cam: { x: 276, y: 21, width: 112, h: 48, az: -14, el: 50 }, note: 'Four lanes of 16 flip-flops, joined here by thin lines. An arrow is one lit cell, and on every move it jumps to the next cell of its lane.' },
-          { name: 'Score', part: [P.Score], cam: { x: 330, y: 44, width: 104, h: 46, az: -20, el: 44 }, note: 'The score is one 8-bit number. It changes four clock cycles after a press.' },
-          { name: 'Buttons', part: [P.Buttons], cam: { x: 42, y: 23, width: 104, h: 46, az: -20, el: 42 }, note: 'Two flip-flops line each button up with the clock. With a keyboard, press D, F, J or K and watch them.' },
+          { name: 'Whole game', cam: all ? { x: W * .5, y: H * .5, width: 150, h: 440, az: -88, el: 62 } : { x: W / 2, y: H * .5, width: 452, h: 176, az: -4, el: 56 }, tags: all ? [label(0, '', [40, 130, 1]), label(1, '', [180, 130, 1]), label(2, '', [252, -34, 1]), label(3, '', [306, -34, 1]), label(4, '', [370, 130, 1])] : [label(0, 'Your key presses come in here', [48, 52, 1]), label(1, 'Count until it is time to move', [180, 52, 1]), label(2, 'Four lanes of 16 lights', [254, 52, 1]), label(3, 'Was the press on time?', [347, 14, 1]), label(4, 'Counts, then turns into digits', [374, 99, 1])] },
+          { name: 'Buttons', part: part(0), cam: { x: 70, y: 28, width: 150, h: 60, az: -10, el: 50 }, note: 'Two flip-flops line each button up with the clock, and a third makes every press count once. With a keyboard, press D, F, J or K and watch.' },
+          { name: 'Timers', part: part(1), cam: { x: 184, y: 30, width: 108, h: 48, az: -14, el: 46 }, note: 'Counters. Each one counts clock cycles until it is time to move the arrows, or to add a new one. Their low bits change too fast to see, so they look half lit.' },
+          { name: 'Arrows', part: part(2), hide: [6], cam: { x: 272, y: 24, width: 104, h: 46, az: -12, el: 50 }, note: 'Four lanes of 16 flip-flops, joined here by thin lines. An arrow is one lit cell, and on every move it jumps to the next cell of its lane.' },
+          { name: 'Hit check', part: part(3), cam: { x: 301, y: 28, width: 80, h: 44, az: -14, el: 50 }, note: 'It compares your press with the arrows on the red line, and tells the score to go up or down.' },
+          { name: 'Score', part: part(4), cam: { x: 340, y: 62, width: 132, h: 78, az: -12, el: 50 }, note: 'The score is one 8-bit number, down on the left. The big block turns it into digits for the display.' },
         ],
         leave(x, s) { if (lights) lights.part = s.part || null; },
         ready(x) {
@@ -161,7 +162,7 @@ const PAGES = {
     }
   },
   // ============================================================ plant monitor
-  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=41').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
+  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=42').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {
     demo.innerHTML = `<div class="wrap clkpanel"><div class="stackx"><h2>Make the ring longer</h2><div class="acts" role="group" aria-label="Inverters to add">${[2, 4, 8, 16].map((n, i) => `<button type="button" aria-pressed="false" data-b="${i}">Add ${n}</button>`).join('')}</div><p>The light is the signal going round the ring, slowed down more than 500 million times.</p></div>

@@ -1,5 +1,5 @@
 // spark.js: the wire beside the opening scroll. A spark runs along it as you scroll, past one via for each stop, and ends at the projects.
-import { calm } from './viewer.js?v=41';
+import { calm } from './viewer.js?v=42';
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = (c, a) => `rgba(${c},${a})`;
 const INK = [23, 23, 23], PALE = [255, 255, 255], RUST = [184, 74, 0], EMBER = [255, 140, 60];

@@ -22,15 +22,15 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=45">
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=41"></script>
-<link rel="modulepreload" href="js/home.js?v=41">
-<link rel="modulepreload" href="js/chip.js?v=41">
-<link rel="modulepreload" href="js/viewer.js?v=41">
-<link rel="modulepreload" href="js/models.js?v=41">
-<link rel="modulepreload" href="js/live.js?v=41">
-<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=41";document.head.append(l)}</script>
+<script type="module" src="js/app.js?v=42"></script>
+<link rel="modulepreload" href="js/home.js?v=42">
+<link rel="modulepreload" href="js/chip.js?v=42">
+<link rel="modulepreload" href="js/viewer.js?v=42">
+<link rel="modulepreload" href="js/models.js?v=42">
+<link rel="modulepreload" href="js/live.js?v=42">
+<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=42";document.head.append(l)}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 </head>
 <body>
@@ -394,7 +394,7 @@
 <div class="wrap">
 <section class="part" id="rhythm-game-board"><div class="sh"><h2>On the real board</h2><p>Ten seconds of play on my desk, at the Hard speed. The score climbs from 10 to 26, a switch resets the game, and then I let the arrows go until the score is 0.</p></div>
   <div class="photos"><figure><video src="img/rhythm-board.mp4?v=37" poster="img/rhythm-board.webp?v=37" width="720" height="720" muted loop playsinline controls preload="none" aria-label="Video of the game running on the DE1-SoC board. A hand presses the buttons, the score climbs to 26, and after a reset it falls to 0."></video></figure><figure><img src="img/rhythm-desk.webp?v=37" width="832" height="614" loading="lazy" alt="The DE1-SoC board on a dark desk, with the game’s green arrows and red lines on its LED board and 00 on its digits"></figure></div></section>
-<section class="part" id="rhythm-game-inside"><div class="sh"><h2>Inside the FPGA</h2><p>This is where the game sits in the chip. Quartus chose the place of every cell, and the lit ones are the flip-flops that hold a 1 right now, in the same game you play above. The wires join the cells that are really connected, but their paths are simplified.</p></div></section>
+<section class="part" id="rhythm-game-inside"><div class="sh"><h2>Inside the FPGA</h2><p>Each color is one part of the game, at its real place in the chip. The bright dots are flip-flops that hold a 1 right now, in the same game you play above. The cables show which part feeds which; they are simplified, because the real chip uses hundreds of thin wires.</p></div></section>
 </div>
 <div class="card inpage"><div class="panel" data-view></div></div>
 <div class="wrap">
