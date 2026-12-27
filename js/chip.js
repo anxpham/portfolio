@@ -80,6 +80,7 @@ uniform float uFade;
 uniform float uDim;
 uniform float uPlan;      // 1: the top view, a flat drawing with outlines instead of light and shadow
 uniform float uLine;      // screen pixels in one line width
+uniform vec3 uDieCol;
 ${LIGHT}
 out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
@@ -93,12 +94,12 @@ vec3 plan(int L, vec2 p, float px){
   vec2 n = d == lo.x ? vec2(-1, 0) : d == hi.x ? vec2(1, 0) : d == lo.y ? vec2(0, -1) : vec2(0, 1);
   float line = (1. - smoothstep(.6, 1.5, d / px)) * smoothstep(3.5, 8., w);
   if (line > 0. && kind >= 0.) line *= 1. - smoothstep(.35, .75, cov(p + n * (d + uTexel * .9), int(kind), 0.)); // no line where two pieces of one wire meet
-  return mix(c, c * .52, line);
+  return mix(c, mix(c, vec3(1), .36), line);
 }
 void main(){
   int L = int(vL + .5);
   vec3 drawn = vec3(0);
-  if (uPlan > 0.) { drawn = mix(vec3(1), plan(L, vP.xy, fwidth(vP.x) * uLine), clamp(uDim / .8, 0., 1.)); if (uPlan > .995) { o = vec4(drawn, uFade); return; } }
+  if (uPlan > 0.) { drawn = mix(uDieCol, plan(L, vP.xy, fwidth(vP.x) * uLine), clamp(uDim / .8, 0., 1.)); if (uPlan > .995) { o = vec4(drawn, uFade); return; } }
   vec3 n = cross(dFdx(vP), dFdy(vP));
   vec3 a = abs(n);
   vec3 V = normalize(uEye - vP);
@@ -175,7 +176,7 @@ void main(){
   if (uPlan > 0.) {
     vec2 q = min(vP.xy - uRect.xy, uRect.zw - vP.xy) / (fwidth(vP.x) * uLine);
     float k = min(1., m.a * 1.7) / max(m.a, .001);   // from far away wires thin out to a tint, so make it stronger
-    drawn = mix(vec3(1), m.rgb * k + uDieCol * (1. - m.a * k), clamp(uDim / .8, 0., 1.)); if (uMapOn < .5) drawn = mix(drawn, vec3(.55), 1. - smoothstep(.8, 1.6, min(q.x, q.y)));
+    drawn = mix(uDieCol, m.rgb * k + uDieCol * (1. - m.a * k), clamp(uDim / .8, 0., 1.)); if (uMapOn < .5) drawn = mix(drawn, vec3(.36), 1. - smoothstep(.8, 1.6, min(q.x, q.y)));
     if (uPlan > .995) { o = vec4(drawn, uFade); return; }
   }
   vec3 V = normalize(uEye - vP), N = vec3(0,0,1);
@@ -212,12 +213,12 @@ in vec2 vQ; in vec2 vH; in vec4 vC; in float vPad; uniform float uMode; uniform 
 void main(){
   vec2 q = abs(vQ) - vH; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.);
   float px = 1. / uPxPerUm;
-  vec3 ink = pow(vC.rgb, vec3(1.1)) * .78; vec4 mark = vec4(0);          // the same colour, dark enough for a light ground
+  vec3 ink = vC.rgb; vec4 mark = vec4(0);
   if (uPlan > 0.) {
     float t = px * uLine, small = 1. - smoothstep(3., 9., min(vH.x, vH.y) / t), line = 1. - smoothstep(t * .7, t * 1.5, abs(d + t * .9));
-    float a = max(line, (1. - smoothstep(-px, px, d)) * (uMode < .5 ? mix(.72, 1., small) : .10)) * vC.a;
+    float a = max(line, (1. - smoothstep(-px, px, d)) * (uMode < .5 ? mix(.5, 1., small) : .10)) * vC.a;
     mark = vec4(ink * a, a);
-    if (uMode < .5) { float rim = small * vC.a * smoothstep(0., t * .6, d) * (1. - smoothstep(t * 1.6, t * 2.4, d)); mark = vec4(mix(ink * mix(1., .78, small) * a, vec3(rim), rim * (1. - a)), max(a, rim)); } // small ones are darker, with a white rim if (uPlan > .995) { o = mark; return; }
+    if (uMode < .5) { float rim = small * vC.a * smoothstep(0., t * .6, d) * (1. - smoothstep(t * 1.6, t * 2.4, d)); mark = vec4(mix(ink * a, vec3(.06) * rim, rim * (1. - a)), max(a, rim)); } // small ones get a dark rim
   }
   if (uMode < .5) {                        // a glowing cell
     float core = 1. - smoothstep(-px, px, d);
@@ -240,8 +241,8 @@ void main(){
   vec4 p = mix(a, b, t); p.xy += n * s * (uPx + 1.) / uView * p.w; vS = s * (uPx + 1.) * .5; vC = aCol; gl_Position = p;
 }`;
 const FS_LINE = `#version 300 es
-precision highp float; in vec4 vC; in float vS; uniform float uPx; out vec4 o;
-void main(){ float a = vC.a * clamp(uPx * .5 + .5 - abs(vS), 0., 1.); o = vec4(vC.rgb * a, a); }`;
+precision highp float; in vec4 vC; in float vS; uniform float uPx; uniform float uPlan; out vec4 o;
+void main(){ float a = vC.a * clamp(uPx * .5 + .5 - abs(vS), 0., 1.); o = vec4(mix(vC.rgb, min(vC.rgb * 1.8 + .1, 1.), uPlan) * a, a); }`;
 
 const srgb = h => [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
 export const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -501,7 +502,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     const gl = this.gl, w = this.win, S = new Float32Array(32);
     this.slices.forEach((l, k) => { const [a, b] = this.z(l); S.set([a, b, this.usesMap() && !this.topSet.has(l) ? 0 : this.vis[l] * this.alpha[l]], k * 4); });
     gl.uniform4fv(u.uSlice, S); gl.uniform4f(u.uWin, w.x, w.y, 1 / w.S, 1 / w.S); gl.uniform1f(u.uTexel, w.texel); gl.uniform3fv(u.uEye, this.eye); gl.uniform3fv(u.uSun, norm([-.55, .42, 1.05]));
-    const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.glowAmt); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#ffffff'));
+    const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.glowAmt); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#1f1f1f'));
     gl.uniform4f(u.uFog, ...this.bg, .22 / this.dist); gl.uniform1f(u.uRoom, this.room); gl.uniform1f(u.uDim, this.dim);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.cov); gl.uniform1i(u.uCov, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.glowTex); gl.uniform1i(u.uGlow, 1); gl.activeTexture(gl.TEXTURE0);
   }
@@ -595,7 +596,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     this.fading();
     // lights and lines
     gl.enable(gl.BLEND); gl.depthMask(false); const view = [this.cv.width, this.cv.height];
-    if (!this.alone) for (const q of Object.values(this.lines)) if (q.n && !q.hidden) { const { p, u } = this.prog.line; gl.useProgram(p); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform2f(u.uView, ...view); gl.uniform1f(u.uPx, q.px * this.dpr); gl.bindVertexArray(q.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.n); }
+    if (!this.alone) for (const q of Object.values(this.lines)) if (q.n && !q.hidden) { const { p, u } = this.prog.line; gl.useProgram(p); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform2f(u.uView, ...view); gl.uniform1f(u.uPx, q.px * this.dpr); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.bindVertexArray(q.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.n); }
     for (const [k, q] of Object.entries(this.quads)) if (!q.hidden) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (q.through) gl.disable(gl.DEPTH_TEST); this.drawQuads(q, vp, view, this.pxum, q.mode ? .1 : (q.pad ?? 1.5), q.mode ? 0 : (q.minPx ?? 1.6) * this.dpr); gl.enable(gl.DEPTH_TEST); }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
     return this.pending;

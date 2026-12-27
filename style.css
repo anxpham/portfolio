@@ -370,3 +370,5 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 @media(max-width:760px){.anchor.card{margin-top:10px}.page .anchor.card{scroll-margin-top:44px}.viewer .stage{height:62vh;min-height:380px}.viewer.real .stage{height:64vh;min-height:400px}.viewer .whole{left:20px;bottom:18px;font-size:13px;padding:5px 10px 6px}.viewer.real .hint{bottom:auto;max-width:calc(100% - 104px)}.viewer.real .where{bottom:60px}}
 .viewer .where.note{max-width:270px;background:#f2f2f1e6;border-radius:3px;padding:8px 13px 9px}
 @media(max-width:760px){.viewer .where.note{max-width:calc(100% - 150px);padding:6px 10px 7px}}
+.viewer .tags span{transform-origin:50% 100%;transition:opacity .2s}.viewer .tags .side{transform-origin:0 50%}
+@media(max-width:760px){.viewer .hint{max-width:calc(100% - 104px)}}

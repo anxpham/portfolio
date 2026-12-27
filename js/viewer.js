@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=29';
+import { ChipView, loadChip } from './chip.js?v=31';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -7,8 +7,8 @@ export const PALETTE = {
   ndiff: ['#4fa884', 0], pdiff: ['#c9963a', 0], cont: ['#b7c1c3', 1], m1: ['#2a8fb5', 1], via1: ['#c4cccd', 1], m2: ['#27b088', 1], m3: ['#d6a02c', 1], m4: ['#dc6a30', 1], m5: ['#a3afb1', 1],
 };
 export const BG = '#f2f2f1';
-// the same layers on a light die, for the top view
-const INK = { die: '#fbfbfa', nwell: '#ece9df', licon: '#2b2f31', mcon: '#2b2f31', cont: '#2b2f31', via: '#2b2f31', via1: '#2b2f31', via2: '#2b2f31', via3: '#2b2f31', via4: '#2b2f31', met5: '#a7b1b4', m5: '#a7b1b4' };
+// the same layers on a charcoal die, for the top view: a dark ground like a layout tool, neutral, with light vias
+const via = '#f2f2f0', INK = { die: '#1f1f1f', nwell: '#302e28', licon: via, mcon: via, cont: via, via, via1: via, via2: via, via3: via, via4: via, poly: '#ea353b', met1: '#3aa7d0', m1: '#3aa7d0', met5: '#a7b1b4', m5: '#a7b1b4' };
 const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], bg: BG, outlined: ['diff'], mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
   liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
 const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], outlined: ['ndiff', 'pdiff'], bg: BG, slab: 4, covSize: 2048,
@@ -202,8 +202,18 @@ export class Explorer {
       const c = v.cam, eye = [c.x, c.y, c.width, c.az, c.el, c.flat, v.lift].join(), moving = eye !== seen; seen = eye; full = c.flat > .995 ? fine : base; if (v.dpr > full) v.dpr = full; // the top view is a drawing: at rest it is drawn twice as fine
       if (!go) { if (v.dpr < full && now - moved > 250) { low = v.dpr; v.dpr = full; v.render(); } return; } if (moving) { moved = now; if (low) { v.dpr = low; low = 0; } else if (v.dpr > base) v.dpr = base; }
       this.dirty = false; const wait = v.render(); if (wait) this.dirty = true; if (this.held && (!wait || now - this.held > 1500)) this.reveal(); if (!this.ruler.hidden) scaleBar(this.ruler, v);
-      if (this.tagList) for (const t of this.tagList) { const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)); if (t.cls === 'side') t.el.style.opacity = Math.max(0, Math.min(1, (this.lift - .45) / .35)); if (t.cls === 'side') p[0] = Math.min(p[0], this.cv.clientWidth - (t.wide ??= t.el.offsetWidth) - 24); else if (p[0] > 0 && p[1] > 0 && p[0] < this.cv.clientWidth) { const w = t.el.offsetWidth / 2 + 6; p[0] = Math.max(w, Math.min(this.cv.clientWidth - w, p[0])); p[1] = Math.max(t.el.offsetHeight + 5, p[1]); } // a label never runs over the edge
-         t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${t.cls === 'side' ? '14px,-50%' : '-50%,-100%'})`; }
+      if (this.tagList) { // labels shrink a little and then fade as the chip gets small, and one never lies on top of another
+        const far = v.cam.width / this.pose(this.at).width, fade = Math.max(0, Math.min(1, (1.75 - far) / .35)), size = Math.max(.8, Math.min(1, 1.15 / far)), W = this.cv.clientWidth, laid = [];
+        for (const t of this.tagList) {
+          const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)), side = t.cls === 'side', w = (t.w ??= t.el.offsetWidth) * size, h = (t.h ??= t.el.offsetHeight) * size; let show = fade;
+          if (side) { show *= Math.max(0, Math.min(1, (this.lift - .45) / .35)); p[0] = Math.min(p[0], W - t.w - 24); }
+          else {
+            if (p[0] > 0 && p[1] > 0 && p[0] < W) { p[0] = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, p[0])); p[1] = Math.max(h + 5, p[1]); } // a label never runs over the edge
+            const box = [p[0] - w / 2, p[1] - h, p[0] + w / 2, p[1]]; if (laid.some(b => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3])) show = 0; else laid.push(box);
+          }
+          t.el.style.opacity = show; t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${side ? '14px,-50%' : '-50%,-100%'}) scale(${size.toFixed(3)})`;
+        }
+      }
       if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; }
     }; this.raf = requestAnimationFrame(tick); this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv);
   }
