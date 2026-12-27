@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=38';
+import { ChipView, loadChip } from './chip.js?v=39';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -9,7 +9,7 @@ export const PALETTE = {
 export const BG = '#f2f2f1';
 // the same layers on a charcoal die, for the top view: a dark ground like a layout tool, neutral, with light vias
 const via = '#f2f2f0', INK = { die: '#1f1f1f', nwell: '#302e28', licon: via, mcon: via, cont: via, via, via1: via, via2: via, via3: via, via4: via, poly: '#ea353b', met1: '#3aa7d0', m1: '#3aa7d0', met5: '#a7b1b4', m5: '#a7b1b4' };
-const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], bg: BG, outlined: ['diff'], mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
+const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], power: { met4: [3.1, 25.8, 7.01, 11.21], met5: [4.8, 32, 7.3, 16.9] }, bg: BG, outlined: ['diff'], mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
   liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
 const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], outlined: ['ndiff', 'pdiff'], bg: BG, slab: 4, covSize: 2048,
   liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
@@ -42,7 +42,7 @@ export class Explorer {
       <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div>${o.size ? `<p class="whole"><b>${o.size[0]}</b> ${o.size[1]}</p>` : ''}<p class="hint"></p>
       <div class="views"><div class="look" role="group" aria-label="How to look"><button type="button" data-v="3d">3D</button><button type="button" data-v="top">Top view</button>${o.photo ? '<button type="button" data-v="photo">Photo look</button>' : ''}</div><div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div></div>
       <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
-      <div class="tools"><div class="layers" role="group" aria-label="Show or hide layers">${o.layers.map(([n, , c], i) => `<button type="button" aria-pressed="true" data-l="${i}"><i${c === 'via' ? ' class="via"' : ''} style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}</button>`).join('')}</div>
+      <div class="tools"><div class="layers" role="group" aria-label="Show or hide layers">${o.layers.map(([n, , c], i) => `<button type="button" aria-pressed="true" data-l="${i}"><i${c === 'via' || c === 'grid' ? ` class="${c}"` : ` style="background:${c[0] === '#' ? c : PALETTE[c][0]}"`}></i>${n}</button>`).join('')}</div>
       <label class="lift">Space between layers <input type="range" min="0" max="1" step=".01" value="0"></label></div>`;
     const $ = q => root.querySelector(q); this.cv = $('canvas'); this.tip = $('.tip'); this.ruler = $('.ruler'); this.bar = $('.load'); this.slide = $('.lift input'); if (o.lift === 0) $('.lift').hidden = true;
     this.click = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.s) this.goto(+d.s); else if (d.v) this.see(d.v); else if (d.l) this.toggle(+d.l, b); else if (d.z === 'full') this.full(); else if (d.z) this.nudge(d.z === 'in' ? .55 : 1 / .55); };
@@ -141,14 +141,14 @@ export class Explorer {
     const v = this.view, h = this.veil ??= this.root.querySelector('.veil'); clearTimeout(this.veilEnd); v.render(); h.width = this.cv.width; h.height = this.cv.height; h.getContext('2d').drawImage(this.cv, 0, 0); h.className = 'veil'; h.hidden = false; this.held = performance.now();
   }
   reveal() { this.held = 0; this.veil.classList.toggle('slow', this.slow === true); this.veil.classList.toggle('mid', this.slow === 'mid'); this.veil.classList.add('gone'); this.veilEnd = setTimeout(() => { this.veil.hidden = true; }, this.slow ? 750 : 400); }
-  namesOf(cut) { this.tags(this.o.layers.filter(q => q[2] !== 'via').map(([n, ids, c]) => ({ at: () => { const z = this.view.z(this.view.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
-  hideAll(list) { this.o.layers.forEach((_, i) => { const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
-  toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; const off = [...this.root.querySelectorAll('[data-l][aria-pressed=false]')].flatMap(q => this.o.layers[q.dataset.l][1]); this.view.L.layers.forEach(([n], l) => { this.goal[l] = off.includes(n) ? 0 : 1; }); this.draw(); /* a via needs both the metal above it and the vias button */ }
+  namesOf(cut) { this.tags(this.o.layers.filter(q => q[2] !== 'via' && q[1][0] !== 'power').map(([n, ids, c]) => ({ at: () => { const z = this.view.z(this.view.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
+  hideAll(list) { this.o.layers.forEach((q, i) => {  const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
+  toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; const off = [...this.root.querySelectorAll('[data-l][aria-pressed=false]')].flatMap(q => this.o.layers[q.dataset.l][1]); this.view.L.layers.forEach(([n], l) => { this.goal[l] = off.includes(n) ? 0 : 1; }); this.view.gridOn = off.includes('power') ? 0 : 1; this.draw(); /* a via needs both the metal above it and the vias button */ }
   // Two flat pictures of the whole chip: the wires for the far view, and what each spot does to light for the photo.
   // They are painted again when a layer is hidden or the colors change, one at a time, only when they can be seen, and
   // never while just a part of the chip is loaded.
   async paint(photo, onStep) {
-    const v = this.view, key = this.goal.join('') + (photo ? '' : +this.top); this.busy = true; v.mapVis = this.goal.slice(); v.paintPlan = this.top;
+    const v = this.view, key = this.goal.join('') + (photo ? v.gridOn : +this.top); this.busy = true; v.mapVis = this.goal.slice(); v.paintPlan = this.top;
     v.swap = () => { if (v.mix > .5) { this.still(); this.slow = 'mid'; } }; // a new photo fades in over the old one
     if (await spread(v.bakeMap(small() ? 2048 : 4096, photo && this.o.photo), onStep)) this[photo ? 'shotKey' : 'mapKey'] = key;
     this.busy = false; this.draw();
@@ -157,7 +157,7 @@ export class Explorer {
     const v = this.view, vis = this.goal.join(''), key = vis + +this.top; if (this.wish !== key) { this.wish = key; this.wishAt = now; }
     if (this.busy || v.alone || Math.max(v.cam.width, this.path?.to.width || 0) < v.o.mapFrom * .5) return;
     const late = now - this.wishAt > 200 || this.mapKey === vis + +!this.top; // several layers in a row are one change
-    if (this.photo && vis !== this.shotKey && (late || !v.shot)) this.paint(true); else if (key !== this.mapKey && (late || !v.map)) this.paint(false);
+    if (this.photo && vis + v.gridOn !== this.shotKey && (late || !v.shot)) this.paint(true); else if (key !== this.mapKey && (late || !v.map)) this.paint(false);
   }
   get goal() { return this._goal ??= this.view.L.layers.map(() => 1); }
   fly(to, lift) { this.skip(); const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
@@ -231,6 +231,7 @@ export class Explorer {
       if (this.path) this.glide = null; else if (this.glide) { this.coast(dt); go = true; }
       if (this.path && !(this.path.wait && this.held)) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t * p.t * (3 - 2 * p.t); this.slide.value = this.lift; if (p.t >= 1) { this.path = null; this.finish(); } go = true; }
       if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
+      if (v.grid && v.gridA !== v.gridOn) { v.gridA = Math.max(0, Math.min(1, v.gridA + Math.sign(v.gridOn - v.gridA) * dt * (calm() ? 99 : 3.2))); go = true; }
       v.lift = this.lift * v.cam.width * Math.min(1, 1.8 * this.cv.clientHeight / Math.max(1, this.cv.clientWidth)) * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true; if (this.o.map) this.upkeep(now); if (this.photo || v.mix) { if (this.lamp(dt, now)) go = true; }
       // while it moves the picture may get coarser to stay smooth; once it rests, draw it sharp again
       const c = v.cam, eye = [c.x, c.y, c.width, c.az, c.el, c.flat, v.lift].join(), moving = eye !== seen; seen = eye; full = c.flat > .995 ? fine : base; if (v.dpr > full) v.dpr = full; // the top view is a drawing: at rest it is drawn twice as fine
