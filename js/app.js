@@ -1,5 +1,5 @@
 // app.js: decides which page is showing and starts the 3D views when they are needed.
-import { Flight } from './home.js?v=31';
+import { Flight } from './home.js?v=34';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const top = $('.top'), home = $('#home'), pages = $$('.page'), title = document.title; let flight = null, open = null, back = 0;
@@ -7,9 +7,9 @@ const gl = (() => { try { const c = document.createElement('canvas').getContext(
 
 // ---- the top bar: a line under the section on screen, and a glide to the one you click
 const links = $$('.top nav a'), line = $('.here'), stops = links.map(a => document.getElementById(a.hash.slice(1))), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let aimed = null, trip = 0, marked;                // aimed: the section just clicked, kept until the visitor scrolls
+let aimed = null, heading = null, trip = 0, marked;                // aimed: the section just clicked, kept until the visitor scrolls
 function mark() {
-  let on = open ? stops[0] : aimed; if (!on) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
+  let on = heading || (open ? stops[0] : aimed); if (!on) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
   const a = links[stops.indexOf(on)], key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
   links.forEach(l => { if (l === a) l.setAttribute('aria-current', open ? 'true' : 'location'); else l.removeAttribute('aria-current'); });
   if (a?.offsetWidth) { line.style.transition = was ? '' : 'opacity .3s'; line.style.width = a.offsetWidth + 'px'; line.style.transform = `translateX(${a.offsetLeft}px)`; } line.style.opacity = a?.offsetWidth ? 1 : 0;
@@ -42,14 +42,14 @@ function show(first) {
     if (!open && page) back = scrollY;
     if (open) { open.hidden = true; open.close?.(); }
     home.hidden = !!page; document.documentElement.classList.remove('deep'); if (flight) flight.paused = !!page;
-    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=31').then(m => { if (open === page) { page.close = m.open(page, gl); sides(page); } }); }
+    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=34').then(m => { if (open === page) { page.close = m.open(page, gl); sides(page); } }); }
     else { document.title = title; if (!flight && gl) startFlight(); }
     // keyboard and screen reader users continue from the new page's title, or from the card they came from
     const at = first ? null : page ? $('h1', page) : open && $(`.job[href="#${open.id}"]`); if (page) $('h1', page).tabIndex = -1; at?.focus({ preventScroll: true });
     open = page || null;
   }
   if (page) scrollTo(0, 0);
-  else if (id && id !== 'top' && document.getElementById(id)) { const el = document.getElementById(id); if (first || !stops.includes(el)) el.scrollIntoView(); else { flight?.measure(); aimed = el; scrollTo(0, Math.max(0, spot(el) - 260)); settle(); glide(el); } }
+  else if (id && id !== 'top' && document.getElementById(id)) { const el = document.getElementById(id); if (first || !stops.includes(el)) el.scrollIntoView(); else { flight?.measure(); aimed = el; scrollTo(0, Math.max(0, spot(el) - (calm() ? 0 : innerHeight * .45))); settle(); glide(el); } }
   else if (!first) scrollTo(0, id === 'top' ? 0 : back);
   if (!page) flight?.measure(); bar(); spied = null; spy(); mark();
 }
@@ -73,6 +73,15 @@ function spy() {
   if (on === spied) return; spied = on; B.forEach(b => b.classList.toggle('on', b === on)); if (on) { const w = on.parentNode, x = on.offsetLeft - w.offsetLeft; if (x < w.scrollLeft + 40 || x + on.offsetWidth > w.scrollLeft + w.clientWidth - 40) w.scrollTo({ left: x - 60, behavior: 'smooth' }); }
 }
 addEventListener('scroll', spy, { passive: true });
-addEventListener('hashchange', () => show()); addEventListener('scroll', bar, { passive: true }); addEventListener('resize', bar);
+// from one page to another: the old one fades out, the new one fades in, and a section glides into place
+let turn = 0;
+const there = () => pages.find(p => '#' + p.id === location.hash) || null;
+async function change() {
+  const me = ++turn, old = open || home; if (calm() || there() === open) { show(); return; }
+  heading = there() ? null : stops.find(s => '#' + s.id === location.hash) || null; mark();
+  const out = old.animate({ opacity: [1, 0] }, { duration: 180, easing: 'ease-in', fill: 'forwards' }); await out.finished.catch(() => {});
+  if (me !== turn) { out.cancel(); return; } heading = null; show(); out.cancel(); (open || home).animate({ opacity: [0, 1] }, { duration: 460, easing: 'ease-out' });
+}
+addEventListener('hashchange', change); addEventListener('scroll', bar, { passive: true }); addEventListener('resize', bar);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 show(true); window.site = { get flight() { return flight; } };

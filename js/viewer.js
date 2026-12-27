@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=31';
+import { ChipView, loadChip } from './chip.js?v=34';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -68,7 +68,7 @@ export class Explorer {
     const s = this.o.spots[i], c = s.cam, asp = this.cv.clientWidth / Math.max(1, this.cv.clientHeight), fit = (w, h) => Math.max(w, h * asp); // both the width and the height must fit
     if (!this.top) return { sx: 0, sy: 0, flat: 0, ...c, width: fit(c.width, c.h) };
     const v = this.view, q = s.cut, part = q && (q[2] - q[0]) / c.width, die = v.o.die || [0, 0, v.W, v.H], b = part > .3 && part < 1.4 ? q : !q && c.width > v.W * .9 ? die : null, over = { sx: 0, sy: 0, az: 0, el: 90, flat: 1 };
-    if (b) return { ...over, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, width: fit((b[2] - b[0]) * 1.12, (b[3] - b[1]) * (s.tags?.length ? 1.22 : 1.12)) };
+    if (b) return { ...over, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, width: fit((b[2] - b[0]) * 1.06, (b[3] - b[1]) * (s.tags?.length ? 1.2 : 1.055)) };
     const w = fit(c.width, c.h), inside = (x, lo, hi, w) => q || w > hi - lo ? x : Math.min(hi - w * .46, Math.max(lo + w * .46, x)); // a close view near the edge does not show empty table
     return { ...over, x: inside(c.x, die[0], die[2], w), y: inside(c.y, die[1], die[3], w / asp), width: w };
   }
