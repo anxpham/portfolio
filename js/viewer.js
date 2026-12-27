@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=5';
-import { cpuPalette, otaPalette } from './models.js?v=5';
+import { ChipView, loadChip } from './chip.js?v=8';
+import { cpuPalette, otaPalette } from './models.js?v=8';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -40,7 +40,7 @@ export class Explorer {
   // o: { id, label, poster, url or layout, extra, map, view, min, spots: [{name, cam, lift, hide}], layers: [[name, [ids], colour]], ready, tap, name, tags }
   constructor(root, o) {
     this.root = root; this.o = o; this.live = null; this.lift = 0; root.className = 'viewer';
-    root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><canvas class="veil" aria-hidden="true" hidden></canvas><div class="tags"></div>
+    root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><canvas class="veil" aria-hidden="true" hidden></canvas><div class="tags"></div><p class="where" hidden></p>
       <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div><p class="hint">${matchMedia('(hover: none)').matches ? 'Swipe sideways to turn, pinch to zoom' : 'Drag to turn, right or wheel button to move, click and scroll to zoom'}</p>
       <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
       <div class="tools"><div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div>
@@ -68,7 +68,13 @@ export class Explorer {
     // a part on its own replaces the chip, so fade across instead of flying through empty space
     if (swap && !calm()) { const to = this.path.to; this.path.from = { ...to, width: to.width * 1.22, az: to.az + 9 }; this.path.ms = 1100; this.path.l0 = 0; this.view.alpha = this.goal.slice(); }
     // the exploded view cuts a block out of the chip and names each layer
-    this.view.cut = s.cut || null; this.view.show?.(s.only || null); if (s.cut && !s.tags) this.namesOf(s.cut); else if (s.tags || this.cutTags) this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); }
+    this.view.cut = s.cut || null; this.view.show?.(s.only || null); if (s.cut && !s.tags) this.namesOf(s.cut); else if (s.tags || this.cutTags) this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); this.place(s); }
+  // say how small a cut-out block is, and mark on a tiny plan of the chip where it came from
+  place(s) {
+    const el = this.root.querySelector('.where'); el.hidden = !s.where && !s.note; if (el.hidden) return; if (s.note) { el.innerHTML = `<span>${s.note}</span>`; return; }
+    const [what, W, H] = s.where, c = s.cut, w = c[2] - c[0], h = c[3] - c[1], k = 76 / Math.max(W, H), n = W * H / (w * h), r = n > 100 ? Math.round(n / 50) * 50 : Math.round(n), mx = c[0] * k + 1, my = (H - c[3]) * k + 1;
+    el.innerHTML = `<svg width="${W * k + 2}" height="${H * k + 2}" aria-hidden="true"><rect class="die" x="1" y="1" width="${W * k}" height="${H * k}"/><rect class="spot" x="${mx}" y="${my}" width="${w * k}" height="${h * k}"/>${w * k < 12 ? `<circle cx="${mx + w * k / 2}" cy="${my + h * k / 2}" r="8"/>` : ''}</svg><span>${w === h ? `A ${w} µm square` : `A ${w} by ${h} µm block`} cut from the ${what}, about 1/${r} of its area</span>`;
+  }
   still() { // hold the last picture until the next one is ready
     const v = this.view, h = this.veil ??= this.root.querySelector('.veil'); clearTimeout(this.veilEnd); v.render(); h.width = this.cv.width; h.height = this.cv.height; h.getContext('2d').drawImage(this.cv, 0, 0); h.className = 'veil'; h.hidden = false; this.held = performance.now();
   }
@@ -109,7 +115,10 @@ export class Explorer {
   keep() { const v = this.view, c = v.cam; c.x = Math.min(v.W * 1.05, Math.max(-v.W * .05, c.x)); c.y = Math.min(v.H * 1.05, Math.max(-v.H * .05, c.y)); }
   zoomAt(px, py, k) { const v = this.view, c = v.cam, a = v.ground(px, py, 0), w = this.clampW(c.width * k), r = w / c.width; if (a) { c.x = a[0] + (c.x - a[0]) * r; c.y = a[1] + (c.y - a[1]) * r; } c.width = w; this.keep(); }
   hover(p) {
-    const v = this.view, g = v.ground(p[0], p[1], this.o.nameAt || 0), c = !g ? null : this.o.name ? this.o.name(this, g) : v.cam.width < 130 ? v.L.cellAt(g[0], g[1]) : null, t = c && (c.text || plainName(c.name)); this.tip.hidden = !t;
+    const v = this.view, g = v.ground(p[0], p[1], this.o.nameAt || 0), q = v.cut, off = g && q && (g[0] < q[0] || g[0] > q[2] || g[1] < q[1] || g[1] > q[3]);
+    let c = !g || off ? null : this.o.name ? this.o.name(this, g) : v.cam.width < 130 ? v.L.cellAt(g[0], g[1]) : null; const R = v.L.only?.rects;
+    if (R && c?.w && !R.some(r => c.x + c.w / 2 > r[0] && c.x + c.w / 2 < r[0] + r[2] && c.y + c.h / 2 > r[1] && c.y + c.h / 2 < r[1] + r[3])) c = null; // never name a gate that is not shown
+    const t = c && (c.text || plainName(c.name)); this.tip.hidden = !t;
     if (t) { this.tip.textContent = t; if (c.name) { const s = document.createElement('small'); s.textContent = c.name; this.tip.append(s); } const w = this.tip.offsetWidth; this.tip.style.transform = `translate(${Math.max(8, Math.min(p[0] + 14, this.cv.clientWidth - w - 8))}px, ${Math.max(6, p[1] - this.tip.offsetHeight - 10)}px)`; }
   }
   tags(list) { const box = this.root.querySelector('.tags'); box.innerHTML = ''; this.tagList = list.map(t => { const el = document.createElement('span'); el.innerHTML = t.html; if (t.cls) el.className = t.cls; box.append(el); return { ...t, el }; }); this.draw(); return this.tagList; }
@@ -121,11 +130,11 @@ export class Explorer {
       let go = this.dirty;
       if (this.path) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t; this.slide.value = this.lift; if (p.t >= 1) this.path = null; go = true; }
       if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
-      v.lift = this.lift * v.cam.width * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true;
+      v.lift = this.lift * v.cam.width * Math.min(1, 1.8 * this.cv.clientHeight / Math.max(1, this.cv.clientWidth)) * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true;
       // while it moves the picture may get coarser to stay smooth; once it rests, draw it sharp again
       if (!go) { if (v.dpr < full && now - moved > 250) { low = v.dpr; v.dpr = full; v.render(); } return; } moved = now; if (low) { v.dpr = low; low = 0; }
       this.dirty = false; const wait = v.render(); if (wait) this.dirty = true; if (this.held && (!wait || now - this.held > 1500)) this.reveal(); if (!this.ruler.hidden) scaleBar(this.ruler, v);
-      if (this.tagList) for (const t of this.tagList) { const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)); t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${t.cls === 'side' ? '14px,-50%' : '-50%,-100%'})`; }
+      if (this.tagList) for (const t of this.tagList) { const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)); if (t.cls === 'side') p[0] = Math.min(p[0], this.cv.clientWidth - (t.wide ??= t.el.offsetWidth) - 24); t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${t.cls === 'side' ? '14px,-50%' : '-50%,-100%'})`; }
       if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; }
     }; this.raf = requestAnimationFrame(tick); this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv);
   }

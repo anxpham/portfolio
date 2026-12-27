@@ -1,7 +1,8 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=5';
-import { makeView, spread, flight, scaleBar, small, calm, BG } from './viewer.js?v=5';
-import { Life, LifeOnChip } from './live.js?v=5';
+import { loadChip, hex, smooth } from './chip.js?v=8';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=8';
+import { Life, LifeOnChip } from './live.js?v=8';
+const NIGHT = '#303030';                          // neutral charcoal; lighter than the silicon so the chip still stands out
 
 const mix = (a, b, t) => a + (b - a) * t;
 const WHITE = [.93, 1, .97], MINT = [.45, 1, .80], GOLD = [1, .78, .36];
@@ -15,7 +16,8 @@ export class Flight {
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
     let from = null; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn]; this.cv.setPointerCapture(e.pointerId); } });
     this.cv.addEventListener('pointermove', e => { if (from) this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { from = null; });
-    const b = this.button = root.querySelector('.pause'); b.textContent = this.playing ? 'Pause the game' : 'Play the game'; b.addEventListener('click', () => { this.playing = !this.playing; b.textContent = this.playing ? 'Pause the game' : 'Play the game'; this.dirty = true; });
+    const b = this.button = root.querySelector('.pause'); b.textContent = this.playing ? 'Pause the game' : 'Play the game'; this.play = on => { this.playing = on; b.textContent = on ? 'Pause the game' : 'Play the game'; this.dirty = true; }; b.addEventListener('click', () => this.play(!this.playing));
+    this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.dataset.g; if (!g || !this.life) return; if (g === 'step') { this.play(false); this.life.step(); } else { this.chosen = true; this.life.load(g); this.clock = 0; this.play(true); } });
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
   }
   async start() {
@@ -23,7 +25,7 @@ export class Flight {
     try {
       const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
       const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, onLost: () => this.still() });
-      this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330;
+      this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
       const f = places.one; this.cell = v.setQuads('cell', [...f.gates.map(g => box(g.slice(1), WHITE)), box(f.flop, MINT)], 1);
       this.gate = v.setQuads('gate', [box([205.945, 574.155, .15, .65], GOLD, .285)], 1); function box(r, color, z = 1.9) { return { x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2], h: r[3], z, color, a: 0 }; }
       this.group = layout.layers.map(([n]) => /met[345]|via[234]/.test(n) ? 0 : /met2|^via$/.test(n) ? 1 : /met1|mcon/.test(n) ? 2 : /li1|licon/.test(n) ? 3 : 4);
@@ -62,7 +64,7 @@ export class Flight {
     this.sway = this.sway.map((s, n) => s + (this.swayTo[n] - s) * Math.min(1, dt * 4)); if (i || t > .5) this.turn *= Math.exp(-dt * 3);
     v.cam.az += this.sway[0] * -7 + this.turn; v.cam.el = Math.max(10, v.cam.el + this.sway[1] * 5);
     // the room goes dark as you go in, and the chip's own lights take over
-    const paper = getComputedStyle(document.documentElement).getPropertyValue('--room').trim() || '#ffffff', a = hex(paper), b = hex(BG), d = smooth(.12, .62, k), lum = a[0] * .3 + a[1] * .6 + a[2] * .1;
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--room').trim() || '#ffffff', a = hex(paper), b = hex(NIGHT), d = smooth(.12, .62, k), lum = a[0] * .3 + a[1] * .6 + a[2] * .1;
     v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum; this.dark = d > .5 || lum < .5;
     // layers in the way fade out one group at a time
     const fade = [smooth(2.30, 2.62, k), smooth(2.45, 2.78, k), smooth(3.18, 3.50, k), smooth(4.25, 4.62, k), 0]; v.alpha = this.group.map(g => 1 - fade[g]);
@@ -71,7 +73,7 @@ export class Flight {
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const c = this.cell.data, n = c.length / 9, on = smooth(2.72, 2.95, k), live = this.life.now[22 * 32 + 23]; for (let q = 0; q < n; q++) c[q * 9 + 7] = q === n - 1 ? on * (1 - smooth(4.1, 4.4, k)) : on * .8 * (1 - smooth(3.1, 3.4, k)); this.cell.hidden = on <= 0; this.cell.through = true; if (on) v.touchQuads('cell');
     const g = smooth(4.72, 4.95, k); this.gate.data[7] = g; this.gate.hidden = !g; this.gate.through = true; if (g) v.touchQuads('gate');
-    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.button.classList.toggle('off', k > 3.3); this.onroom?.(this.dark);
+    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.panel.classList.toggle('off', k > 3.3); this.onroom?.(this.dark);
     return live;
   }
   label() {
@@ -83,7 +85,7 @@ export class Flight {
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused) return;
       const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7);
-      if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520) this.life.load('Acorn'); } }
+      if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.turned = this.turn; this.dirty = false;

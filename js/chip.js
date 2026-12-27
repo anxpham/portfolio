@@ -264,7 +264,7 @@ class Layout {
   // Boxes of one tile, sorted from the top layer down. kind: 'wires' (routing and vias) or 'gates'.
   expand(t, kind, keep) {
     const nl = this.layers.length, count = new Uint32Array(nl), jobs = [];
-    const bare = kind !== 'wires' || (this.only && !this.only.wires), more = bare ? [] : this.tilePieces[t];
+    const bare = kind !== 'wires' || !!this.only, more = this.only?.wires && kind === 'wires' ? (this.only.tiles ??= this.share(this.only.wires))[t] || [] : bare ? [] : this.tilePieces[t];
     if (!bare) for (const [l, s, n] of this.tileWires[t]) if (keep(l)) { count[l] += n; jobs.push([0, l, s, n]); }
     for (let i = 0; i < more.length; i += 5) if (keep(more[i])) count[more[i]]++;
     for (const [c, f, s, n] of this.tileRuns[t]) {
@@ -295,6 +295,12 @@ class Layout {
     for (let i = 0; i < more.length; i += 5) { const l = more[i]; if (!keep(l)) continue; const q = at[l]++ * 5; F[q] = more[i + 1]; F[q + 1] = more[i + 2]; F[q + 2] = more[i + 3]; F[q + 3] = more[i + 4]; F[q + 4] = l; }
     const range = []; for (let l = 0; l < nl; l++) range.push([start[l], count[l]]);
     return { data: F, n: sum, range };
+  }
+  share(set) {                                   // sort a part's own wires into the tiles they cross
+    const S = this.tile, k = .005 / this.unit, out = {};
+    for (const [name, v] of Object.entries(set)) { const l = this.index[name]; for (let i = 0; i < v.length; i += 4) { const x0 = v[i] * k, y0 = v[i + 1] * k, x1 = x0 + v[i + 2] * k, y1 = y0 + v[i + 3] * k;
+      for (let b = Math.floor(y0 / S); b * S < y1 && b < this.nt; b++) for (let a = Math.floor(x0 / S); a * S < x1 && a < this.nt; a++) (out[a + b * this.nt] ??= []).push(l, Math.max(x0, a * S) - a * S, Math.max(y0, b * S) - b * S, Math.min(x1, (a + 1) * S) - a * S, Math.min(y1, (b + 1) * S) - b * S); } }
+    return out;
   }
   middle(cell) {                                 // the middle of a cell, from its own silicon and wires
     if (cell.mid) return cell.mid; let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
@@ -422,7 +428,8 @@ export class ChipView {
     for (let j = Math.max(0, Math.floor((y0 - m) / T)); j <= Math.min(n - 1, Math.floor(y1 / T)); j++) for (let i = Math.max(0, Math.floor((x0 - m) / T)); i <= Math.min(n - 1, Math.floor(x1 / T)); i++) o.push(j * n + i);
     return o;
   }
-  usesMap() { return !!this.map && !this.L.only && this.cam.width > this.o.mapFrom * 1.02; }
+  get alone() { return !!(this.L.only || this.cut); } // a part or a cut-out block, never drawn over the far picture of the whole chip
+  usesMap() { return !!this.map && !this.alone && this.cam.width > this.o.mapFrom * 1.02; }
 
   // ---- a flat picture of the full chip for the far view, painted once from the same boxes
   *bakeMap(N = 4096) {
@@ -526,7 +533,7 @@ void main(){ int L = int(vL + .5); o = vec4(sqrt(uCol[L].rgb) * mix(.62, 1., smo
     const xs = corners.map(p => p ? clamp(p[0], c.x - R, c.x + R) : c.x + R * Math.sign(Math.sin(-c.az * Math.PI / 180) || 1)), ys = corners.map(p => p ? clamp(p[1], c.y - R, c.y + R) : c.y + R * Math.sign(Math.cos(c.az * Math.PI / 180) || 1));
     const box = [Math.min(...xs, c.x - c.width * .5), Math.min(...ys, c.y - c.width * .5), Math.max(...xs, c.x + c.width * .5), Math.max(...ys, c.y + c.width * .5)];
     const near = t => Math.hypot(((t % L.nt) + .5) * u0 - this.eye[0], (Math.floor(t / L.nt) + .5) * u0 - this.eye[1]);
-    const geo = !this.map || L.only || c.width < this.o.mapFrom * 1.02, showGates = L.only || c.width < (this.o.gatesFrom || 1e9);
+    const geo = !this.map || this.alone || c.width < this.o.mapFrom * 1.02, showGates = this.alone || c.width < (this.o.gatesFrom || 1e9);
     const tiles = geo ? this.tilesIn(...box).sort((a, b) => near(a) - near(b)) : [], wires = [], gates = [];
     for (const t of tiles) { const e = this.tileOf('wires', t); if (e) wires.push([t, e]); }
     if (showGates) for (const t of tiles) { const e = this.tileOf('gates', t); if (e) gates.push([t, e]); }
@@ -549,11 +556,11 @@ void main(){ int L = int(vL + .5); o = vec4(sqrt(uCol[L].rgb) * mix(.62, 1., smo
     // silicon, then the far picture on top of it
     const P = this.prog.plane; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, vp); this.setLight(P.u); gl.bindVertexArray(this.empty); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white); gl.uniform1i(P.u.uMap, 2);
     gl.uniform3fv(P.u.uBase, srgb(this.o.silicon || '#4a4a4a')); gl.uniform1f(P.u.uMapOn, 0); gl.uniform1f(P.u.uFade, 1); gl.uniform4f(P.u.uRect, ...(this.cut || this.o.die || [0, 0, this.W, this.H])); gl.uniform1f(P.u.uPz, -.03); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (this.map && !L.only) { const f = smooth(this.o.mapFrom * .55, this.o.mapFrom, c.width) * this.mapFade; if (f > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.u.uMapOn, 1); gl.uniform1f(P.u.uFade, f); gl.uniform4f(P.u.uRect, ...this.mapRect); gl.uniform1f(P.u.uPz, this.z(L.index[this.o.mapAt])[1]); if (f < 1) gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); } }
+    if (this.map && !this.alone) { const f = smooth(this.o.mapFrom * .55, this.o.mapFrom, c.width) * this.mapFade; if (f > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.u.uMapOn, 1); gl.uniform1f(P.u.uFade, f); gl.uniform4f(P.u.uRect, ...this.mapRect); gl.uniform1f(P.u.uPz, this.z(L.index[this.o.mapAt])[1]); if (f < 1) gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); } }
     this.fading();
     // lights and lines
     gl.enable(gl.BLEND); gl.depthMask(false); const view = [this.cv.width, this.cv.height];
-    for (const q of Object.values(this.lines)) if (q.n && !q.hidden) { const { p, u } = this.prog.line; gl.useProgram(p); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform2f(u.uView, ...view); gl.uniform1f(u.uPx, q.px * this.dpr); gl.bindVertexArray(q.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.n); }
+    if (!this.alone) for (const q of Object.values(this.lines)) if (q.n && !q.hidden) { const { p, u } = this.prog.line; gl.useProgram(p); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform2f(u.uView, ...view); gl.uniform1f(u.uPx, q.px * this.dpr); gl.bindVertexArray(q.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.n); }
     for (const [k, q] of Object.entries(this.quads)) if (!q.hidden) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (q.through) gl.disable(gl.DEPTH_TEST); this.drawQuads(q, vp, view, this.pxum, q.mode ? .1 : (q.pad ?? 1.5), q.mode ? 0 : (q.minPx ?? 1.6) * this.dpr); gl.enable(gl.DEPTH_TEST); }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
     return this.pending;
