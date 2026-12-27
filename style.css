@@ -359,10 +359,14 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .certs h3{font-size:19px;letter-spacing:-.015em;margin-right:auto}.certs p{font-size:15.5px;color:var(--soft)}.certs p:last-child{color:var(--ink)}
 @media(max-width:760px){.certs li{gap:4px 18px}.certs h3{flex:1 0 100%;margin-bottom:4px}}
 .end{background:var(--wash)}
-/* a real layout: a slightly taller window, with the size of the whole thing in the corner and the hint above it */
-.viewer.real .stage{height:min(80vh,840px);min-height:480px}.viewer.real.wide .stage,.viewer.real:fullscreen .stage{height:calc(100vh - 190px)}
+/* the chip window: a card with a little room on both sides, sized so that the picture and its buttons fit on the screen together */
+.anchor.card{margin:14px max(12px,4.2vw) 0;border:1px solid var(--plateline);border-radius:5px;overflow:hidden}.page .anchor.card{scroll-margin-top:58px}
+.viewer .stage{height:clamp(380px,100vh - 158px - var(--tools,120px),760px);height:clamp(380px,100svh - 158px - var(--tools,120px),760px);min-height:0}.viewer.real .stage{max-height:none;height:clamp(380px,100vh - 158px - var(--tools,120px),880px);height:clamp(380px,100svh - 158px - var(--tools,120px),880px)}
+.viewer .hint{max-width:305px;line-height:1.4}.viewer .tools{padding-block:14px;gap:12px 34px}.card>[data-view]:empty{height:clamp(500px,100vh - 158px,1000px)}
+.viewer.wide{margin:0}.viewer.wide .stage,.viewer:fullscreen .stage,.viewer.real.wide .stage,.viewer.real:fullscreen .stage{height:calc(100vh - var(--tools,190px))}
+@media(min-width:761px){.viewer .tools .spots button,.viewer .look button{min-height:40px}.viewer .layers button{min-height:35px}}
 .viewer .whole{position:absolute;left:max(20px,2.4vw);bottom:20px;max-width:none;font-size:14.5px;line-height:1.35;color:#1c1c1c;background:#ffffffe0;border:1px solid #d2d2d0;border-radius:3px;padding:7px 13px 8px;pointer-events:none;z-index:2}.viewer .whole b{font-weight:500;margin-right:7px}
 .viewer.real .hint{bottom:68px;max-width:305px;line-height:1.4}
-@media(max-width:760px){.viewer.real .stage{height:66vh;min-height:410px}.viewer .whole{left:20px;bottom:18px;font-size:13px;padding:5px 10px 6px}.viewer.real .hint{bottom:auto;max-width:calc(100% - 104px)}.viewer.real .where{bottom:60px}}
-.viewer .where.note{background:#f2f2f1e6;border-radius:3px;padding:8px 13px 9px}
-@media(max-width:760px){.viewer .where.note{padding:6px 10px 7px}}
+@media(max-width:760px){.anchor.card{margin-top:10px}.page .anchor.card{scroll-margin-top:44px}.viewer .stage{height:62vh;min-height:380px}.viewer.real .stage{height:64vh;min-height:400px}.viewer .whole{left:20px;bottom:18px;font-size:13px;padding:5px 10px 6px}.viewer.real .hint{bottom:auto;max-width:calc(100% - 104px)}.viewer.real .where{bottom:60px}}
+.viewer .where.note{max-width:270px;background:#f2f2f1e6;border-radius:3px;padding:8px 13px 9px}
+@media(max-width:760px){.viewer .where.note{max-width:calc(100% - 150px);padding:6px 10px 7px}}

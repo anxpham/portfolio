@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=28';
+import { ChipView, loadChip } from './chip.js?v=29';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -47,6 +47,7 @@ export class Explorer {
     const $ = q => root.querySelector(q); this.cv = $('canvas'); this.tip = $('.tip'); this.ruler = $('.ruler'); this.bar = $('.load'); this.slide = $('.lift input'); if (o.lift === 0) $('.lift').hidden = true;
     this.click = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.s) this.goto(+d.s); else if (d.v) this.look(d.v === 'top'); else if (d.l) this.toggle(+d.l, b); else if (d.z === 'full') this.full(); else if (d.z) this.nudge(d.z === 'in' ? .55 : 1 / .55); };
     root.addEventListener('click', this.click); this.mode(false); this.slide.addEventListener('input', () => { const l = +this.slide.value; if (this.top) this.look(false); if (this.then) { this.skip(); this.end(); } this.lift = this.slide.value = l; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
+    this.fits = new ResizeObserver(([e]) => root.style.setProperty('--tools', Math.ceil(e.target.offsetHeight) + 'px')); this.fits.observe($('.tools')); // the picture takes the room the buttons leave
     this.controls(); this.wake = () => this.draw(); document.addEventListener('fullscreenchange', this.wake);
     this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.draw(); }, { rootMargin: '320px 0px' }); this.io.observe(root);
   }
@@ -61,7 +62,7 @@ export class Explorer {
     } catch (e) { if (this.gone) return; console.warn('3D view unavailable:', e.message); this.fail(); }
   }
   fail() { this.root.classList.add('flat'); this.bar.innerHTML = '<span>This browser can’t show the 3D view, so here is a still picture.</span>'; this.o.flat?.(); }
-  close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); this.view?.free(); }
+  close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.fits.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); this.view?.free(); }
   // where the camera stands for a part: its own angle in 3D, or straight above it, north up, the way layout tools show a chip
   pose(i) {
     const s = this.o.spots[i], c = s.cam, asp = this.cv.clientWidth / Math.max(1, this.cv.clientHeight), fit = (w, h) => Math.max(w, h * asp); // both the width and the height must fit
@@ -139,7 +140,7 @@ export class Explorer {
   end() { const p = this.path; if (p) { Object.assign(this.view.cam, p.to); this.lift = p.l1; this.path = null; } }
   finish() { const f = this.then; this.then = null; f?.(); } // touched halfway there: show the part right away
   nudge(k) { const c = this.view?.cam; if (c) this.fly({ ...c, width: this.clampW(c.width * k) }); }
-  clampW(w) { return Math.min(this.view.W * 2.2, Math.max(this.o.min || 1, w)); }
+  clampW(w) { const v = this.view, asp = this.cv.clientWidth / Math.max(1, this.cv.clientHeight); return Math.min(Math.max(v.W, v.H * asp) * 2.6, Math.max(this.o.min || 1, w)); } // on a wide screen the height is what must fit
   full() { if (document.fullscreenElement) document.exitFullscreen(); else if (this.root.classList.contains('wide')) this.root.classList.remove('wide'); else { const wide = () => this.root.classList.add('wide'); try { (this.root.requestFullscreen?.() || Promise.reject()).catch(wide); } catch { wide(); } } setTimeout(this.wake, 250); }
   controls() {
     this.cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // no auto-scroll when the wheel is pressed
