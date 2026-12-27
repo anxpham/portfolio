@@ -6,7 +6,7 @@
 
 I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle. Focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished Layout.
 
-This repository is my website. You can turn the real layouts around in 3D, look at them straight from the top like in a layout tool, zoom from a whole chip down to one transistor, try each design in the browser, and play a game that runs on an FPGA.
+This repository is my website. You can turn the real layouts around in 3D, look at them straight from the top like in a layout tool or under a lamp like a finished chip, zoom from a whole chip down to one transistor, try each design in the browser, and play a game that runs on an FPGA.
 
 ## Projects
 
@@ -25,6 +25,7 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 
 - Plain HTML, CSS and JavaScript. No framework, no libraries and no build step.
 - The layouts are the finished GDS files, packed into small compressed files in `data/`. `js/chip.js` unpacks them and draws every wire and transistor with WebGL 2.
+- “Photo look” works out how the wires would reflect a lamp. Lines this fine and this evenly spaced split light into its colors, like the back of a CD, so the rainbow follows the spacing and direction of the wires in the layout. It is a drawing, not a photo: the chips were not manufactured.
 - `js/rtl.js` draws the processor's datapath and lights it with signal values recorded from a simulation of the design.
 - `js/live.js` runs the Game of Life, the GCD steps, the register file and the ring oscillator in the browser.
 - `js/rhythm-core.js` is the rhythm game, clock cycle for clock cycle. Six scripted games gave the same result in the Verilog and in the browser, over 4 billion cycles. `js/rhythm.js` draws it.
