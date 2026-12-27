@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=43';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=43';
-import { Life, LifeOnChip } from './live.js?v=43';
-import { spark } from './spark.js?v=43';
-const NIGHT = '#222222';                          // neutral charcoal; lighter than the silicon so the chip still stands out
+import { loadChip, hex, smooth } from './chip.js?v=45';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=45';
+import { Life, LifeOnChip } from './live.js?v=45';
+import { spark } from './spark.js?v=45';
+const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
 // The metal in the way is cut open, from the middle outwards. Each layer has a smaller opening than the one above it, so
@@ -73,14 +73,14 @@ export class Flight {
     v.cam.az += this.sway[0] * -7 + this.turn; v.cam.el = Math.max(10, v.cam.el + this.sway[1] * 5);
     // the room goes dark as you go in, and the chip's own lights take over
     const paper = getComputedStyle(document.documentElement).getPropertyValue('--room').trim() || '#ffffff', a = hex(paper), b = hex(NIGHT), d = smooth(.12, .62, k), lum = a[0] * .3 + a[1] * .6 + a[2] * .1;
-    v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum; this.dark = d > .5 || lum < .5;
+    v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum; v.edge = d; this.dark = d > .5 || lum < .5;
     const open = CUTS.map(([, from, to, c, r]) => { const s = smooth(from, to, k); return s > 0 ? r.map((q, n) => mix(c[n & 1], q, s)) : null; }); v.holes = k > 2.4 ? this.cuts.map(g => open[g] || null) : null;
     v.dim = 1 - .45 * smooth(2.80, 2.97, k) * (1 - smooth(3.12, 3.5, k));
     const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9;
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const c = this.cell.data, n = c.length / 9, on = smooth(2.72, 2.95, k), live = this.life.now[22 * 32 + 23]; for (let q = 0; q < n; q++) c[q * 9 + 7] = q === n - 1 ? on * (1 - smooth(4.1, 4.4, k)) : on * .8 * (1 - smooth(3.1, 3.4, k)); this.cell.hidden = on <= 0; this.cell.through = true; if (on) v.touchQuads('cell');
     const g = smooth(4.72, 4.95, k); this.gate.data[7] = g; this.gate.hidden = !g; this.gate.through = true; if (g) v.touchQuads('gate');
-    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.panel.classList.toggle('off', k > 2.2); // the game buttons go when the board folds away
+    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); const p = 1 - smooth(2.02, 2.46, k); this.panel.style.setProperty('--play', p.toFixed(3)); this.panel.classList.toggle('off', p < .02); this.panel.inert = p < .5; // the game buttons fade out while the board folds away
     this.onroom?.(this.dark);
     return live;
   }

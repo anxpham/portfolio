@@ -195,6 +195,13 @@ void main(){
 }`;
 
 // Lights, outlines and threads drawn over the layout.
+// the dark studio: charcoal behind the chip, black toward the edges, with a grain too fine to see that keeps the fade free of bands
+const VS_BACK = `#version 300 es
+out vec2 vQ; void main(){ vQ = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(vQ * 2. - 1., 0., 1.); }`;
+const FS_BACK = `#version 300 es
+precision highp float; in vec2 vQ; out vec4 o; uniform vec3 uBg; uniform float uEdge; uniform vec2 uAt;
+void main(){ vec2 d = vQ - uAt, r = mix(uAt, 1. - uAt, step(0., d)); float t = smoothstep(.12, 1., length(d / r));
+  float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); o = vec4(uBg * (1. - uEdge * .97 * t) + (n - .5) / 255., 1.); }`;
 const VS_QUAD = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aBox;     // centre x, y, half width, half height (um)
@@ -656,6 +663,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     this.pending = this.budget <= 0; this.trim('gates', this.o.keepGates || 90);
     this.bakeGlow(); this.updateCov();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
+    if (this.edge > .001) { const { p, u } = this.prog.back ??= this.build(VS_BACK, FS_BACK); gl.useProgram(p); gl.bindVertexArray(this.empty); gl.disable(gl.DEPTH_TEST); gl.uniform3f(u.uBg, ...bg); gl.uniform1f(u.uEdge, this.edge); gl.uniform2f(u.uAt, .5 + (c.sx || 0), .5); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); }
     if (this.o.slab && this.room > .01 && !(this.cam.flat > .995)) this.drawShadow(vp);
     // wires and gates
     const { p, u } = this.prog.box; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uUnit, L.unit); this.setLayers(u); this.setLight(u); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uNear, 1 - smooth(20, 90, c.width));

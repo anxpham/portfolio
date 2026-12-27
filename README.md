@@ -10,23 +10,23 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 
 ## Projects
 
-| Project | What it is | Results |
-|---|---|---|
-| [Game of Life accelerator](https://anxpham.github.io/portfolio/#game-of-life) | 1,024 cells that update on every clock tick, RTL to GDSII in SkyWater 130 nm | 100 MHz, +0.074 ns setup slack, DRC and LVS clean, 336 of 336 tests passed |
-| [45 nm register file](https://anxpham.github.io/portfolio/#register-file) | 13 words of 16 bits, two read ports and one write port, full-custom layout | 1 GHz in post-layout simulation, 11,368 transistors, DRC and LVS clean |
-| [GCD accelerator](https://anxpham.github.io/portfolio/#gcd-accelerator) | 32-bit greatest common divisor unit behind an on-chip router and an 8-bit link, RTL to GDSII in SkyWater 130 nm | 23.6 times the estimated throughput of a RISC-V core in 1.6% of its area, +0.066 ns setup slack, LEC and LVS clean |
-| [Pipelined processor](https://anxpham.github.io/portfolio/#pipelined-cpu) | Five-stage 64-bit ARM-style processor in SystemVerilog, with forwarding and branch flush | 9 of 9 test programs correct, 1.19 cycles per instruction when sorting |
-| [Clock generator](https://anxpham.github.io/portfolio/#clock-generator) | Tunable ring oscillator, gates to GDSII in SkyWater 130 nm | 256 settings, 4.479 ns to 294.4 ns |
-| [FPGA rhythm game](https://anxpham.github.io/portfolio/#rhythm-game) | A four-lane rhythm game built as a circuit in SystemVerilog, with no processor, on a DE1-SoC board | 306 flip-flops, under 1% of a Cyclone V, 112.8 MHz for a 50 MHz goal |
-| [Plant monitor](https://anxpham.github.io/portfolio/#plant-monitor) | ESP32-S3 with FreeRTOS that watches a fern’s water, temperature and humidity. I built the circuit and fixed the sensors, my partner designed the tasks and the phone app | Water read 50.000 times a second, measured on an oscilloscope |
-| [Five-transistor amplifier](https://anxpham.github.io/portfolio/#amplifier) | Analog amplifier in 45 nm | 20.2 dB of gain, 612 MHz gain-bandwidth product |
+| Project | Built | What it is | Results |
+|---|---|---|---|
+| [Game of Life accelerator](https://anxpham.github.io/portfolio/#game-of-life) | November to December 2026 | 1,024 cells that update on every clock tick, RTL to GDSII in SkyWater 130 nm | 100 MHz, +0.074 ns setup slack, DRC and LVS clean, 336 of 336 tests passed |
+| [45 nm register file](https://anxpham.github.io/portfolio/#register-file) | November to December 2026 | 13 words of 16 bits, two read ports and one write port, full-custom layout in FreePDK45 with Cadence Virtuoso | 1 GHz in post-layout simulation, 11,368 transistors, DRC and LVS clean |
+| [GCD accelerator](https://anxpham.github.io/portfolio/#gcd-accelerator) | October to November 2026 | 32-bit greatest common divisor unit behind an on-chip router and an 8-bit link, RTL to GDSII in SkyWater 130 nm | 23.6 times the estimated throughput of a RISC-V core in 1.6% of its area, +0.066 ns setup slack, LEC and LVS clean |
+| [Pipelined processor](https://anxpham.github.io/portfolio/#pipelined-cpu) | March to June 2026 | Five-stage 64-bit ARM-style processor in SystemVerilog, with forwarding and branch flush | 9 of 9 test programs correct, 1.19 cycles per instruction when sorting |
+| [Clock generator](https://anxpham.github.io/portfolio/#clock-generator) | October to November 2026 | Tunable ring oscillator, gates to GDSII in SkyWater 130 nm | 256 settings, 4.479 ns to 294.4 ns |
+| [FPGA rhythm game](https://anxpham.github.io/portfolio/#rhythm-game) | March 2026 | A four-lane rhythm game built as a circuit in SystemVerilog, with no processor, on a DE1-SoC board | 306 flip-flops, under 1% of a Cyclone V, 112.8 MHz for a 50 MHz goal |
+| [Plant monitor](https://anxpham.github.io/portfolio/#plant-monitor) | November to December 2026 | ESP32-S3 with FreeRTOS that watches a fern’s water, temperature and humidity. I built the circuit and fixed the sensors, my partner designed the tasks and the phone app | Water read 50.000 times a second, measured on an oscilloscope |
+| [Five-transistor amplifier](https://anxpham.github.io/portfolio/#amplifier) | May to June 2026 | Analog amplifier in 45 nm | 20.2 dB of gain, 612 MHz gain-bandwidth product |
 
 ## How the site works
 
 - Plain HTML, CSS and JavaScript. No framework, no libraries and no build step.
 - The layouts are the finished GDS files, packed into small compressed files in `data/`. `js/chip.js` unpacks them and draws every wire and transistor with WebGL 2.
 - “Photo look” works out how the wires would reflect a lamp. Lines this fine and this evenly spaced split light into its colors, like the back of a CD, so the rainbow follows the spacing and direction of the wires in the layout. It is a drawing, not a photo: the chips were not manufactured.
-- `js/home.js` is the opening zoom. Each metal layer is cut open around the next stop, a little less than the one above it, so the cut edges stand like steps. `js/spark.js` draws the wire beside it, which leads to the projects.
+- `js/home.js` is the opening zoom. Each metal layer is cut open around the next stop, a little less than the one above it, so the cut edges stand like steps. `js/spark.js` draws the wire beside the text, with a stop for each step.
 - `js/rtl.js` draws the processor's datapath and lights it with signal values recorded from a simulation of the design.
 - `js/live.js` runs the Game of Life, the GCD steps, the register file and the ring oscillator in the browser.
 - `js/rhythm-core.js` is the rhythm game, clock cycle for clock cycle. Six scripted games gave the same result in the Verilog and in the browser, over 4 billion cycles. `js/rhythm.js` draws it.
