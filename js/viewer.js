@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=17';
-import { otaPalette } from './models.js?v=17';
+import { ChipView, loadChip } from './chip.js?v=20';
+import { otaPalette } from './models.js?v=20';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -49,7 +49,7 @@ export class Explorer {
     this.click = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.s) this.goto(+d.s); else if (d.l) this.toggle(+d.l, b); else if (d.z === 'full') this.full(); else if (d.z) this.nudge(d.z === 'in' ? .55 : 1 / .55); };
     root.addEventListener('click', this.click); this.slide.addEventListener('input', () => { const l = +this.slide.value; if (this.then) { this.skip(); this.end(); } this.lift = this.slide.value = l; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
     this.controls(); this.wake = () => this.draw(); document.addEventListener('fullscreenchange', this.wake);
-    this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.draw(); }); this.io.observe(root);
+    this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.draw(); }, { rootMargin: '320px 0px' }); this.io.observe(root);
   }
   async start() {
     const bar = this.bar.lastChild;
@@ -57,7 +57,8 @@ export class Explorer {
       const [layout, extra] = await Promise.all([this.o.layout || loadChip(this.o.url, n => { bar.style.width = Math.min(1, n / (this.o.bytes || 3e5)) * 55 + '%'; }), this.o.extra ? fetch(this.o.extra).then(r => r.json()) : null]);
       if (this.gone) return; const v = this.view = makeView(this.cv, layout, this.o.view); Object.assign(v.cam, this.pose(0)); this.hideAll(this.o.spots[0].hide || []); v.alpha = this.goal.slice();
       if (this.o.map) await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 55 + p * 45 + '%'; }); if (this.gone) return;
-      this.o.ready?.(this, extra); this.loop(); this.root.classList.add('ready'); this.ruler.hidden = !!this.o.drawing; setTimeout(() => this.bar.remove(), 400);
+      this.o.ready?.(this, extra); for (let n = 0; n < 240 && v.render(); n++) { await new Promise(requestAnimationFrame); if (this.gone) return; } // finish the first picture before showing it
+      this.loop(); this.root.classList.add('ready'); this.ruler.hidden = !!this.o.drawing; setTimeout(() => this.bar.remove(), 400);
     } catch (e) { if (this.gone) return; console.warn('3D view unavailable:', e.message); this.fail(); }
   }
   fail() { this.root.classList.add('flat'); this.bar.innerHTML = '<span>This browser can’t show the 3D view, so here is a still picture.</span>'; this.o.flat?.(); }

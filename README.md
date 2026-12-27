@@ -1,36 +1,65 @@
-# An Pham's portfolio
+# An Pham, digital VLSI portfolio
 
-## Put it online with GitHub Pages
+**Live site: https://anxpham.github.io/portfolio/**
 
-1. On github.com, make a new public repository named `portfolio`.
-2. Choose "uploading an existing file", drag in everything that is inside this folder, and press "Commit changes".
-3. Open Settings, then Pages. Under Branch, choose `main` and `/ (root)`, and press Save.
-4. After a minute or two the site is at `https://<your GitHub name>.github.io/portfolio/`.
+![An Pham, Digital VLSI](img/share.png)
 
-Opening `index.html` by double-clicking it shows the page without its 3D views, because browsers block them for local files. To try it on your own computer, run `python3 -m http.server` in this folder and open `http://localhost:8000`.
+I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle. Focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished Layout.
 
-## Change something
+This repository is my website. You can turn the real layouts around in 3D, zoom from a whole chip down to one transistor, and try each design in the browser.
 
-- All the text is in `index.html`.
-- Colors and spacing are at the top of `style.css`.
-- To replace the résumé, save the new one over `files/An-Pham-Resume.pdf`.
-- `js/projects.js` holds the hands-on part of each project page, and `js/chip.js` draws the layouts.
+## Projects
 
-## How the 3D layouts work
+| Project | What it is | Results |
+|---|---|---|
+| [Game of Life accelerator](https://anxpham.github.io/portfolio/#game-of-life) | 1,024 cells that update on every clock tick, RTL to GDSII in SkyWater 130 nm | 100 MHz, +0.074 ns setup slack, DRC and LVS clean, 336 of 336 tests passed |
+| [45 nm register file](https://anxpham.github.io/portfolio/#register-file) | 13 words of 16 bits, two read ports and one write port, full-custom layout | 1 GHz in post-layout simulation, 11,368 transistors, DRC and LVS clean |
+| [GCD accelerator](https://anxpham.github.io/portfolio/#gcd-accelerator) | 32-bit greatest common divisor unit behind an on-chip router and an 8-bit link, RTL to GDSII in SkyWater 130 nm | 23.6 times the estimated throughput of a RISC-V core in 1.6% of its area, +0.066 ns setup slack, LEC and LVS clean |
+| [Pipelined processor](https://anxpham.github.io/portfolio/#pipelined-cpu) | Five-stage 64-bit ARM-style processor in SystemVerilog, with forwarding and branch flush | 9 of 9 test programs correct, 1.19 cycles per instruction when sorting |
+| [Clock generator](https://anxpham.github.io/portfolio/#clock-generator) | Tunable ring oscillator, gates to GDSII in SkyWater 130 nm | 256 settings, 4.479 ns to 294.4 ns |
+| [Five-transistor amplifier](https://anxpham.github.io/portfolio/#amplifier) | Analog amplifier in 45 nm | 20.2 dB of gain, 612 MHz gain-bandwidth product |
 
-The files in `data/` are made from the finished GDS files. Every wire, via and transistor is a rectangle with a layer, and the height of each layer comes from the published SkyWater 130 nm and FreePDK45 stacks. The page draws those rectangles as boxes with WebGL. It uses no libraries.
+## How the site works
 
-## How the lights know which flip-flop is which
+- Plain HTML, CSS and JavaScript. No framework, no libraries and no build step.
+- The layouts are the finished GDS files, packed into small compressed files in `data/`. `js/chip.js` unpacks them and draws every wire and transistor with WebGL 2.
+- `js/rtl.js` draws the processor's datapath and lights it with signal values recorded from a simulation of the design.
+- `js/live.js` runs the Game of Life, the GCD steps, the register file and the ring oscillator in the browser.
+- If a browser has no WebGL 2, still pictures take the place of the 3D views.
 
-A layout file does not name the Game of Life cells, so they were worked out from the wiring:
+### How the lights find their flip-flops
+
+A layout file does not name the Game of Life cells, so they were worked out from the wiring.
 
 1. Following the metal and vias in the GDS file shows which gates connect to which.
 2. Two cells are neighbors when each one's flip-flop feeds the other one's logic. That gives 900 cells with eight neighbors, 120 with five and 4 with three, which is exactly a 32 by 32 board.
 3. The four cells with three neighbors are the corners. Counting steps outward from them gives every cell a row and a column, but the board could still be turned or mirrored.
 4. The board is loaded in packets of 64 bits, and the cells of one packet share a control signal. Only one of the eight ways to turn the board puts the right cells together, so that is the right way up.
 
-The GCD registers were matched by their logic. Bit 5 of a subtraction depends on bits 0 to 5, bit 6 on bits 0 to 6, and so on, so counting the inputs behind each flip-flop gives its position.
+## Run it on your computer
 
-## Fonts
+```
+git clone https://github.com/anxpham/portfolio.git
+cd portfolio
+python3 -m http.server 8000
+```
 
-Be Vietnam Pro and JetBrains Mono, both under the SIL Open Font License (the license files are in `fonts/`).
+Then open http://localhost:8000.
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `index.html`, `style.css` | All pages and their look |
+| `js/` | 3D view, live demos and charts |
+| `data/` | Packed layouts, simulation values and measured periods |
+| `img/`, `fonts/` | Pictures and fonts |
+| `files/` | My resume |
+
+## Credits
+
+The Game of Life chip, the register file and the amplifier are team projects. The diagrams on the project pages show which blocks are mine. The link, the router and the clock divider come from the open-source [BaseJump STL](https://github.com/bespoke-silicon-group/basejump_stl). The fonts are Be Vietnam Pro and JetBrains Mono, both under the SIL Open Font License (see `fonts/`).
+
+## Contact
+
+apham153@uw.edu, [LinkedIn](https://www.linkedin.com/in/apham153/), [resume](https://anxpham.github.io/portfolio/files/An-Pham-Resume.pdf)
