@@ -340,3 +340,13 @@ svg .halo{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--bg);st
 /* the courses stay on one line on a computer screen */
 .one{container-type:inline-size}.one span{display:block;text-wrap:balance}
 @media(min-width:1100px){.one span{white-space:nowrap;font-size:min(17px,1.86cqw)}}
+/* the line in the top bar slides to the section on screen */
+.top nav{position:relative;align-self:stretch;align-items:center}
+.here{position:absolute;left:0;bottom:-1px;width:0;height:3px;background:var(--jade);opacity:0;transition:transform .45s cubic-bezier(.3,.8,.3,1),width .45s cubic-bezier(.3,.8,.3,1),opacity .3s}
+.top nav a{transition:color .25s}.top:not(.over) nav a:not([aria-current],:hover){color:var(--soft)}
+section[tabindex]:focus,footer[tabindex]:focus{outline:none}
+@media(prefers-reduced-motion:reduce){.here{transition:none!important}}
+/* the short line under the name in the top bar */
+.top .name{line-height:1.2;white-space:nowrap}.top .name small{display:block;margin-top:3px;font-weight:400;font-size:13.5px;letter-spacing:0;color:var(--soft);transition:color .35s}
+.top.over.dark .name small{color:#b9b9b6}
+@media(max-width:1040px){.top .name small span{display:none}}@media(max-width:760px){.top .name small{font-size:12.5px;margin-top:2px}}

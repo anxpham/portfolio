@@ -1,9 +1,38 @@
 // app.js: decides which page is showing and starts the 3D views when they are needed.
-import { Flight } from './home.js?v=22';
+import { Flight } from './home.js?v=23';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const top = $('.top'), home = $('#home'), pages = $$('.page'), title = document.title; let flight = null, open = null, back = 0;
 const gl = (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c && 'DecompressionStream' in window; } catch { return false; } })();
+
+// ---- the top bar: a line under the section on screen, and a glide to the one you click
+const links = $$('.top nav a'), line = $('.here'), stops = links.map(a => document.getElementById(a.hash.slice(1))), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let aimed = null, trip = 0, marked;                // aimed: the section just clicked, kept until the visitor scrolls
+function mark() {
+  let on = open ? stops[0] : aimed; if (!on) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
+  const a = links[stops.indexOf(on)], key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
+  links.forEach(l => { if (l === a) l.setAttribute('aria-current', open ? 'true' : 'location'); else l.removeAttribute('aria-current'); });
+  if (a?.offsetWidth) { line.style.transition = was ? '' : 'opacity .3s'; line.style.width = a.offsetWidth + 'px'; line.style.transform = `translateX(${a.offsetLeft}px)`; } line.style.opacity = a?.offsetWidth ? 1 : 0;
+}
+const spot = el => el.id === 'top' ? 0 : Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - parseFloat(getComputedStyle(el).scrollMarginTop)));
+const settle = () => { if (flight?.view) { flight.follow(); flight.k = flight.goal; flight.dirty = true; } };
+async function glide(el) {
+  const me = ++trip, still = () => me === trip; aimed = el.id === 'top' ? null : el; mark(); let to = spot(el);
+  if (calm()) { scrollTo(0, to); return; }
+  // a long way, such as past the whole chip: fade out, skip most of it, and glide in over the last stretch
+  if (Math.abs(to - scrollY) > innerHeight * 3.2) {
+    const fade = home.animate({ opacity: [1, 0] }, { duration: 170, easing: 'ease-in', fill: 'forwards' }); await fade.finished.catch(() => {});
+    if (still()) { scrollTo(0, to + (scrollY < to ? -1 : 1) * innerHeight * .45); settle(); } fade.cancel(); home.animate({ opacity: [0, 1] }, { duration: 420, easing: 'ease-out' }); if (!still()) return;
+  }
+  const from = scrollY, ms = Math.min(1000, 480 + Math.abs(to - from) * .22); let t0 = 0;
+  const step = now => { if (!still()) return; t0 ||= now; const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) ** 3; to = spot(el); scrollTo(0, from + (to - from) * (t < 1 ? e : 1)); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, () => { trip++; aimed = null; }, { passive: true }); // the visitor takes over
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || open || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const el = document.getElementById(a.hash.slice(1)); if (el?.id !== 'top' && !stops.includes(el)) return;
+  e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash); el.tabIndex = -1; el.focus({ preventScroll: true }); glide(el);
+});
+addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); document.fonts?.ready.then(mark);
 
 function bar() { const f = $('#top'), over = !home.hidden && !!flight && scrollY < f.offsetTop + f.offsetHeight - 80 && f.classList.contains('live'); top.classList.toggle('over', over); top.classList.toggle('solid', over && scrollY > 6); }
 function show(first) {
@@ -13,16 +42,16 @@ function show(first) {
     if (!open && page) back = scrollY;
     if (open) { open.hidden = true; open.close?.(); }
     home.hidden = !!page; document.documentElement.classList.remove('deep'); if (flight) flight.paused = !!page;
-    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=22').then(m => { if (open === page) { page.close = m.open(page, gl); sides(page); } }); }
+    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=23').then(m => { if (open === page) { page.close = m.open(page, gl); sides(page); } }); }
     else { document.title = title; if (!flight && gl) startFlight(); }
     // keyboard and screen reader users continue from the new page's title, or from the card they came from
     const at = first ? null : page ? $('h1', page) : open && $(`.job[href="#${open.id}"]`); if (page) $('h1', page).tabIndex = -1; at?.focus({ preventScroll: true });
     open = page || null;
   }
   if (page) scrollTo(0, 0);
-  else if (id && id !== 'top' && document.getElementById(id)) document.getElementById(id).scrollIntoView();
+  else if (id && id !== 'top' && document.getElementById(id)) { const el = document.getElementById(id); if (first || !stops.includes(el)) el.scrollIntoView(); else { flight?.measure(); aimed = el; scrollTo(0, Math.max(0, spot(el) - 260)); settle(); glide(el); } }
   else if (!first) scrollTo(0, id === 'top' ? 0 : back);
-  if (!page) flight?.measure(); bar(); spied = null; spy();
+  if (!page) flight?.measure(); bar(); spied = null; spy(); mark();
 }
 // wide things on a small screen: fade the edge while there is more to the side, and say so under a diagram
 function sides(page) {
