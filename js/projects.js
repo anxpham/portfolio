@@ -1,10 +1,10 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm } from './viewer.js?v=23';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=23';
-import WORD_WIRES from './wires-rf.js?v=23';
-import LIFE_WIRES from './wires-life.js?v=23';
-import { otaModel, OTA, OTAC } from './models.js?v=23';
-import { schematic } from './rtl.js?v=23';
+import { Explorer, calm } from './viewer.js?v=24';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=24';
+import WORD_WIRES from './wires-rf.js?v=24';
+import LIFE_WIRES from './wires-life.js?v=24';
+import { otaModel, OTA, OTAC } from './models.js?v=24';
+import { schematic } from './rtl.js?v=24';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Transistor gates', ['poly'], 'poly'], ['Silicon', ['diff', 'tap', 'nwell'], 'diff']];
@@ -24,7 +24,7 @@ const text = (x, y, t, anchor = 'start', more = '') => `<text x="${x}" y="${y}" 
 function fit(box, draw, bye) { let w = 0; const go = () => { const n = Math.round(Math.min(760, box.clientWidth)); if (n && n !== w) { w = n; draw(n); } }, ro = new ResizeObserver(go); ro.observe(box); bye(() => ro.disconnect()); go(); return () => { if (w) draw(w); }; }
 function scatter(box, W, pts, label, ends) { // pts: [column or row, um]
   const X = v => 62 + v / 31 * (W - 70), Y = v => 262 - v / 725 * 248;
-  box.innerHTML = svg(W, 296, label, [0, 725].map(v => `<path d="M54 ${Y(v)}H${W}" stroke="var(--line)"/>` + text(0, Y(v) + 5, v ? '725 µm' : '0')).join('') + `<g fill="var(--jade)" fill-opacity=".5">${pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.1"/>`).join('')}</g>` + text(X(0), 284, ends[0]) + text(X(31), 284, ends[1], 'end'));
+  box.innerHTML = svg(W, 296, label, [0, 725].map(v => `<path d="M54 ${Y(v)}H${W}" stroke="var(--line)"/>` + text(0, Y(v) + 5, v ? '725 µm' : '0')).join('') + `<g fill="var(--accent)" fill-opacity=".5">${pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.1"/>`).join('')}</g>` + text(X(0), 284, ends[0]) + text(X(31), 284, ends[1], 'end'));
 }
 function bars(box, rows, max, unit = '') { // rows: [label, [[value, class, text]...]]
   box.innerHTML = rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v.map(([n, c, t]) => `<span class="bar ${c}"><i style="width:${(n / max * 78).toFixed(2)}%"></i>${t ?? n + unit}</span>`).join('')}</dd></div>`).join('');
@@ -107,7 +107,7 @@ const PAGES = {
     load(7979, 790);
     ex = explore({ id: 'gcd', label: 'The GCD chip in 3D.', poster: 'img/gcd.webp', url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, min: .8, layers: SKY, view: { slab: 30, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 745, h: 620, az: -32, el: 46 } }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 231.8, h: 158.6, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
-      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=23').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=24').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     bars($('[data-chart=gcdcycles]', page), RUNS.map(r => [`${fmt(r[0])} and ${fmt(r[1])}`, [[gcdSteps(r[0], r[1]).length - 1, '', undefined], [r[2], 'm']]]), 169);
   },
@@ -127,7 +127,7 @@ const PAGES = {
       light({ s, r, asm: d.asm, color: i => COL[i % 7], v: Object.fromEntries(all.names.map((n, i) => [n, d.sig[c][i]])) }); };
     const load = (k, from = 0) => { key = k; c = from; list.innerHTML = all[k].asm.map((t, i) => `<li><span>${i}</span>${t}</li>`).join(''); $$('[data-g]', demo).forEach(b => b.classList.toggle('on', b.dataset.g === k)); paint(); };
     demo.onclick = e => { const b = e.target.closest('button'); if (!b || !all) return; const { g, a } = b.dataset, n = all[key].rows.length; if (g) load(g); else if (a === 'play') { on = !on; if (on && c >= n - 1) c = 0; paint(); } else { on = false; c = Math.max(0, Math.min(n - 1, c + (a === 'next' ? 1 : -1))); paint(); } }; slide.oninput = () => { on = false; c = +slide.value; paint(); };
-    light = schematic(rtl); json('data/cpu.json?v=23').then(d => { all = d; load(key, 21); }); every(1100, () => { if (on && all) { if (c < all[key].rows.length - 1) c++; else on = false; paint(); } }, bye);
+    light = schematic(rtl); json('data/cpu.json?v=24').then(d => { all = d; load(key, 21); }); every(1100, () => { if (on && all) { if (c < all[key].rows.length - 1) c++; else on = false; paint(); } }, bye);
   },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {
@@ -136,7 +136,7 @@ const PAGES = {
     let code = 0, ring = null, T = null, ex, redraw = null; const chart = $('[data-chart=periods]', page), b = $$('[data-b]', demo);
     const paint = () => { b.forEach((e, i) => { const on = code >> i & 1; e.setAttribute('aria-pressed', !!on); e.classList.toggle('on', !!on); }); if (ring && ring.code !== code) { ring.set(code); ex.draw(); } $('[data-ring]', demo).textContent = `Setting ${code} of 15, with ${11 + 2 * code} gates in the ring`; if (!T) return; const p = T[code] / 1000; $('.big', demo).textContent = `${p.toFixed(3)} ns per cycle, ${fmt(1000 / p)} MHz`; redraw?.(); };
     const draw = W => { const d = (W - 40) / 16, g = Math.min(12, d * .25), X = i => 36 + i * d, Y = v => 250 - v * 23, tiny = W < 480;
-      chart.innerHTML = svg(W, 322, 'Clock period for each of the 16 settings, from 4.479 ns to 9.814 ns in even steps.', [0, 5, 10].map(v => `<path d="M30 ${Y(v)}H${W}" stroke="var(--line)"/>` + text(22, Y(v) + 5, v, 'end')).join('') + text(0, -8, 'ns per cycle') + until(16).map(i => { const v = T[i] / 1000, on = i === code; return `<g data-c="${i}" style="cursor:pointer"><rect x="${X(i)}" y="0" width="${d}" height="280" fill="transparent"/><rect x="${X(i) + g / 2}" y="${Y(v)}" width="${d - g}" height="${250 - Y(v)}" rx="1" fill="${on ? 'var(--copper)' : 'var(--jade)'}"/>${on || i === 0 || i === 15 ? text(X(i) + d / 2, Y(v) - 8, tiny ? v.toFixed(1) : v.toFixed(2), 'middle', 'class="halo"') : ''}${tiny && i % 3 ? '' : text(X(i) + d / 2, 270, i, 'middle')}</g>`; }).join('') + text(36 + 8 * d, 294, 'Setting', 'middle'), 22); };
+      chart.innerHTML = svg(W, 322, 'Clock period for each of the 16 settings, from 4.479 ns to 9.814 ns in even steps.', [0, 5, 10].map(v => `<path d="M30 ${Y(v)}H${W}" stroke="var(--line)"/>` + text(22, Y(v) + 5, v, 'end')).join('') + text(0, -8, 'ns per cycle') + until(16).map(i => { const v = T[i] / 1000, on = i === code; return `<g data-c="${i}" style="cursor:pointer"><rect x="${X(i)}" y="0" width="${d}" height="280" fill="transparent"/><rect x="${X(i) + g / 2}" y="${Y(v)}" width="${d - g}" height="${250 - Y(v)}" rx="1" fill="${on ? 'var(--second)' : 'var(--accent)'}"/>${on || i === 0 || i === 15 ? text(X(i) + d / 2, Y(v) - 8, tiny ? v.toFixed(1) : v.toFixed(2), 'middle', 'class="halo"') : ''}${tiny && i % 3 ? '' : text(X(i) + d / 2, 270, i, 'middle')}</g>`; }).join('') + text(36 + 8 * d, 294, 'Setting', 'middle'), 22); };
     demo.onclick = e => { const i = e.target.closest('[data-b]')?.dataset.b; if (i !== undefined) { code ^= 1 << i; paint(); } }; chart.onclick = e => { const i = e.target.closest('[data-c]')?.dataset.c; if (i !== undefined) { code = +i; paint(); } };
     json('data/clkperiods.json').then(p => { T = p; redraw = fit(chart, draw, bye); paint(); });
     ex = explore({ id: 'clk', label: 'The clock generator in 3D.', poster: 'img/clk.webp', url: 'data/clkgen.txt', bytes: 13796, extra: 'data/clkgen.json', min: .8, layers: SKY, view: { slab: 8, silicon: '#4a4a4a', die: [-1, -1, 101, 101] },
@@ -153,7 +153,7 @@ const PAGES = {
     const chart = $('[data-chart=bode]', page); fit(chart, W => {
       const X = f => 34 + Math.log10(f) / 3 * (W - 44), Y = g => 24 + (Math.log10(20) - Math.log10(g)) / Math.log10(40) * 250, curve = (A, f0) => 'M' + until(121).map(i => { const f = 10 ** (i / 40), g = A / Math.hypot(1, f / f0); return g < .5 ? null : `${X(f).toFixed(1)} ${Y(g).toFixed(1)}`; }).filter(Boolean).join('L');
       const dot = (f, g, c, t, dx = 10, dy = -9, a = 'start') => `<circle cx="${X(f)}" cy="${Y(g)}" r="5" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>` + (t ? text(X(f) + dx, Y(g) + dy, t, a, 'style="fill:var(--ink)"') : '');
-      chart.innerHTML = svg(W, 322, 'Gain against frequency. Alone the amplifier has a gain of 10.2 up to 60 MHz. With feedback it has 7.19 up to 91.4 MHz and 4.85 at 100 MHz.', [1, 2, 5, 10, 20].map(g => `<path d="M30 ${Y(g)}H${W - 6}" stroke="var(--line)"/>` + text(22, Y(g) + 5, g, 'end')).join('') + [[1, '1 MHz'], [10, '10 MHz'], [100, '100 MHz'], [1000, '1 GHz']].map(([f, t], i) => `<path d="M${X(f)} 24V274" stroke="var(--line)"/>` + text(X(f), 298, t, i === 0 ? 'start' : i === 3 ? 'end' : 'middle')).join('') + text(0, 4, 'Gain, V/V') + `<path d="${curve(10.2, 60)}" fill="none" stroke="var(--copper)" stroke-width="2.5"/><path d="${curve(7.19, 91.4)}" fill="none" stroke="var(--jade)" stroke-width="2.5"/>` + dot(1.6, 10.2, 'copper', '10.2') + dot(60, 7.25, 'copper') + dot(612, 1, 'copper', '612 MHz', -10, 18, 'end') + dot(1.6, 7.19, 'jade', '7.19', 10, 20) + dot(91.4, 5.08, 'jade') + dot(100, 4.85, 'jade', '4.85 at 100 MHz', W < 480 ? -14 : 14, W < 480 ? 22 : -4, W < 480 ? 'end' : 'start'), 14); }, bye);
+      chart.innerHTML = svg(W, 322, 'Gain against frequency. Alone the amplifier has a gain of 10.2 up to 60 MHz. With feedback it has 7.19 up to 91.4 MHz and 4.85 at 100 MHz.', [1, 2, 5, 10, 20].map(g => `<path d="M30 ${Y(g)}H${W - 6}" stroke="var(--line)"/>` + text(22, Y(g) + 5, g, 'end')).join('') + [[1, '1 MHz'], [10, '10 MHz'], [100, '100 MHz'], [1000, '1 GHz']].map(([f, t], i) => `<path d="M${X(f)} 24V274" stroke="var(--line)"/>` + text(X(f), 298, t, i === 0 ? 'start' : i === 3 ? 'end' : 'middle')).join('') + text(0, 4, 'Gain, V/V') + `<path d="${curve(10.2, 60)}" fill="none" stroke="var(--second)" stroke-width="2.5"/><path d="${curve(7.19, 91.4)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>` + dot(1.6, 10.2, 'second', '10.2') + dot(60, 7.25, 'second') + dot(612, 1, 'second', '612 MHz', -10, 18, 'end') + dot(1.6, 7.19, 'accent', '7.19', 10, 20) + dot(91.4, 5.08, 'accent') + dot(100, 4.85, 'accent', '4.85 at 100 MHz', W < 480 ? -14 : 14, W < 480 ? 22 : -4, W < 480 ? 'end' : 'start'), 14); }, bye);
   },
 };
 // 13 rows of 16 lights, drawn as numbers
