@@ -497,17 +497,19 @@ void main(){ int L = int(vL + .5); o = vec4(sqrt(uCol[L].rgb) * mix(.62, 1., smo
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   // ---- camera. width is how many um fit across the canvas at the point we look at
+  // cam.flat: 0 is a normal lens; 1 looks from so far away that nothing gets smaller with distance, like a drawing
+  get half() { const k = this.cam.flat || 0; return Math.tan(14 * Math.PI / 180) * (1 - k) + .008 * k; }
   matrices() {
-    const c = this.cam, f = 28 * Math.PI / 180, asp = this.cv.width / this.cv.height; const d = this.dist = c.width / (2 * Math.tan(f / 2) * asp);
+    const c = this.cam, h = this.half, asp = this.cv.width / this.cv.height; const d = this.dist = c.width / (2 * h * asp), reach = c.width * 3 + 400;
     const a = c.az * Math.PI / 180, e = clamp(c.el, 3, 89.9) * Math.PI / 180, t = [c.x, c.y, c.z];
     this.eye = [t[0] + d * Math.cos(e) * Math.sin(a), t[1] - d * Math.cos(e) * Math.cos(a), t[2] + d * Math.sin(e)];
     const up = [-Math.sin(a) * Math.sin(e), Math.cos(a) * Math.sin(e), Math.cos(e)];
-    const P = m4.persp(f, asp, d * .02, d * 6 + 400); P[8] = -(c.sx || 0) * 2; P[9] = -(c.sy || 0) * 2;
+    const P = m4.persp(2 * Math.atan(h), asp, c.flat ? Math.max(d * .02, d - reach) : d * .02, c.flat ? d + reach : d * 6 + 400); P[8] = -(c.sx || 0) * 2; P[9] = -(c.sy || 0) * 2;
     this.VP = m4.mul(P, m4.look(this.eye, t, up)); this.pxum = this.cv.width / c.width; return this.VP;
   }
   project(x, y, z) { const m = this.VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5) * this.cv.clientWidth, (.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5) * this.cv.clientHeight, w]; }
   ground(px, py, z = 0) {                        // the point of the layout under the pointer
-    const f = 28 * Math.PI / 180, h = Math.tan(f / 2), asp = this.cv.clientWidth / this.cv.clientHeight, c = this.cam;
+    const h = this.half, asp = this.cv.clientWidth / this.cv.clientHeight, c = this.cam;
     const F = norm(sub([c.x, c.y, c.z], this.eye)), R = norm(cross(F, [0, 0, 1])), U = cross(R, F), sx = (px / this.cv.clientWidth * 2 - 1 - (c.sx || 0) * 2) * h * asp, sy = (1 - py / this.cv.clientHeight * 2 - (c.sy || 0) * 2) * h;
     const d = [0, 1, 2].map(i => F[i] + R[i] * sx + U[i] * sy); if (d[2] >= -1e-4) return null; const t = (z - this.eye[2]) / d[2]; return [this.eye[0] + d[0] * t, this.eye[1] + d[1] * t];
   }

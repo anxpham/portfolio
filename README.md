@@ -6,7 +6,7 @@
 
 I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle. Focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished Layout.
 
-This repository is my website. You can turn the real layouts around in 3D, zoom from a whole chip down to one transistor, and try each design in the browser.
+This repository is my website. You can turn the real layouts around in 3D, look at them straight from the top like in a layout tool, zoom from a whole chip down to one transistor, and try each design in the browser.
 
 ## Projects
 

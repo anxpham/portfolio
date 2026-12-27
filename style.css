@@ -51,10 +51,11 @@ button,input,select{font:inherit;color:inherit}
 .go .main{margin-right:-10px}.go span{display:inline-flex;gap:22px}.go a:not(.btn){font-size:16px;padding:10px 0}
 .btn.main{background:var(--ink);color:var(--bg)}
 .btn.ghost:hover{border-color:var(--jade);color:var(--jade)}
-.portrait{margin:0}
-/* PHOTO POSITION: change the 50% below to slide the photo inside its frame. Smaller moves the person right, bigger moves him left. */
-.portrait img{object-position:50% 0;
-  height:clamp(230px,min(43svh,36vw),490px);width:auto;aspect-ratio:4/5;object-fit:cover;border-radius:3px}
+/* MOVE THE PHOTO inside its frame. Change the two 0% numbers on the next line, anywhere from -17% to 17%.
+   --right:3% moves the person right, -3% moves him left.   --down:3% moves him down, -3% moves him up. */
+.portrait{--right:0%; --down:0%;
+  margin:0;width:fit-content;overflow:hidden;border-radius:3px}
+.portrait img{height:clamp(230px,min(43svh,36vw),490px);width:auto;aspect-ratio:4/5;object-fit:cover;transform:translate(clamp(-17.7%,var(--right),17.7%),clamp(-17.7%,var(--down),17.7%)) scale(1.3555)}
 .chapter{display:none}
 .chapter p{margin-top:18px;color:var(--soft)}.chapter .fine{font-size:15px}
 .still{width:100%}
@@ -184,6 +185,7 @@ button,input,select{font:inherit;color:inherit}
 .viewer .zoom button{width:44px;padding:0;font-size:19px;background:#f2f2f1cc}
 .viewer .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 34px;padding:18px max(20px,2.4vw) 22px;border-top:1px solid var(--plateline);align-items:center}
 .viewer .spots,.viewer .layers,.acts{display:flex;flex-wrap:wrap;gap:8px}
+.where2look{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 22px}.where2look .spots{flex:1 1 300px}.viewer .look{display:flex}.viewer .look button{position:relative}.viewer .look button:first-child{border-radius:3px 0 0 3px}.viewer .look button+button{border-radius:0 3px 3px 0;margin-left:-1px}.viewer .look .on{background:#171717;border-color:#171717;color:#ffffff;z-index:1}
 .viewer .spots .on{background:var(--mint);border-color:var(--mint);color:#ffffff}
 .viewer .layers{grid-column:1/-1}.viewer .layers button{min-height:38px;font-size:14.5px;padding:0 12px 0 9px;display:inline-flex;align-items:center;gap:9px}
 .viewer .layers i{width:14px;height:14px;border-radius:1px}.viewer .layers [aria-pressed=false]{color:#6e6e6c;border-color:#dededc;text-decoration:line-through}.viewer .layers [aria-pressed=false] i{opacity:.35}
@@ -335,3 +337,6 @@ svg .halo{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--bg);st
 @media(max-width:760px){table.stack:not(.checks) td:first-child{color:var(--ink);font-weight:500;margin-bottom:3px}}
 /* "See the projects" lands with the section right under the bar */
 #projects{scroll-margin-top:-17px}@media(max-width:760px){#projects{scroll-margin-top:-25px}}
+/* the courses stay on one line on a computer screen */
+.one{container-type:inline-size}.one span{display:block;text-wrap:balance}
+@media(min-width:1100px){.one span{white-space:nowrap;font-size:min(17px,1.86cqw)}}
