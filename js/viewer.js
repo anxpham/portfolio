@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=10';
-import { cpuPalette, otaPalette } from './models.js?v=10';
+import { ChipView, loadChip } from './chip.js?v=14';
+import { cpuPalette, otaPalette } from './models.js?v=14';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -64,11 +64,28 @@ export class Explorer {
   fail() { this.root.classList.add('flat'); this.bar.innerHTML = '<span>This browser can’t show the 3D view, so here is a still picture.</span>'; this.o.flat?.(); }
   close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); this.view?.free(); }
   pose(i) { const c = this.o.spots[i].cam; return { sx: 0, sy: 0, ...c, width: Math.max(c.width, c.h * this.cv.clientWidth / Math.max(1, this.cv.clientHeight)) }; } // both the width and the height must fit
-  goto(i) { const s = this.o.spots[i]; this.root.querySelectorAll('.spots button').forEach((b, k) => b.classList.toggle('on', k === i)); if (!this.view) return; const swap = this.part !== (s.cut || s.only ? s : null); if (swap) this.still(); this.part = s.cut || s.only ? s : null; this.o.leave?.(this, s); this.hideAll(s.hide || []); this.fly(this.pose(i), s.lift || 0);
-    // a part on its own replaces the chip, so fade across instead of flying through empty space
-    if (swap && !calm()) { const to = this.path.to; this.path.from = { ...to, width: to.width * 1.22, az: to.az + 9 }; this.path.ms = 1100; this.path.l0 = 0; this.view.alpha = this.goal.slice(); }
+  goto(i) {
+    const s = this.o.spots[i]; this.root.querySelectorAll('.spots button').forEach((b, k) => b.classList.toggle('on', k === i)); if (!this.view) return;
+    this.then = null; this.aim(null); const next = s.cut || s.only ? s : null, now = this.part || null;
+    // from the whole chip to one part: fly there first, so it is clear where the part sits, then let the rest fade away
+    if (next && !now && !calm()) { this.fly(this.pose(i), 0); this.aim(s.cut); this.then = () => { this.aim(null); this.settle(i, s, next, 'in'); }; return; }
+    this.settle(i, s, next, next === now ? '' : next ? 'swap' : 'out');
+  }
+  settle(i, s, next, how) {
+    if (how) this.still(); this.slow = how === 'in' || how === 'out'; this.part = next; this.o.leave?.(this, s); this.hideAll(s.hide || []); this.fly(this.pose(i), s.lift || 0);
+    if (how && !calm()) {
+      const to = this.path.to; this.view.alpha = this.goal.slice();
+      if (how === 'in') { this.path.from = { ...to }; this.path.l0 = 0; this.path.ms = 1000; }       // already there: only the layers may still lift
+      if (how === 'swap') { this.path.from = { ...to, width: to.width * 1.22, az: to.az + 9 }; this.path.ms = 1100; this.path.l0 = 0; }
+    }
     // the exploded view cuts a block out of the chip and names each layer
-    this.view.cut = s.cut || null; this.view.show?.(s.only || null); if (s.cut && !s.tags) this.namesOf(s.cut); else if (s.tags || this.cutTags) this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); this.place(s); }
+    this.view.cut = s.cut || null; this.view.show?.(s.only || null); if (s.cut && !s.tags) this.namesOf(s.cut); else if (s.tags || this.cutTags) this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); this.place(s);
+  }
+  // a thin frame round the part the camera is heading for
+  aim(c) {
+    const v = this.view, show = c && (c[2] - c[0]) * (c[3] - c[1]) < v.W * v.H * .5; if (!show) { if (v.quads.aim) v.quads.aim.hidden = true; return; }
+    const top = Math.max(...v.L.layers.map((_, l) => v.z(l)[1])), q = v.setQuads('aim', [{ x: (c[0] + c[2]) / 2, y: (c[1] + c[3]) / 2, w: c[2] - c[0], h: c[3] - c[1], z: top, color: [1, 1, 1], a: 1 }], 1); q.through = true; q.hidden = false;
+  }
   // say how small a cut-out block is, and mark on a tiny plan of the chip where it came from
   place(s) {
     const el = this.root.querySelector('.where'); el.hidden = !s.where && !s.note; if (el.hidden) return; if (s.note) { el.innerHTML = `<span>${s.note}</span>`; return; }
@@ -78,35 +95,49 @@ export class Explorer {
   still() { // hold the last picture until the next one is ready
     const v = this.view, h = this.veil ??= this.root.querySelector('.veil'); clearTimeout(this.veilEnd); v.render(); h.width = this.cv.width; h.height = this.cv.height; h.getContext('2d').drawImage(this.cv, 0, 0); h.className = 'veil'; h.hidden = false; this.held = performance.now();
   }
-  reveal() { this.held = 0; this.veil.classList.add('gone'); this.veilEnd = setTimeout(() => { this.veil.hidden = true; }, 400); }
+  reveal() { this.held = 0; this.veil.classList.toggle('slow', !!this.slow); this.veil.classList.add('gone'); this.veilEnd = setTimeout(() => { this.veil.hidden = true; }, this.slow ? 750 : 400); }
   namesOf(cut) { this.tags(this.o.layers.map(([n, ids, c]) => ({ at: () => { const z = this.view.z(this.view.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
   hideAll(list) { this.o.layers.forEach((_, i) => { const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
   toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; for (const n of this.o.layers[i][1]) this.goal[this.view.L.index[n]] = on ? 1 : 0; this.draw(); if (this.o.map) { clearTimeout(this.later); this.later = setTimeout(() => this.repaint(), 250); } }
   // the far view is a picture of the wires, so paint it again without the hidden layers
   async repaint() { if (this.busy || this.gone) { this.later = setTimeout(() => this.repaint(), 300); return; } this.busy = true; this.view.mapVis = this.goal.slice(); await spread(this.view.bakeMap(small() ? 2048 : 4096)); this.busy = false; this.draw(); }
   get goal() { return this._goal ??= this.view.L.layers.map(() => 1); }
-  fly(to, lift) { const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
+  fly(to, lift) { this.finish(); const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
+  finish() { const f = this.then; this.then = null; f?.(); } // touched halfway there: show the part right away
   nudge(k) { const c = this.view?.cam; if (c) this.fly({ ...c, width: this.clampW(c.width * k) }); }
   clampW(w) { return Math.min(this.view.W * 2.2, Math.max(this.o.min || 1, w)); }
   full() { if (document.fullscreenElement) document.exitFullscreen(); else if (this.root.classList.contains('wide')) this.root.classList.remove('wide'); else { const wide = () => this.root.classList.add('wide'); try { (this.root.requestFullscreen?.() || Promise.reject()).catch(wide); } catch { wide(); } } setTimeout(this.wake, 250); }
   controls() {
     this.cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // no auto-scroll when the wheel is pressed
     this.cv.addEventListener('auxclick', e => e.preventDefault());
-    const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } };
+    let trail = [];                                 // the last moments of a drag, to know how fast it was let go
+    const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { this.glide = null; trail = []; if (this.then) { this.finish(); if (this.path) Object.assign(this.view.cam, this.path.to); } if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } };
     cv.addEventListener('pointerdown', e => { if (!this.view) return; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
     cv.addEventListener('pointermove', e => {
       const v = this.view; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
-      if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1]; if (e.shiftKey || e.buttons & 6) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
-      else { const o = [...P].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(q[0] - o[0], q[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]); this.pan((p[0] - q[0]) / 2 * per, (p[1] - q[1]) / 2 * per); this.zoomAt((p[0] + o[0]) / 2, (p[1] + o[1]) / 2, d0 / Math.max(20, d1)); }
+      if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1], move = !!(e.shiftKey || e.buttons & 6); trail.push([performance.now(), dx, dy, move]); if (trail.length > 24) trail.shift(); if (move) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
+      else { trail = []; const o = [...P].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(q[0] - o[0], q[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]); this.pan((p[0] - q[0]) / 2 * per, (p[1] - q[1]) / 2 * per); this.zoomAt((p[0] + o[0]) / 2, (p[1] + o[1]) / 2, d0 / Math.max(20, d1)); }
       P.set(e.pointerId, p); this.draw();
     });
-    cv.addEventListener('pointerup', e => { const d = this.down; if (P.size === 1 && d && this.view) { const p = at(e); if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 5) { this.hover(p); this.o.tap?.(this, p); } } P.delete(e.pointerId); });
+    cv.addEventListener('pointerup', e => { const d = this.down; if (P.size === 1 && d && Math.hypot(at(e)[0] - d[0], at(e)[1] - d[1]) >= 5) this.letGo(trail); trail = []; if (P.size === 1 && d && this.view) { const p = at(e); if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 5) { this.hover(p); this.o.tap?.(this, p); } } P.delete(e.pointerId); });
     cv.addEventListener('pointercancel', e => P.delete(e.pointerId)); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') this.tip.hidden = true; });
     this.away = e => { if (!this.root.contains(e.target)) this.awake = false; }; document.addEventListener('pointerdown', this.away);
     // the wheel scrolls the page until you have clicked the chip, so nobody gets stuck on it
     cv.addEventListener('wheel', e => { if (!this.view || !(this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement)) return; e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1); this.zoomAt(p[0], p[1], Math.exp(Math.max(-.5, Math.min(.5, d * (e.ctrlKey ? .009 : .0016))))); this.draw(); }, { passive: false });
     cv.addEventListener('dblclick', e => { if (!this.view) return; const p = at(e), g = this.view.ground(p[0], p[1], 0); if (g) this.fly({ ...this.view.cam, x: g[0], y: g[1], width: this.clampW(this.view.cam.width * .35) }); });
     cv.addEventListener('keydown', e => { const v = this.view; if (!v) return; const k = { ArrowLeft: () => { v.cam.az += 6; }, ArrowRight: () => { v.cam.az -= 6; }, ArrowUp: () => { v.cam.el = Math.min(89.9, v.cam.el + 5); }, ArrowDown: () => { v.cam.el = Math.max(8, v.cam.el - 5); }, '+': () => this.nudge(.7), '=': () => this.nudge(.7), '-': () => this.nudge(1.4) }[e.key]; if (k) { e.preventDefault(); stop(); k(); this.draw(); } });
+  }
+  // after you let go, the chip slides on a little and settles, further the faster it was moving
+  letGo(trail) {
+    const now = performance.now(), T = trail.filter((m, i) => now - m[0] < 90 || i >= trail.length - 3); if (calm() || T.length < 2 || now - T[T.length - 1][0] > 120) return; // held still before letting go: stay put
+    const move = T[T.length - 1][3], s = Math.max(24, now - T[0][0]) / 1000;
+    let x = 0, y = 0; for (const m of T.slice(1)) if (m[3] === move) { x += m[1]; y += m[2]; } x /= s; y /= s;
+    const v = Math.hypot(x, y), k = Math.min(1, (move ? 900 : 600) / (v || 1)); if (v > 40) { this.glide = { x: x * k, y: y * k, move }; this.draw(); }
+  }
+  coast(dt) {
+    const g = this.glide, c = this.view.cam, f = Math.exp(-dt / .19), step = .19 * (1 - f), dx = g.x * step, dy = g.y * step, per = c.width / this.cv.clientWidth;
+    if (g.move) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); }
+    g.x *= f; g.y *= f; if (Math.hypot(g.x, g.y) < 6) this.glide = null;
   }
   pan(dx, dy) { // dx and dy in um across the screen; the chip follows the pointer
     const c = this.view.cam, a = c.az * Math.PI / 180, up = dy / Math.max(.25, Math.sin(c.el * Math.PI / 180));
@@ -128,7 +159,8 @@ export class Explorer {
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), v = this.view; last = now; if (!this.seen || document.hidden) return;
       let go = this.dirty;
-      if (this.path) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t; this.slide.value = this.lift; if (p.t >= 1) this.path = null; go = true; }
+      if (this.path) this.glide = null; else if (this.glide) { this.coast(dt); go = true; }
+      if (this.path) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t; this.slide.value = this.lift; if (p.t >= 1) { this.path = null; this.finish(); } go = true; }
       if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
       v.lift = this.lift * v.cam.width * Math.min(1, 1.8 * this.cv.clientHeight / Math.max(1, this.cv.clientWidth)) * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true;
       // while it moves the picture may get coarser to stay smooth; once it rests, draw it sharp again

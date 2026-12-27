@@ -1,7 +1,7 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=10';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=10';
-import { Life, LifeOnChip } from './live.js?v=10';
+import { loadChip, hex, smooth } from './chip.js?v=14';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=14';
+import { Life, LifeOnChip } from './live.js?v=14';
 const NIGHT = '#222222';                          // neutral charcoal; lighter than the silicon so the chip still stands out
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -14,8 +14,8 @@ export class Flight {
     root.classList.add('live'); this.measure();
     addEventListener('resize', () => this.measure()); addEventListener('scroll', () => this.follow(), { passive: true });
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
-    let from = null; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn]; this.cv.setPointerCapture(e.pointerId); } });
-    this.cv.addEventListener('pointermove', e => { if (from) this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { from = null; });
+    let from = null; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn, e.clientX, performance.now(), 0]; this.spin = 0; this.cv.setPointerCapture(e.pointerId); } });
+    this.cv.addEventListener('pointermove', e => { if (!from) return; const t = performance.now(), v = (e.clientX - from[2]) / Math.max(8, t - from[3]) * 1000; from[4] += (v - from[4]) * .5; from[2] = e.clientX; from[3] = t; this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { if (from && !calm() && performance.now() - from[3] < 120) this.spin = Math.max(-600, Math.min(600, from[4])) * -.3; from = null; }); // slide on a little after letting go
     const b = this.button = root.querySelector('.pause'); this.play = on => { this.playing = on; b.classList.toggle('paused', !on); b.lastElementChild.textContent = on ? 'Pause' : 'Play'; b.setAttribute('aria-label', on ? 'Pause the game' : 'Play the game'); this.dirty = true; }; b.addEventListener('click', () => this.play(!this.playing)); this.play(this.playing);
     this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; if (g === 'step') { this.play(false); this.life.step(); } else { this.chosen = true; this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g)); this.life.load(g); this.clock = 0; this.play(true); } });
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
@@ -61,6 +61,7 @@ export class Flight {
   update(dt) {
     const v = this.view, k = this.k, i = Math.min(4, Math.floor(k)), P = this.poses(), t = k - i, near = (c, w = .5) => Math.max(0, 1 - Math.abs(k - c) / w);
     Object.assign(v.cam, flight(P[i], P[i + 1], t));
+    if (this.spin) { const f = Math.exp(-dt / .19); this.turn += this.spin * .19 * (1 - f); this.spin = Math.abs(this.spin) < 2 ? 0 : this.spin * f; }
     this.sway = this.sway.map((s, n) => s + (this.swayTo[n] - s) * Math.min(1, dt * 4)); if (i || t > .5) this.turn *= Math.exp(-dt * 3);
     v.cam.az += this.sway[0] * -7 + this.turn; v.cam.el = Math.max(10, v.cam.el + this.sway[1] * 5);
     // the room goes dark as you go in, and the chip's own lights take over
@@ -87,7 +88,7 @@ export class Flight {
       const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7);
       if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
-      if (!(gap || moving || sway || this.dirty || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }
+      if (!(gap || moving || sway || this.dirty || this.spin || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.turned = this.turn; this.dirty = false;
       this.update(dt); const wait = this.view.render(); if (wait) this.dirty = true; this.label(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
       if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }

@@ -1,8 +1,9 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm } from './viewer.js?v=10';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=10';
-import LIFE_WIRES from './wires-life.js?v=10';
-import { cpuModel, CPU, otaModel, OTA, OTAC } from './models.js?v=10';
+import { Explorer, calm } from './viewer.js?v=14';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=14';
+import WORD_WIRES from './wires-rf.js?v=14';
+import LIFE_WIRES from './wires-life.js?v=14';
+import { cpuModel, CPU, otaModel, OTA, OTAC } from './models.js?v=14';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Transistor gates', ['poly'], 'poly'], ['Silicon', ['diff', 'tap', 'nwell'], 'diff']];
@@ -72,7 +73,7 @@ const PAGES = {
       spots: [{ name: 'Whole memory', cam: { x: 48.7, y: 22, width: 122, h: 80, az: -26, el: 46 } },
         { name: 'The parts', cam: { x: 48.7, y: 24, width: 118, h: 74, az: -14, el: 58 }, part: 'map', tags: [{ at: [6, 57.5, 2], html: '<b>Write decoder</b>, blue' }, { at: [45, 57.5, 2], html: '<b>Storage bits</b>, green' }, { at: [84, 57.5, 2], html: '<b>Read muxes</b>, gold' }] },
         { name: 'One bit', cam: { x: 45.2, y: 28.5, width: 8, h: 6.1, az: -30, el: 46 }, part: 'bit', only: { cells: /^RF_BIT$/, rects: [[43.29, 26.6, 3.78, 4.44]] }, cut: [43.29, 26.58, 47.07, 31.06], tags: [{ at: [44, 31.2, 1], html: '<b>Write switch</b>, 3 NAND gates' }, { at: [46.3, 28.4, 1.1], html: '<b>Flip-flop</b>' }] },
-        { name: 'One word', cam: { x: 49, y: 28.8, width: 106, h: 40, az: -8, el: 46 }, part: 'word', only: { cells: /^RF_BIT$/, rects: [[1.6, 26.6, 95, 4.44]] }, cut: [1.6, 26.5, 96.4, 31.13], tags: [[15, 3.9], [12, 21.6], [8, 45.2], [4, 68.8], [0, 92.3]].map(([n, x]) => ({ at: [x, 31.2, 1], html: `Bit ${n}` })) },
+        { name: 'One word', cam: { x: 49, y: 28.8, width: 106, h: 40, az: -8, el: 46 }, part: 'word', only: { cells: /^RF_BIT$/, rects: [[1.6, 26.6, 95, 4.44]], wires: WORD_WIRES }, note: '16 bits and the three wires that run through all of them: the write select, its inverse and the clock. Data, read and power wires are left out.', cut: [1.6, 26.5, 96.4, 31.13], tags: [[15, 3.9], [12, 21.6], [8, 45.2], [4, 68.8], [0, 92.3]].map(([n, x]) => ({ at: [x, 31.2, 1], html: `Bit ${n}` })) },
         { name: 'Read mux', cam: { x: 48.3, y: 44, width: 22, h: 13, az: -62, el: 38 }, part: 'mux', only: { cells: /^MUX16/, rects: [[46.6, 0, 3.5, 55]] }, cut: [46.6, 0, 50.1, 54.9], tags: until(13).map(w => ({ at: [50.3, 53.9 - 4.2 * w, .9], html: `Word ${w} in` })).concat([{ at: [48.3, .4, 1.4], html: '<b>To the read ports</b>' }]) },
         { name: 'Write decoder', cam: { x: .9, y: 44, width: 22, h: 13, az: -62, el: 38 }, part: 'dec', only: { cells: /^RF_WRDEC/ }, cut: [0, 0, 1.8, 55.7], tags: until(13).map(w => ({ at: [1.9, 52.6 - 4.2 * w, .9], html: `Selects word ${w}` })) },
         { name: 'One transistor', cam: { x: 52, y: 29.3, width: 1.7, h: 1.2, az: -30, el: 40 }, hide: until(5), only: { cells: /^RF_BIT$/, rects: [[49.19, 26.6, 3.78, 4.44]] }, cut: [49.19, 26.58, 52.97, 31.06], tags: [], part: 'apart' }, { name: 'Layers apart', cam: { x: 48.7, y: 28, width: 128, h: 104, az: -28, el: 28 }, lift: 1, cut: [-1, -1, 98.4, 57.3], part: 'apart' }],
@@ -81,7 +82,7 @@ const PAGES = {
         x.view.setQuads('part', part === 'bit' ? [q([43.42, 26.62, 44.64, 31.02], GOLD), q([44.72, 26.62, 46.95, 31.02], MINT)] : [], 1).through = false; paint(); },
       ready(x, d) { rf = new RegisterFile(x.view, d); paint(); x.live = dt => rf.settle(dt); },
       name(x, p) { if (part === 'mux') return p[0] > 46.6 && p[0] < 50.1 && p[1] > 0 && p[1] < 55 ? { text: 'Read mux: picks one of 13 words, for one bit' } : null; if (part === 'dec') return p[0] > 0 && p[0] < 1.8 && p[1] > 0 && p[1] < 56 ? { text: p[1] > 53.6 ? 'Inverters for the address' : 'NAND gate and inverter for one word' } : null;
-        for (let w = 0; w < 13; w++) for (let b = 0; b < 16; b++) { const r = rf.d.bits[w][b]; if (p[0] >= r[0] && p[0] < r[0] + r[2] && p[1] >= r[1] && p[1] < r[1] + r[3]) return { text: `Word ${w}, bit ${b}: ${mem[w] >> b & 1}` }; } return p[0] < 0 || p[1] < 0 || p[0] > 97 || p[1] > 56 ? null : { text: p[0] < 1.8 ? 'Write decoder' : p[0] > 96.1 || p[1] < 1.4 || p[1] > 54.9 ? 'Edge wiring' : 'Read mux' }; },
+        for (let w = 0; w < 13; w++) for (let b = 0; b < 16; b++) { const r = rf.d.bits[w][b]; if (p[0] >= r[0] && p[0] < r[0] + r[2] && p[1] >= r[1] && p[1] < r[1] + r[3]) return { text: `Word ${w}, bit ${b}: ${mem[w] >> b & 1}` }; } return x.view.L.only || p[0] < 0 || p[1] < 0 || p[0] > 97 || p[1] > 56 ? null : { text: p[0] < 1.8 ? 'Write decoder' : p[0] > 96.1 || p[1] < 1.4 || p[1] > 54.9 ? 'Edge wiring' : 'Read mux' }; },
       tap(x, p) { const g = x.view.ground(p[0], p[1], 0); if (g) for (let w = 0; w < 13; w++) for (let b = 0; b < 16; b++) { const r = rf.d.bits[w][b]; if (g[0] >= r[0] && g[0] < r[0] + r[2] && g[1] >= r[1] && g[1] < r[1] + r[3]) { mem[w] ^= 1 << b; paint(); } } } });
     paint(); bars($('[data-chart=clockfix]', page), [['One clock line', [[238, 'c']]], ['Split into two branches', [[222, 'c']]], ['Two drivers on each branch', [[0, '']]]], 238);
     bars($('[data-chart=rfenergy]', page), [['One read', [[15.89, 'm', '15.9 pJ'], [31.06, '', '31.1 pJ']]], ['One write', [[9.06, 'm', '9.1 pJ'], [16.69, '', '16.7 pJ']]]], 31.06);
@@ -105,7 +106,7 @@ const PAGES = {
     load(7979, 790);
     ex = explore({ id: 'gcd', label: 'The GCD chip in 3D.', poster: 'img/gcd.webp', url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, min: .8, layers: SKY, view: { slab: 30, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 745, h: 620, az: -32, el: 46 } }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 231.8, h: 158.6, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
-      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=10').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=14').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     bars($('[data-chart=gcdcycles]', page), RUNS.map(r => [`${fmt(r[0])} and ${fmt(r[1])}`, [[gcdSteps(r[0], r[1]).length - 1, '', undefined], [r[2], 'm']]]), 169);
   },
