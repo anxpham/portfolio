@@ -1,6 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=26';
-import { otaPalette } from './models.js?v=26';
+import { ChipView, loadChip } from './chip.js?v=27';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -12,12 +11,10 @@ const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 
   liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
 const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], bg: BG, slab: 4, covSize: 2048,
   liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
-const step = names => Object.fromEntries(names.map((n, i) => [n, i])), silicon = '#bdbdbb';
-const OTAM = { palette: otaPalette, slices: ['gate', 'wire1', 'wire2', 'rail', 'wire3', 'out', 'nsi', 'psi'], bg: BG, slab: 1.6, silicon, covSize: 2048, liftGroup: { ...step(['nsi', 'gate', 'pin', 'wire1', 'pin2', 'wire2', 'pin3', 'wire3']), psi: 0, rail: 5, out: 5 } };
 export const small = () => matchMedia('(max-width: 760px)').matches;
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function makeView(canvas, layout, over = {}) {
-  const base = layout.index.met1 !== undefined ? SKY : layout.index.nsi !== undefined ? OTAM : FREE, phone = small();
+  const base = layout.index.met1 !== undefined ? SKY : FREE, phone = small();
   return new ChipView(canvas, layout, { ...base, room: .92, maxDpr: phone ? 1.6 : 2, covSize: phone ? 1024 : base.covSize || 1024, ...over });
 }
 // Run a long job a few milliseconds at a time so the page stays smooth.
@@ -42,7 +39,7 @@ export class Explorer {
     root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><canvas class="veil" aria-hidden="true" hidden></canvas><div class="tags"></div><p class="where" hidden></p>
       <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div>${o.size ? `<p class="whole"><b>${o.size[0]}</b> ${o.size[1]}</p>` : ''}<p class="hint"></p>
       <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
-      <div class="tools"><div class="where2look">${o.drawing ? '' : '<div class="look" role="group" aria-label="How to look"><button type="button" data-v="3d">3D</button><button type="button" data-v="top">Top view</button></div>'}<div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div></div>
+      <div class="tools"><div class="where2look"><div class="look" role="group" aria-label="How to look"><button type="button" data-v="3d">3D</button><button type="button" data-v="top">Top view</button></div><div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div></div>
       <label class="lift">Lift the layers <input type="range" min="0" max="1" step=".01" value="0"></label>
       <div class="layers" role="group" aria-label="Show or hide layers">${o.layers.map(([n, , c], i) => `<button type="button" aria-pressed="true" data-l="${i}"><i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}</button>`).join('')}</div></div>`;
     const $ = q => root.querySelector(q); this.cv = $('canvas'); this.tip = $('.tip'); this.ruler = $('.ruler'); this.bar = $('.load'); this.slide = $('.lift input'); if (o.lift === 0) $('.lift').hidden = true;
@@ -58,7 +55,7 @@ export class Explorer {
       if (this.gone) return; const v = this.view = makeView(this.cv, layout, this.o.view); Object.assign(v.cam, this.pose(0)); this.hideAll(this.o.spots[0].hide || []); v.alpha = this.goal.slice();
       if (this.o.map) await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 55 + p * 45 + '%'; }); if (this.gone) return;
       this.o.ready?.(this, extra); for (let n = 0; n < 240 && v.render(); n++) { await new Promise(requestAnimationFrame); if (this.gone) return; } // finish the first picture before showing it
-      this.loop(); this.root.classList.add('ready'); this.ruler.hidden = !!this.o.drawing; setTimeout(() => this.bar.remove(), 400);
+      this.loop(); this.root.classList.add('ready'); this.ruler.hidden = false; setTimeout(() => this.bar.remove(), 400);
     } catch (e) { if (this.gone) return; console.warn('3D view unavailable:', e.message); this.fail(); }
   }
   fail() { this.root.classList.add('flat'); this.bar.innerHTML = '<span>This browser can’t show the 3D view, so here is a still picture.</span>'; this.o.flat?.(); }
@@ -120,7 +117,7 @@ export class Explorer {
   }
   // say how small a cut-out block is, and mark on a tiny plan of the chip where it came from
   place(s) {
-    const el = this.root.querySelector('.where'); el.hidden = !s.where && !s.note; if (el.hidden) return; if (s.note) { el.innerHTML = `<span>${s.note}</span>`; return; }
+    const el = this.root.querySelector('.where'); el.hidden = !s.where && !s.note; if (el.hidden) return; el.classList.toggle('note', !!s.note); if (s.note) { el.innerHTML = `<span>${s.note}</span>`; return; }
     const [what, W, H] = s.where, c = s.cut, w = c[2] - c[0], h = c[3] - c[1], k = 76 / Math.max(W, H), n = W * H / (w * h), r = n > 100 ? Math.round(n / 50) * 50 : Math.round(n), mx = c[0] * k + 1, my = (H - c[3]) * k + 1;
     el.innerHTML = `<svg width="${W * k + 2}" height="${H * k + 2}" aria-hidden="true"><rect class="die" x="1" y="1" width="${W * k}" height="${H * k}"/><rect class="spot" x="${mx}" y="${my}" width="${w * k}" height="${h * k}"/>${w * k < 12 ? `<circle cx="${mx + w * k / 2}" cy="${my + h * k / 2}" r="8"/>` : ''}</svg><span>${w === h ? `A ${w} µm square` : `A ${w} by ${h} µm block`} cut from the ${what}, about 1/${r} of its area</span>`;
   }

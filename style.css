@@ -364,3 +364,5 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .viewer .whole{position:absolute;left:max(20px,2.4vw);bottom:20px;max-width:none;font-size:14.5px;line-height:1.35;color:#1c1c1c;background:#ffffffe0;border:1px solid #d2d2d0;border-radius:3px;padding:7px 13px 8px;pointer-events:none;z-index:2}.viewer .whole b{font-weight:500;margin-right:7px}
 .viewer.real .hint{bottom:68px;max-width:305px;line-height:1.4}
 @media(max-width:760px){.viewer.real .stage{height:66vh;min-height:410px}.viewer .whole{left:20px;bottom:18px;font-size:13px;padding:5px 10px 6px}.viewer.real .hint{bottom:auto;max-width:calc(100% - 104px)}.viewer.real .where{bottom:60px}}
+.viewer .where.note{background:#f2f2f1e6;border-radius:3px;padding:8px 13px 9px}
+@media(max-width:760px){.viewer .where.note{padding:6px 10px 7px}}
