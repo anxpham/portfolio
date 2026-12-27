@@ -1,9 +1,10 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm } from './viewer.js?v=15';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=15';
-import WORD_WIRES from './wires-rf.js?v=15';
-import LIFE_WIRES from './wires-life.js?v=15';
-import { cpuModel, CPU, otaModel, OTA, OTAC } from './models.js?v=15';
+import { Explorer, calm } from './viewer.js?v=17';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=17';
+import WORD_WIRES from './wires-rf.js?v=17';
+import LIFE_WIRES from './wires-life.js?v=17';
+import { otaModel, OTA, OTAC } from './models.js?v=17';
+import { schematic } from './rtl.js?v=17';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Transistor gates', ['poly'], 'poly'], ['Silicon', ['diff', 'tap', 'nwell'], 'diff']];
@@ -106,35 +107,27 @@ const PAGES = {
     load(7979, 790);
     ex = explore({ id: 'gcd', label: 'The GCD chip in 3D.', poster: 'img/gcd.webp', url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, min: .8, layers: SKY, view: { slab: 30, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 745, h: 620, az: -32, el: 46 } }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 231.8, h: 158.6, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
-      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=15').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=17').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     bars($('[data-chart=gcdcycles]', page), RUNS.map(r => [`${fmt(r[0])} and ${fmt(r[1])}`, [[gcdSteps(r[0], r[1]).length - 1, '', undefined], [r[2], 'm']]]), 169);
   },
   // ============================================================ processor
-  'pipelined-cpu'({ page, demo, explore, bye }) {
-    demo.innerHTML = `<div class="wrap stackx"><div class="acts"><button type="button" data-g="fibonacci" class="on">Fibonacci numbers</button><button type="button" data-g="sort">Sort five numbers</button><span class="gap"></span><button type="button" data-a="play" class="main"></button><button type="button" data-a="back">Back</button><button type="button" data-a="next">Next cycle</button></div>
-      <label class="scrub">Clock cycle <b></b><input type="range" min="0" value="0"></label><div class="replay"><div class="stackx"><div class="pipe"></div><p data-say aria-live="off"></p><p data-out></p></div><ol class="list" tabindex="0" aria-label="The program"></ol></div>
-      <p>These are two short programs written for this page. Every step was recorded from the processor’s real code, running in a simulator.</p></div>`;
-    const NAME = ['Fetch', 'Decode', 'Execute', 'Memory', 'Write back'], COL = ['#1f6fb5', '#0b7a5c', '#8a6100', '#b8481a', '#7a45b8', '#54710f', '#b02f69']; let all = null, key = 'fibonacci', c = 12, on = !calm(), ex, chip = null;
-    const box = $('.pipe', demo), list = $('.list', demo), slide = $('.scrub input', demo), num = $('.scrub b', demo), say = $('[data-say]', demo), out = $('[data-out]', demo), play = $('[data-a=play]', demo);
+  'pipelined-cpu'({ page, demo, bye }) {
+    demo.innerHTML = `<div class="wrap rtlbar"><div class="acts"><button type="button" data-g="fibonacci" class="on">Fibonacci numbers</button><button type="button" data-g="sort">Sort five numbers</button></div><label class="scrub">Clock cycle <b></b><input type="range" min="0" value="0"></label><div class="acts"><button type="button" data-a="play" class="main"></button><button type="button" data-a="back">Back</button><button type="button" data-a="next">Next cycle</button></div></div>
+      <div class="rtl" tabindex="0" aria-label="The live datapath, scroll sideways to see all of it"></div>
+      <div class="wrap"><div class="replay"><div class="stackx"><div class="pipe"></div><p class="lead" data-say aria-live="off"></p><p data-out></p><p>Each instruction has its own color, and lights every wire it is using. Solid wires carry data, dashed ones carry control. The numbers are the real values on those wires, recorded from the processor’s own code running in a simulator. Both programs were written for this page.</p></div><ol class="list" tabindex="0" aria-label="The program"></ol></div></div>`;
+    const NAME = ['Fetch', 'Decode', 'Execute', 'Memory', 'Write back'], COL = ['#1f6fb5', '#0b7a5c', '#8a6100', '#b8481a', '#7a45b8', '#54710f', '#b02f69']; let all = null, key = 'fibonacci', c = 21, on = !calm(), light = null;
+    const box = $('.pipe', demo), list = $('.list', demo), slide = $('.scrub input', demo), num = $('.scrub b', demo), say = $('[data-say]', demo), out = $('[data-out]', demo), play = $('[data-a=play]', demo), rtl = $('.rtl', demo);
     const at = i => { const R = all[key].rows, r = R[i] || []; return [r[0] ?? -1, r[1] ?? -1, r[2] ?? -1, R[i - 1]?.[2] ?? -1, R[i - 2]?.[2] ?? -1]; };
     const paint = () => { if (!all) return; const d = all[key], r = d.rows[c], s = at(c), drop = r[5], last = d.rows.length - 1;
       box.innerHTML = NAME.map((n, k) => { const i = s[k], t = i < 0 ? 'empty' : d.asm[i], m = k === 2 ? [r[3] && r[4] ? 'both numbers passed forward' : r[3] || r[4] ? `passed forward from ${(r[3] || r[4]) === 1 ? 'the memory step' : 'the write back step'}` : '', drop ? 'branch taken' : ''].filter(Boolean).join(', ') : k < 2 && drop && i >= 0 ? 'thrown away' : k === 4 && r[6] >= 0 ? `X${r[6]} = ${fmt(r[7])}` : ''; return `<div class="${i < 0 ? 'void' : k < 2 && drop ? 'void' : ''}" style="--c:${i < 0 ? '#c6c6c4' : COL[i % 7]}"><h3>${n}</h3><code>${t}</code><small>${m}</small></div>`; }).join('');
       $$('li', list).forEach((li, i) => { const k = s.indexOf(i); li.className = k >= 0 ? 'at' : ''; li.style.borderLeftColor = k >= 0 ? COL[i % 7] : ''; }); const li = list.children[Math.max(0, s[2] >= 0 ? s[2] : s[0])]; if (li) list.scrollTop = li.offsetTop - list.clientHeight / 2;
       num.textContent = c + 1; slide.max = last; slide.value = c; play.textContent = on ? 'Pause' : 'Play'; say.innerHTML = drop ? 'The branch is taken, so the two instructions behind it are <b>thrown away</b>.' : r[3] || r[4] ? 'Execute needs a number that is not saved yet, so it comes <b>straight from a later step</b>.' : 'Each instruction moves one step to the right on every clock cycle.';
-      out.innerHTML = c >= d.cycles - 1 ? `Done after <b>${d.cycles} cycles</b> for ${d.instructions} instructions. Memory now holds <b>${d.memory.join(', ')}</b>.` : `This program ${key === 'sort' ? 'sorts 9, 4, 7, 1, 6' : 'works out the first ten Fibonacci numbers'} and leaves the result in memory.`; chip?.(s, r); };
+      out.innerHTML = c >= d.cycles - 1 ? `Done after <b>${d.cycles} cycles</b> for ${d.instructions} instructions. Memory now holds <b>${d.memory.join(', ')}</b>.` : `This program ${key === 'sort' ? 'sorts 9, 4, 7, 1, 6' : 'works out the first ten Fibonacci numbers'} and leaves the result in memory.`;
+      light({ s, r, asm: d.asm, color: i => COL[i % 7], v: Object.fromEntries(all.names.map((n, i) => [n, d.sig[c][i]])) }); };
     const load = (k, from = 0) => { key = k; c = from; list.innerHTML = all[k].asm.map((t, i) => `<li><span>${i}</span>${t}</li>`).join(''); $$('[data-g]', demo).forEach(b => b.classList.toggle('on', b.dataset.g === k)); paint(); };
     demo.onclick = e => { const b = e.target.closest('button'); if (!b || !all) return; const { g, a } = b.dataset, n = all[key].rows.length; if (g) load(g); else if (a === 'play') { on = !on; if (on && c >= n - 1) c = 0; paint(); } else { on = false; c = Math.max(0, Math.min(n - 1, c + (a === 'next' ? 1 : -1))); paint(); } }; slide.oninput = () => { on = false; c = +slide.value; paint(); };
-    json('data/cpu.json').then(d => { all = d; load(key, 12); }); every(650, () => { if (on && all) { if (c < all[key].rows.length - 1) c++; else on = false; paint(); } }, bye);
-    const { S, P, X0, Y0 } = CPU, hexc = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** .8);
-    ex = explore({ id: 'cpu', label: 'An illustration of the five-stage processor in 3D.', poster: 'img/cpu.webp', layout: cpuModel(), drawing: true, lift: 0, z: 1, min: 6, nameAt: 1.35, layers: [['Stages', ['stage'], '#2380a6'], ['Registers between stages', ['reg'], '#a9b4b6'], ['Data wires', ['bus'], '#d8652c'], ['Passing results forward', ['post1', 'post2', 'beam1', 'beam2'], '#d09a28'], ['Branch address', ['line'], '#27b088']],
-      spots: [{ name: 'All five steps', cam: { x: 20.4, y: 7.2, width: 45, h: 23, az: -30, el: 36 } }, { name: 'Execute', cam: { x: 23.5, y: 7.2, width: 24, h: 14, az: -34, el: 32 } }, { name: 'From above', cam: { x: 20.4, y: 7, width: 45, h: 17, az: 0, el: 84 } }],
-      ready(x) { const v = x.view, T = x.tags(NAME.map((n, i) => ({ at: [X0 + i * P, Y0 + .4, 1.9 + (i === 2 ? .2 : 0)], html: `<b>${n}</b><code></code>`, cls: 'step' }))); const line = (rows) => new Float32Array(rows.flat());
-        v.glowAmt = .5; chip = (s, r) => { T.forEach((t, i) => { const k = s[i]; t.el.lastChild.textContent = k < 0 ? '' : all[key].asm[k]; t.el.style.setProperty('--c', k < 0 ? '#c6c6c4' : COL[k % 7]); t.el.classList.toggle('void', k < 0 || (i < 2 && r[5])); });
-          v.setQuads('glow', s.map((k, i) => ({ x: X0 + i * P, y: Y0 - 1.9, w: 3.2, h: .8, z: 1.4, color: k < 0 ? [0, 0, 0] : hexc(COL[k % 7]), a: k < 0 ? 0 : 1 })), 0).pad = .4;
-          const F = [], C = [.95, .55, .05, 1]; for (const [n, from, y0, z] of [[1, 2.5, .62, 4.15], [2, 3.5, .18, 5.65]]) if (r[3] === n || r[4] === n) for (let k = 0; k < 3; k++) { const x1 = X0 + from * 2.5 * S, x0 = X0 + (5 - .3 + k * .13 + (n === 2 ? -.12 : 0)) * S, y = Y0 + (y0 + k * .11) * S; F.push([x1, y, 2.6, x1, y, z, ...C], [x1, y, z, x0, y, z, ...C], [x0, y, z, x0, y, 1.4, ...C]); }
-          if (r[5]) for (const d of [0, .13]) { const a = X0 + (4.7 + d) * S, b = X0 + (-.2 - d) * S, y = Y0 + (-1.62 - d) * S, m = [.02, .50, .38, 1]; F.push([a, Y0 - 1.05 * S, .6, a, y, .6, ...m], [a, y, .6, b, y, .6, ...m], [b, y, .6, b, Y0 - 1.05 * S, .6, ...m]); }
-          v.setLines('fwd', line(F), 4); x.draw(); }; paint(); } });
+    light = schematic(rtl); json('data/cpu.json?v=17').then(d => { all = d; load(key, 21); }); every(1100, () => { if (on && all) { if (c < all[key].rows.length - 1) c++; else on = false; paint(); } }, bye);
   },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {

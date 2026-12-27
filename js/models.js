@@ -1,4 +1,4 @@
-// models.js: two 3D drawings made from plain boxes, for the projects that have no chip layout (the processor and the amplifier).
+// models.js: a 3D drawing made from plain boxes, for the amplifier, which has no chip layout.
 
 export class Boxes {                             // looks like a chip layout to the 3D view
   constructor(size, layers, list, parts) {
@@ -13,23 +13,6 @@ export class Boxes {                             // looks like a chip layout to 
   }
   cellAt(x, y) { return this.parts.find(p => x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1) || null; }
 }
-
-// ---------------------------------------------------------------- the processor: five stages in a row
-export const CPU = { S: 3, P: 7.5, X0: 5.4, Y0: 6.9 };
-export function cpuModel() {
-  const { S, P, X0, Y0 } = CPU, b = [], box = (n, x0, y0, x1, y1) => b.push([n, X0 + x0 * S, Y0 + y0 * S, X0 + x1 * S, Y0 + y1 * S]), p = 2.5;
-  const layers = [['line', .3, .52], ['stage', .15, 1.35], ['bus', .55, .78], ['reg', .06, 2.6], ['post1', 1.35, 3.9], ['post2', 1.35, 5.4], ['beam1', 3.9, 4.1], ['beam2', 5.4, 5.6], ['taps', 1.35, 1.6]];
-  const parts = [], say = ['Fetch: read the next instruction', 'Decode: read the registers', 'Execute: add, subtract, decide branches', 'Memory: load or store', 'Write back: save the result'];
-  for (let i = 0; i < 5; i++) { box('stage', i * p - .72, -1.05, i * p + .72, 1.05); parts.push({ text: say[i], x0: X0 + (i * p - .72) * S, x1: X0 + (i * p + .72) * S, y0: Y0 - 1.05 * S, y1: Y0 + 1.05 * S }); }
-  for (let i = 0; i < 4; i++) {
-    box('reg', i * p + p / 2 - .075, -1.25, i * p + p / 2 + .075, 1.25);
-    for (let k = 0; k < 12; k++) { const y = -.88 + k * .16; box('bus', i * p + .72, y - .035, i * p + p / 2 - .075, y + .035); box('bus', i * p + p / 2 + .075, y - .035, (i + 1) * p - .72, y + .035); }
-  }
-  for (const [n, from, y0] of [['1', 2.5, .62], ['2', 3.5, .18]]) for (let k = 0; k < 3; k++) { const x1 = from * p, x0 = 2 * p - .3 + k * .13 + (n === '2' ? -.12 : 0), y = y0 + k * .11; box('post' + n, x0 - .026, y - .026, x0 + .026, y + .026); box('post' + n, x1 - .026, y - .026, x1 + .026, y + .026); box('beam' + n, x0 - .026, y - .026, x1 + .026, y + .026); }
-  for (const d of [0, .13]) { box('line', 2 * p - .3 + d - .028, -1.62 - d, 2 * p - .3 + d + .028, -1.05); box('line', -.2 - d, -1.65 - d, 2 * p - .3 + d + .028, -1.59 - d); box('line', -.2 - d - .028, -1.65 - d, -.2 - d + .028, -1.05); }
-  return new Boxes([p * 4 * S + 2 * X0, 2 * Y0], layers, b, parts);
-}
-export const cpuPalette = { line: ['#27b088', 1], stage: ['#2380a6', 1], bus: ['#d8652c', 1], reg: ['#a9b4b6', 1], post1: ['#d09a28', 1], post2: ['#d09a28', 1], beam1: ['#d09a28', 1], beam2: ['#d09a28', 1], taps: ['#d09a28', 1] };
 
 // ---------------------------------------------------------------- the amplifier: five transistors and their bias
 export const OTA = [ // name, x, y, width, length (nm), kind, job, current, gm

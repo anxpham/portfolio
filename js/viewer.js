@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=15';
-import { cpuPalette, otaPalette } from './models.js?v=15';
+import { ChipView, loadChip } from './chip.js?v=17';
+import { otaPalette } from './models.js?v=17';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -13,12 +13,11 @@ const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 
 const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], bg: BG, slab: 4, covSize: 2048,
   liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
 const step = names => Object.fromEntries(names.map((n, i) => [n, i])), silicon = '#bdbdbb';
-const CPUM = { palette: cpuPalette, slices: ['line', 'stage', 'bus', 'reg', 'beam1', 'beam2'], bg: BG, slab: 1.6, silicon, covSize: 2048, liftGroup: { line: 0, stage: 0, bus: 0, reg: 0, post1: 0, post2: 0, beam1: 0, beam2: 0, taps: 0 } };
 const OTAM = { palette: otaPalette, slices: ['gate', 'wire1', 'wire2', 'rail', 'wire3', 'out', 'nsi', 'psi'], bg: BG, slab: 1.6, silicon, covSize: 2048, liftGroup: { ...step(['nsi', 'gate', 'pin', 'wire1', 'pin2', 'wire2', 'pin3', 'wire3']), psi: 0, rail: 5, out: 5 } };
 export const small = () => matchMedia('(max-width: 760px)').matches;
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function makeView(canvas, layout, over = {}) {
-  const base = layout.index.met1 !== undefined ? SKY : layout.index.stage !== undefined ? CPUM : layout.index.nsi !== undefined ? OTAM : FREE, phone = small();
+  const base = layout.index.met1 !== undefined ? SKY : layout.index.nsi !== undefined ? OTAM : FREE, phone = small();
   return new ChipView(canvas, layout, { ...base, room: .92, maxDpr: phone ? 1.6 : 2, covSize: phone ? 1024 : base.covSize || 1024, ...over });
 }
 // Run a long job a few milliseconds at a time so the page stays smooth.
@@ -48,7 +47,7 @@ export class Explorer {
       <div class="layers" role="group" aria-label="Show or hide layers">${o.layers.map(([n, , c], i) => `<button type="button" aria-pressed="true" data-l="${i}"><i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}</button>`).join('')}</div></div>`;
     const $ = q => root.querySelector(q); this.cv = $('canvas'); this.tip = $('.tip'); this.ruler = $('.ruler'); this.bar = $('.load'); this.slide = $('.lift input'); if (o.lift === 0) $('.lift').hidden = true;
     this.click = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.s) this.goto(+d.s); else if (d.l) this.toggle(+d.l, b); else if (d.z === 'full') this.full(); else if (d.z) this.nudge(d.z === 'in' ? .55 : 1 / .55); };
-    root.addEventListener('click', this.click); this.slide.addEventListener('input', () => { this.lift = +this.slide.value; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
+    root.addEventListener('click', this.click); this.slide.addEventListener('input', () => { const l = +this.slide.value; if (this.then) { this.skip(); this.end(); } this.lift = this.slide.value = l; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
     this.controls(); this.wake = () => this.draw(); document.addEventListener('fullscreenchange', this.wake);
     this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.draw(); }); this.io.observe(root);
   }
@@ -67,9 +66,22 @@ export class Explorer {
   goto(i) {
     const s = this.o.spots[i]; this.root.querySelectorAll('.spots button').forEach((b, k) => b.classList.toggle('on', k === i)); if (!this.view) return;
     this.then = null; this.aim(null); const next = s.cut || s.only ? s : null, now = this.part || null;
+    if (!calm() && this.o.lift !== 0 && next !== now && (next?.lift || now?.lift)) { this.unfold(i, s, next, now); return; }
     // from the whole chip to one part: fly there first, so it is clear where the part sits, then let the rest fade away
     if (next && !now && !calm()) { this.fly(this.pose(i), 0); this.aim(s.cut); this.then = () => { this.aim(null); this.settle(i, s, next, 'in'); }; return; }
     this.settle(i, s, next, next === now ? '' : next ? 'swap' : 'out');
+  }
+  // to and from the exploded view, one thing at a time: fly there flat, swap what is shown while the camera holds still, then lift the layers
+  unfold(i, s, next, now) {
+    const to = this.pose(i), flat = c => ({ ...c, el: Math.max(c.el, 46) }), q = [], swap = () => this.swap(s, next);
+    if (now?.lift && this.lift > .02) q.push(() => { this.tags([]); this.fly(flat(this.view.cam), 0); this.path.ms = 800; });
+    if (next?.lift) q.push(() => { this.fly(flat(to), 0); if (!now) this.aim(s.cut); }, swap, () => { this.namesOf(s.cut); this.cutTags = true; this.fly(to, s.lift); this.path.ms = 1300; });
+    else if (next) q.push(() => { this.fly(to, 0); this.aim(s.cut); }, swap); else q.push(swap, () => this.fly(to, 0));
+    const run = k => { q[k](); if (q[k + 1]) this.then = () => run(k + 1); }; run(0);
+  }
+  swap(s, next) {
+    this.aim(null); this.still(); this.slow = 'mid'; this.part = next; this.o.leave?.(this, s); this.hideAll(s.hide || []); this.view.alpha = this.goal.slice(); this.view.cut = s.cut || null; this.view.show?.(s.only || null);
+    this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); this.place(s); this.fly({ ...this.view.cam }, this.lift); this.path.ms = 520; this.path.wait = true;
   }
   settle(i, s, next, how) {
     if (how) this.still(); this.slow = how === 'in' || how === 'out'; this.part = next; this.o.leave?.(this, s); this.hideAll(s.hide || []); this.fly(this.pose(i), s.lift || 0);
@@ -95,14 +107,16 @@ export class Explorer {
   still() { // hold the last picture until the next one is ready
     const v = this.view, h = this.veil ??= this.root.querySelector('.veil'); clearTimeout(this.veilEnd); v.render(); h.width = this.cv.width; h.height = this.cv.height; h.getContext('2d').drawImage(this.cv, 0, 0); h.className = 'veil'; h.hidden = false; this.held = performance.now();
   }
-  reveal() { this.held = 0; this.veil.classList.toggle('slow', !!this.slow); this.veil.classList.add('gone'); this.veilEnd = setTimeout(() => { this.veil.hidden = true; }, this.slow ? 750 : 400); }
+  reveal() { this.held = 0; this.veil.classList.toggle('slow', this.slow === true); this.veil.classList.toggle('mid', this.slow === 'mid'); this.veil.classList.add('gone'); this.veilEnd = setTimeout(() => { this.veil.hidden = true; }, this.slow ? 750 : 400); }
   namesOf(cut) { this.tags(this.o.layers.map(([n, ids, c]) => ({ at: () => { const z = this.view.z(this.view.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
   hideAll(list) { this.o.layers.forEach((_, i) => { const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
   toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; for (const n of this.o.layers[i][1]) this.goal[this.view.L.index[n]] = on ? 1 : 0; this.draw(); if (this.o.map) { clearTimeout(this.later); this.later = setTimeout(() => this.repaint(), 250); } }
   // the far view is a picture of the wires, so paint it again without the hidden layers
   async repaint() { if (this.busy || this.gone) { this.later = setTimeout(() => this.repaint(), 300); return; } this.busy = true; this.view.mapVis = this.goal.slice(); await spread(this.view.bakeMap(small() ? 2048 : 4096)); this.busy = false; this.draw(); }
   get goal() { return this._goal ??= this.view.L.layers.map(() => 1); }
-  fly(to, lift) { this.finish(); const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
+  fly(to, lift) { this.skip(); const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
+  skip() { while (this.then) { this.end(); this.finish(); } } // touched or sent elsewhere halfway: do the remaining steps at once
+  end() { const p = this.path; if (p) { Object.assign(this.view.cam, p.to); this.lift = p.l1; this.path = null; } }
   finish() { const f = this.then; this.then = null; f?.(); } // touched halfway there: show the part right away
   nudge(k) { const c = this.view?.cam; if (c) this.fly({ ...c, width: this.clampW(c.width * k) }); }
   clampW(w) { return Math.min(this.view.W * 2.2, Math.max(this.o.min || 1, w)); }
@@ -111,7 +125,7 @@ export class Explorer {
     this.cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // no auto-scroll when the wheel is pressed
     this.cv.addEventListener('auxclick', e => e.preventDefault());
     let trail = [];                                 // the last moments of a drag, to know how fast it was let go
-    const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { this.glide = null; trail = []; if (this.then) { this.finish(); if (this.path) Object.assign(this.view.cam, this.path.to); } if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } };
+    const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { this.glide = null; trail = []; if (this.then) { this.skip(); this.end(); this.slide.value = this.lift; } if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } };
     cv.addEventListener('pointerdown', e => { if (!this.view) return; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
     cv.addEventListener('pointermove', e => {
       const v = this.view; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
@@ -160,13 +174,13 @@ export class Explorer {
       this.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), v = this.view; last = now; if (!this.seen || document.hidden) return;
       let go = this.dirty;
       if (this.path) this.glide = null; else if (this.glide) { this.coast(dt); go = true; }
-      if (this.path) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t; this.slide.value = this.lift; if (p.t >= 1) { this.path = null; this.finish(); } go = true; }
+      if (this.path && !(this.path.wait && this.held)) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t * p.t * (3 - 2 * p.t); this.slide.value = this.lift; if (p.t >= 1) { this.path = null; this.finish(); } go = true; }
       if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
       v.lift = this.lift * v.cam.width * Math.min(1, 1.8 * this.cv.clientHeight / Math.max(1, this.cv.clientWidth)) * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true;
       // while it moves the picture may get coarser to stay smooth; once it rests, draw it sharp again
       if (!go) { if (v.dpr < full && now - moved > 250) { low = v.dpr; v.dpr = full; v.render(); } return; } moved = now; if (low) { v.dpr = low; low = 0; }
       this.dirty = false; const wait = v.render(); if (wait) this.dirty = true; if (this.held && (!wait || now - this.held > 1500)) this.reveal(); if (!this.ruler.hidden) scaleBar(this.ruler, v);
-      if (this.tagList) for (const t of this.tagList) { const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)); if (t.cls === 'side') p[0] = Math.min(p[0], this.cv.clientWidth - (t.wide ??= t.el.offsetWidth) - 24); t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${t.cls === 'side' ? '14px,-50%' : '-50%,-100%'})`; }
+      if (this.tagList) for (const t of this.tagList) { const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)); if (t.cls === 'side') t.el.style.opacity = Math.max(0, Math.min(1, (this.lift - .45) / .35)); if (t.cls === 'side') p[0] = Math.min(p[0], this.cv.clientWidth - (t.wide ??= t.el.offsetWidth) - 24); t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${t.cls === 'side' ? '14px,-50%' : '-50%,-100%'})`; }
       if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; }
     }; this.raf = requestAnimationFrame(tick); this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv);
   }
