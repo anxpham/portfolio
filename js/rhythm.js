@@ -1,5 +1,5 @@
 // rhythm.js: the hands-on part of the rhythm game. Draws the LED board, reads the keys, and shows the circuit while it plays.
-import { Rhythm, CLOCK, MOVE, LEVELS, IDLE, PLAY, WIN, LOSE } from './rhythm-core.js?v=36';
+import { Rhythm, CLOCK, MOVE, LEVELS, IDLE, PLAY, WIN, LOSE } from './rhythm-core.js?v=37';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], STATE = ['IDLE', 'PLAY', 'WIN', 'LOSE'], b4 = v => v.toString(2).padStart(4, '0'), sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
 const KEYS = { KeyD: 3, KeyF: 2, KeyJ: 1, KeyK: 0, ArrowLeft: 3, ArrowDown: 2, ArrowUp: 1, ArrowRight: 0 }, LETTER = ['K', 'J', 'F', 'D'], SLOW = 300, ROW = 2 ** 14; // clk_div[13] moves the LED driver to its next row
@@ -16,11 +16,11 @@ export function rhythm(demo, bye, calm) {
       <div class="wave"><h2>Your last press, clock by clock</h2><p data-press></p><div class="plot"></div></div></div>
     </div>`;
   const cv = $('canvas', demo), pads = $$('[data-k]', demo), say = $('[data-say]', demo), hex = $('.hex', demo), delta = $('.delta', demo), st = $('.st', demo), play = $('[data-a=play]', demo), slowly = $('[data-a=slow]', demo), told = $('[data-press]', demo), wave = $('.wave .plot', demo);
-  const g = new Rhythm(), leds = new Leds(cv), sch = circuit($('.rtl', demo)); let mine = false, slow = false, last = 0, began = 0, over = 0, shown = '', trace = null, down = new Set(), seen = true, raf = 0, thin = false; g.level = 1;
+  const g = new Rhythm(), leds = new Leds(cv), sch = circuit($('.rtl', demo)); let mine = false, slow = false, last = 0, began = 0, over = 0, shown = '', trace = null, down = new Set(), seen = true, near = true, raf = 0, thin = false; g.level = 1; const eyes = new Map([[demo, true]]);
 
   // ---- what the circuit just did, for the diagram and the big number
   let was = { rows: g.rows.join(), lfsr: g.lfsr, state: g.state, score: g.score };
-  const each = c => {
+  const seers = []; const each = c => { for (const f of seers) f(c);
     const rows = c.rows.join(), j = c.judge; if (c.press) sch.flash(PRESS, 'key', 'syn', 'prs', 'dl'); if (c.missed) sch.flash(PRESS, 'mis', 'dl'); if (j.clear) sch.flash(PRESS, 'clr');
     if (rows !== was.rows) { sch.flash(DATA, 'rr1', 'rr2', 'red', 'grn', 'out'); if (c.n % MOVE[c.level] === 1) sch.flash(TIME, 't8', 'mv'); } if (c.lfsr !== was.lfsr) sch.flash(TIME, 't8', 'sp', 'sp2', 'lane');
     if (c.score !== was.score) { sch.flash(PRESS, 'scr', 'hx'); const d = c.score - was.score; delta.textContent = sign(d); delta.className = 'delta ' + (d > 0 ? 'up' : 'dn'); void delta.offsetWidth; delta.classList.add('go'); }
@@ -49,7 +49,7 @@ export function rhythm(demo, bye, calm) {
     slowly.classList.toggle('on', slow); slowly.setAttribute('aria-pressed', slow); $('.slowly', demo).hidden = !slow; const k = g.state + '/' + g.shown; if (k !== shown) { shown = k; hex.innerHTML = digits(g.shown); hex.setAttribute('aria-label', `Score ${g.shown}`); st.textContent = STATE[g.state]; st.dataset.s = g.state; }
   };
   function frame(t) {
-    raf = 0; if (!seen || document.hidden) return; t = now(); if (!mine && !calm()) auto(t); catchUp(t); paint(); leds.draw(g, slow ? Math.floor((g.n + ROW / 2) / ROW) % 16 : -1); sch.draw(g, t); raf = requestAnimationFrame(frame);
+    raf = 0; if (!seen || document.hidden) return; t = now(); if (!mine && !calm()) auto(t); catchUp(t); if (near) { paint(); leds.draw(g, slow ? Math.floor((g.n + ROW / 2) / ROW) % 16 : -1); sch.draw(g, t); } raf = requestAnimationFrame(frame);
   }
   const wake = () => { last = now(); if (!raf && seen && !document.hidden) raf = requestAnimationFrame(frame); };
 
@@ -62,14 +62,16 @@ export function rhythm(demo, bye, calm) {
   const take = i => { if (!mine) { begin(true); say.textContent = 'You are playing now.'; } catchUp(now()); press(i); wake(); };
   for (const b of pads) { const i = +b.dataset.k; b.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); take(i); try { b.setPointerCapture(e.pointerId); } catch { /* a tap that already ended */ } }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, () => { catchUp(now()); lift(i); }); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (!e.detail) { take(i); setTimeout(() => lift(i), 90); } }); }
   const on = (k, f) => { addEventListener(k, f); bye(() => removeEventListener(k, f)); };
-  on('keydown', e => { const i = KEYS[e.code]; if (i === undefined || e.ctrlKey || e.metaKey || e.altKey || !seen || (e.code.startsWith('Arrow') && !(mine && g.state === PLAY))) return; e.preventDefault(); if (!e.repeat) take(i); });
+  on('keydown', e => { const i = KEYS[e.code]; if (i === undefined || e.ctrlKey || e.metaKey || e.altKey || !seen || (e.code.startsWith('Arrow') && e.target.closest?.('.viewer')) || (e.code.startsWith('Arrow') && !(mine && g.state === PLAY))) return; e.preventDefault(); if (!e.repeat) take(i); });
   on('keyup', e => { const i = KEYS[e.code]; if (i !== undefined) { catchUp(now()); lift(i); } }); on('blur', () => { for (const i of [...down]) lift(i); });
   const vis = () => wake(); document.addEventListener('visibilitychange', vis); bye(() => document.removeEventListener('visibilitychange', vis));
-  const io = new IntersectionObserver(([x]) => { seen = x.isIntersecting; wake(); }, { rootMargin: '80px' }); io.observe(demo); const ro = new ResizeObserver(() => { leds.size(); leds.draw(g, -1); if (trace && thin !== wave.clientWidth < 560) tell(); }); ro.observe(cv); bye(() => { io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); raf = 0; seen = false; });
+  const io = new IntersectionObserver(list => { for (const x of list) eyes.set(x.target, x.isIntersecting); near = eyes.get(demo); seen = [...eyes.values()].some(Boolean); wake(); }, { rootMargin: '80px' }); io.observe(demo); const ro = new ResizeObserver(() => { leds.size(); leds.draw(g, -1); if (trace && thin !== wave.clientWidth < 560) tell(); }); ro.observe(cv); bye(() => { io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); raf = 0; seen = false; });
 
   // open in the middle of a game, with one press already on show
   begin(false); g.run(2 * CLOCK, each); for (let n = 0; n < 60 && !trace; n++) { g.run(MOVE[1], each); const i = g.rows.findIndex(r => r >> 14 & 1); if (i >= 0) { press(i); lift(i); } }
   if (calm()) say.textContent = 'Press Play to start.'; leds.size(); paint(); leds.draw(g, -1); sch.draw(g, now()); demo.closest('.page').sides?.(); wake();
+  // for the window into the chip: the same game, another place to watch it from
+  return { g, see: f => seers.push(f), get speed() { return CLOCK / 60 / (slow ? SLOW : 1); }, watch(el) { eyes.set(el, false); io.observe(el); }, board(cv) { const l = new Leds(cv); return { size: () => l.size(), draw: () => l.draw(g, -1) }; } };
 }
 
 // ---------------------------------------------------------------- the 16 by 16 board: four blocks of 8 by 8 two-color LEDs

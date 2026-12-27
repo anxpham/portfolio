@@ -129,8 +129,8 @@ void main(){
   float spec = pow(clamp(dot(N, H), 0., 1.), 42.) * 1.5;
   vec3 metal = mat.rgb * (studio(R) * 1.35 * ao + .05 * ao) + mat.rgb * (ndl * .40 + spec) * sh;
   metal += fres * .25 * ao;
-  vec3 dull = mat.rgb * (.20 * ao + ndl * .80 * sh) + .05 * studio(R) * ao;
-  vec3 c = mix(dull, metal, mat.a);
+  vec3 dull = mat.rgb * (.20 * ao + ndl * .80 * sh) + (mat.a < 0. ? .008 : .05) * studio(R) * ao;    // below 0: fully matte
+  vec3 c = mix(dull, metal, max(mat.a, 0.));
   vec3 gl = texture(uGlow, (vP.xy - uGlowWin.xy) * uGlowWin.zw).rgb * uGlowAmt;
   c += (mat.rgb * .9 + .06) * gl * mix(.6, 1., ao);
   c *= uDim;

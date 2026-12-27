@@ -1,5 +1,5 @@
 // plant.js: the hands-on part of the plant monitor. A bottle you can empty, the monitor's screen, light and buzzer, and the program behind them.
-import { Plant, schedule, CORE, LOW } from './plant-core.js?v=36';
+import { Plant, schedule, CORE, LOW } from './plant-core.js?v=37';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], now = () => performance.now(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const WATER = '#1f6fb5', AIR = '#0b7a5c', PRESS = '#b84a00', SEND = '#6f3fae';
@@ -78,7 +78,7 @@ function world(box) {
     <g class="bottle"><clipPath id="glass"><path d="M66 24H112V46Q138 58 138 86V244Q138 262 120 262H58Q40 262 40 244V86Q40 58 66 46Z"/></clipPath><path d="M66 24H112V46Q138 58 138 86V244Q138 262 120 262H58Q40 262 40 244V86Q40 58 66 46Z" fill="#ffffffb0"/><g clip-path="url(#glass)"><rect class="water" x="36" width="106" height="260" fill="#8ec5e8"/><rect class="top" x="36" width="106" height="3" fill="#5ba3d0"/></g>
     <g class="probe"><path d="M82 0V12" stroke="#9b9b98" stroke-width="2.800"/><path d="M89 0V12" stroke="#d8333a" stroke-width="2.800"/><path d="M96 0V12" stroke="#1d1d1d" stroke-width="2.800"/><path d="M78 8H100V30H78Z" fill="#17171a"/><path d="M85.500 9V29M92.500 9V29" stroke="#3a3a3e" stroke-width="1"/><path d="M69 28H105V44L108 50V246H70V50L73 44V38H69Z" fill="#cf2f22"/><circle cx="74" cy="33" r="2.600" fill="#2b0d0a"/><path d="M80 38H92" stroke="#2b0d0a" stroke-width="3"/><circle cx="98" cy="39" r="3" fill="#ff9d8d"/><path d="${[75, 79.6, 84.2, 88.8, 93.4, 98, 102.6].map(x => `M${x} ${T}V${B - 10}`).join('')}" stroke="#7a3a24" stroke-width="2.200" fill="none"/></g>
     <path d="M66 24H112V46Q138 58 138 86V244Q138 262 120 262H58Q40 262 40 244V86Q40 58 66 46Z" fill="none" stroke="#8fa0a8" stroke-width="2.400"/><path d="M50 92V236" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/><rect class="grab" x="34" y="20" width="110" height="246" fill="transparent"/></g>
-    <g class="air"><path d="M389 0V96" stroke="#d23c2a" stroke-width="2"/><path d="M394 0V96" stroke="#0b7a5c" stroke-width="2"/><path d="M399 0V96" stroke="#222222" stroke-width="2"/><path d="M404 0V96" stroke="#b58a00" stroke-width="2"/><rect x="379" y="94" width="36" height="46" rx="3" fill="#ffffff" stroke="#a9a9a6" stroke-width="1.600"/>${[104, 112, 120, 128].map(y => `<path d="M386 ${y}H394M400 ${y}H408" stroke="#8f8f8c" stroke-width="3.200"/>`).join('')}</g>
+    <g class="air"><path d="M389 0V96" stroke="#d23c2a" stroke-width="2"/><path d="M394 0V96" stroke="#0b7a5c" stroke-width="2"/><path d="M399 0V96" stroke="#222222" stroke-width="2"/><path d="M404 0V96" stroke="#b58a00" stroke-width="2"/><rect x="379" y="94" width="36" height="46" rx="3" fill="#1f2022" stroke="#4a4a4c" stroke-width="1.600"/>${[104, 112, 120, 128].map(y => `<path d="M386 ${y}H394M400 ${y}H408" stroke="#6a6a6d" stroke-width="3.200"/>`).join('')}</g>
   </svg>`;
   const w = $('.water', box), top = $('.top', box), grab = $('.grab', box), svg = $('svg', box), Y = v => B - v * (B - T);
   return {

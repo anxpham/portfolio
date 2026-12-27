@@ -28,6 +28,7 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 - `js/rtl.js` draws the processor's datapath and lights it with signal values recorded from a simulation of the design.
 - `js/live.js` runs the Game of Life, the GCD steps, the register file and the ring oscillator in the browser.
 - `js/rhythm-core.js` is the rhythm game, clock cycle for clock cycle. Six scripted games gave the same result in the Verilog and in the browser, over 4 billion cycles. `js/rhythm.js` draws it.
+- `js/fpga.js` shows that game inside the FPGA. Every cell is at the place Quartus gave it, taken from the netlist of the finished build, and each light follows its own flip-flop. The wires join the cells that are really connected, but their paths are simplified.
 - `js/plant-core.js` follows the plant monitor's firmware: its periods, filter, scale and alarm. `js/plant.js` draws it.
 - If a browser has no WebGL 2, still pictures take the place of the 3D views.
 

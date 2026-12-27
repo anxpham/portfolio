@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=36';
+import { ChipView, loadChip } from './chip.js?v=37';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -58,7 +58,7 @@ export class Explorer {
       if (this.gone) return; const v = this.view = makeView(this.cv, layout, this.o.view); Object.assign(v.cam, this.pose(0)); this.hideAll(this.o.spots[0].hide || []); v.alpha = this.goal.slice();
       if (this.o.map) await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 55 + p * 45 + '%'; }); if (this.gone) return;
       this.o.ready?.(this, extra); for (let n = 0; n < 240 && v.render(); n++) { await new Promise(requestAnimationFrame); if (this.gone) return; } // finish the first picture before showing it
-      this.loop(); this.root.classList.add('ready'); this.ruler.hidden = false; setTimeout(() => this.bar.remove(), 400);
+      this.loop(); this.root.classList.add('ready'); this.ruler.hidden = this.o.ruler === false; setTimeout(() => this.bar.remove(), 400);
     } catch (e) { if (this.gone) return; console.warn('3D view unavailable:', e.message); this.fail(); }
   }
   fail() { this.root.classList.add('flat'); this.bar.innerHTML = '<span>This browser can’t show the 3D view, so here is a still picture.</span>'; this.o.flat?.(); }
