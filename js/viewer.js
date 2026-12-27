@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=27';
+import { ChipView, loadChip } from './chip.js?v=28';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -7,14 +7,16 @@ export const PALETTE = {
   ndiff: ['#4fa884', 0], pdiff: ['#c9963a', 0], cont: ['#b7c1c3', 1], m1: ['#2a8fb5', 1], via1: ['#c4cccd', 1], m2: ['#27b088', 1], m3: ['#d6a02c', 1], m4: ['#dc6a30', 1], m5: ['#a3afb1', 1],
 };
 export const BG = '#f2f2f1';
-const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], bg: BG, mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
+// the same layers on a light die, for the top view
+const INK = { die: '#fbfbfa', nwell: '#ece9df', licon: '#2b2f31', mcon: '#2b2f31', cont: '#2b2f31', via: '#2b2f31', via1: '#2b2f31', via2: '#2b2f31', via3: '#2b2f31', via4: '#2b2f31', met5: '#a7b1b4', m5: '#a7b1b4' };
+const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], bg: BG, outlined: ['diff'], mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
   liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
-const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], bg: BG, slab: 4, covSize: 2048,
+const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], outlined: ['ndiff', 'pdiff'], bg: BG, slab: 4, covSize: 2048,
   liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
 export const small = () => matchMedia('(max-width: 760px)').matches;
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function makeView(canvas, layout, over = {}) {
-  const base = layout.index.met1 !== undefined ? SKY : FREE, phone = small();
+  const base = { ...(layout.index.met1 !== undefined ? SKY : FREE), ink: INK }, phone = small();
   return new ChipView(canvas, layout, { ...base, room: .92, maxDpr: phone ? 1.6 : 2, covSize: phone ? 1024 : base.covSize || 1024, ...over });
 }
 // Run a long job a few milliseconds at a time so the page stays smooth.
@@ -70,7 +72,7 @@ export class Explorer {
     return { ...over, x: inside(c.x, die[0], die[2], w), y: inside(c.y, die[1], die[3], w / asp), width: w };
   }
   mode(top) {
-    this.top = top; this.root.querySelectorAll('[data-v]').forEach(b => { const on = (b.dataset.v === 'top') === top; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    this.top = top; if (this.view) this.repaintFor(top); this.root.querySelectorAll('[data-v]').forEach(b => { const on = (b.dataset.v === 'top') === top; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     this.root.querySelector('.hint').textContent = matchMedia('(hover: none)').matches ? `Swipe sideways to ${top ? 'move' : 'turn'}, pinch to zoom` : top ? 'Drag to move, click and scroll to zoom' : 'Drag to turn, right or wheel button to move, click and scroll to zoom'; this.root.classList.remove('used');
   }
   // between 3D and the top view the place and the zoom stay, unless the part still sits in its own pose: then it is centred again
@@ -129,6 +131,7 @@ export class Explorer {
   hideAll(list) { this.o.layers.forEach((_, i) => { const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
   toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; for (const n of this.o.layers[i][1]) this.goal[this.view.L.index[n]] = on ? 1 : 0; this.draw(); if (this.o.map) { clearTimeout(this.later); this.later = setTimeout(() => this.repaint(), 250); } }
   // the far view is a picture of the wires, so paint it again without the hidden layers
+  repaintFor(top) { if (!this.o.map || !!this.view.paintPlan === top) return; this.view.paintPlan = top; clearTimeout(this.later); this.repaint(); }
   async repaint() { if (this.busy || this.gone) { this.later = setTimeout(() => this.repaint(), 300); return; } this.busy = true; this.view.mapVis = this.goal.slice(); await spread(this.view.bakeMap(small() ? 2048 : 4096)); this.busy = false; this.draw(); }
   get goal() { return this._goal ??= this.view.L.layers.map(() => 1); }
   fly(to, lift) { this.skip(); const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
@@ -186,7 +189,7 @@ export class Explorer {
   tags(list) { const box = this.root.querySelector('.tags'); box.innerHTML = ''; this.tagList = list.map(t => { const el = document.createElement('span'); el.innerHTML = t.html; if (t.cls) el.className = t.cls; box.append(el); return { ...t, el }; }); this.draw(); return this.tagList; }
   draw() { this.dirty = true; }
   loop() {
-    let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr; const levels = this.o.lift === 0 ? 0 : 6;
+    let last = performance.now(), slow = 0, moved = 0, low = 0; const base = this.view.dpr, fine = small() ? base : Math.max(base, Math.min(2, base * 2)); let full = base, seen = ''; const levels = this.o.lift === 0 ? 0 : 6;
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), v = this.view; last = now; if (!this.seen || document.hidden) return;
       let go = this.dirty;
@@ -195,7 +198,8 @@ export class Explorer {
       if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
       v.lift = this.lift * v.cam.width * Math.min(1, 1.8 * this.cv.clientHeight / Math.max(1, this.cv.clientWidth)) * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true;
       // while it moves the picture may get coarser to stay smooth; once it rests, draw it sharp again
-      if (!go) { if (v.dpr < full && now - moved > 250) { low = v.dpr; v.dpr = full; v.render(); } return; } moved = now; if (low) { v.dpr = low; low = 0; }
+      const c = v.cam, eye = [c.x, c.y, c.width, c.az, c.el, c.flat, v.lift].join(), moving = eye !== seen; seen = eye; full = c.flat > .995 ? fine : base; if (v.dpr > full) v.dpr = full; // the top view is a drawing: at rest it is drawn twice as fine
+      if (!go) { if (v.dpr < full && now - moved > 250) { low = v.dpr; v.dpr = full; v.render(); } return; } if (moving) { moved = now; if (low) { v.dpr = low; low = 0; } else if (v.dpr > base) v.dpr = base; }
       this.dirty = false; const wait = v.render(); if (wait) this.dirty = true; if (this.held && (!wait || now - this.held > 1500)) this.reveal(); if (!this.ruler.hidden) scaleBar(this.ruler, v);
       if (this.tagList) for (const t of this.tagList) { const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)); if (t.cls === 'side') t.el.style.opacity = Math.max(0, Math.min(1, (this.lift - .45) / .35)); if (t.cls === 'side') p[0] = Math.min(p[0], this.cv.clientWidth - (t.wide ??= t.el.offsetWidth) - 24); else if (p[0] > 0 && p[1] > 0 && p[0] < this.cv.clientWidth) { const w = t.el.offsetWidth / 2 + 6; p[0] = Math.max(w, Math.min(this.cv.clientWidth - w, p[0])); p[1] = Math.max(t.el.offsetHeight + 5, p[1]); } // a label never runs over the edge
          t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${t.cls === 'side' ? '14px,-50%' : '-50%,-100%'})`; }
