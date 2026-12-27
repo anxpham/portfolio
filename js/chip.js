@@ -32,6 +32,7 @@ uniform highp sampler2DArray uCov;  // how much of each metal layer covers a spo
 uniform vec4 uWin;                  // x, y, 1/width, 1/height of the covered window
 uniform float uTexel;
 uniform vec4 uSlice[8];             // bottom, top, visible
+uniform vec4 uHole[8];              // the opening cut into each layer: middle, half its size
 uniform vec3 uEye;
 uniform vec3 uSun;
 uniform sampler2D uGlow;            // light spilling from live cells
@@ -42,7 +43,8 @@ float cov(vec2 p, int k, float lod){
   vec2 uv = (p - uWin.xy) * uWin.zw;
   vec2 e = min(uv, 1. - uv);
   if (min(e.x, e.y) < 0.) return 0.;
-  return textureLod(uCov, vec3(uv, float(k)), lod).r;
+  vec2 h = abs(p - uHole[k].xy) - uHole[k].zw;
+  return textureLod(uCov, vec3(uv, float(k)), lod).r * clamp(max(h.x, h.y) / (uTexel * exp2(lod)) + .5, 0., 1.);
 }
 uniform float uRoom;                // 0: dark studio, 1: a bright white room
 vec3 studio(vec3 d){
@@ -473,7 +475,7 @@ export class ChipView {
       for (let l = e.range.length - 1; l >= 0; l--) { const [s, c] = e.range[l]; range[l][0] = at; for (let i = s; i < s + c; i++) if (mine[i] === want) { data.set(e.data.subarray(i * 5, i * 5 + 5), at * 5); at++; } range[l][1] = at - range[l][0]; }
       return { data, n: at, range }; });
   }
-  tops(on, lo, hi, verts) { if (this.top) this.drawLayers(this.top, lo, hi, verts, this.gl.TRIANGLE_STRIP); if (this.grid && on) this.drawLayers(this.grid, lo, hi, verts, this.gl.TRIANGLE_STRIP); }
+  tops(on, lo, hi, verts, u) { const all = [-20, -20, this.W + 20, this.H + 20], M = this.gl.TRIANGLE_STRIP; for (const e of [this.top, on && this.grid]) if (e) u ? this.carve(u, e, lo, hi, verts, M, all) : this.drawLayers(e, lo, hi, verts, M); }
   upload(e) {
     const gl = this.gl, vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, e.data, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.vertexAttribDivisor(0, 1); gl.vertexAttribDivisor(1, 1); gl.bindVertexArray(null);
@@ -555,6 +557,18 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shot); gl.uniform1i(u.uAttr, 2); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.spec); gl.uniform1i(u.uSpec, 3); gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(this.empty); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
+  // Draws boxes with an opening cut into some of the layers. The plane around a rectangle is four strips, so a box that
+  // reaches across the opening is drawn once for each strip it is in, and every cut end gets its own wall.
+  carve(u, e, lo, hi, verts, mode, area) {
+    const H = this.holes; if (!H) { this.drawLayers(e, lo, hi, verts, mode); return; }
+    for (let l = hi, end = hi; l >= lo; l--) {
+      if (l > lo && H[l - 1] === H[end]) continue; const h = H[end], from = l, to = end; end = l - 1;
+      if (!h || area[0] > h[2] || area[2] < h[0] || area[1] > h[3] || area[3] < h[1]) { this.drawLayers(e, from, to, verts, mode); continue; }
+      if (area[0] > h[0] && area[2] < h[2] && area[1] > h[1] && area[3] < h[3]) continue;
+      const far = 1e5; for (const s of [[-far, -far, h[0], far], [h[2], -far, far, far], [h[0], -far, h[2], h[1]], [h[0], h[3], h[2], far]]) { if (s[0] > area[2] || s[2] < area[0] || s[1] > area[3] || s[3] < area[1]) continue; this.gl.uniform4f(u.uCut, ...s); this.drawLayers(e, from, to, verts, mode); }
+      this.cutTo(u);
+    }
+  }
   cutTo(u, off, base) { this.gl.uniform4f(u.uCut, ...(!off && (base || !this.L.only) && this.cut || [-1e5, -1e5, 1e5, 1e5])); }
   setLayers(u, flat, only) {                     // only: draw just the layers fading at this strength
     const n = 17, Z = new Float32Array(n * 4), C = new Float32Array(n * 4), plan = flat ? +!!this.paintPlan : this.cam.flat || 0, ink = this.o.ink || {}, tint = (name, c) => { const a = srgb(c), b = ink[name]; return b && plan ? srgb(b).map((v, i) => a[i] + (v - a[i]) * plan) : a; };
@@ -565,6 +579,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
   setLight(u) {
     const gl = this.gl, w = this.win, S = new Float32Array(32);
     this.slices.forEach((l, k) => { const [a, b] = this.z(l); S.set([a, b, this.usesMap() && !this.topSet.has(l) ? 0 : this.vis[l] * this.alpha[l]], k * 4); });
+    const O = new Float32Array(32); this.slices.concat(this.outlined.slice(this.slices.length)).slice(0, 8).forEach((l, k) => { const h = this.holes?.[l]; O.set(h ? [(h[0] + h[2]) / 2, (h[1] + h[3]) / 2, (h[2] - h[0]) / 2, (h[3] - h[1]) / 2] : [1e5, 1e5, 0, 0], k * 4); }); gl.uniform4fv(u.uHole, O);
     gl.uniform4fv(u.uSlice, S); gl.uniform4f(u.uWin, w.x, w.y, 1 / w.S, 1 / w.S); gl.uniform1f(u.uTexel, w.texel); gl.uniform3fv(u.uEye, this.eye); gl.uniform3fv(u.uSun, norm([-.55, .42, 1.05]));
     const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.glowAmt); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#1f1f1f'));
     gl.uniform4f(u.uFog, ...this.bg, .22 / this.dist); gl.uniform1f(u.uRoom, this.room); gl.uniform1f(u.uDim, this.dim);
@@ -645,10 +660,10 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     // wires and gates
     const { p, u } = this.prog.box; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uUnit, L.unit); this.setLayers(u); this.setLight(u); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uNear, 1 - smooth(20, 90, c.width));
     if (this.o.slab) { gl.uniform2f(u.uTile, 0, 0); this.slab ??= this.upload({ data: new Float32Array([...(this.o.die || [0, 0, this.W, this.H]).map(v => v / L.unit), 16]), n: 1, range: [[0, 1]] }); this.cutTo(u, false, true); this.bindRange(this.slab, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 16, 1); this.cutTo(u); }
-    if (this.top && !L.only) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16); }
-    const lowest = c.width > (this.o.fineBelow || 1e9) ? L.index[this.o.fineFrom] : 0;
-    for (const [t, e] of wires) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.drawLayers(e, 0, nl - 1, 16, gl.TRIANGLE_STRIP); }
-    for (const [t, e] of gates) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.drawLayers(e, lowest, nl - 1, 16, gl.TRIANGLE_STRIP); }
+    if (this.top && !L.only) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16, u); }
+    const area = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0; return [x - 1, y - 1, x + u0 + 10, y + u0 + 10]; }, lowest = c.width > (this.o.fineBelow || 1e9) ? L.index[this.o.fineFrom] : 0;
+    for (const [t, e] of wires) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, 0, nl - 1, 16, gl.TRIANGLE_STRIP, area(t)); }
+    for (const [t, e] of gates) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, lowest, nl - 1, 16, gl.TRIANGLE_STRIP, area(t)); }
     this.fading = () => { const some = [...new Set(this.alpha.filter((a, l) => this.vis[l] && a > .01 && a < .999))], half = this.grid && !L.only && this.gridA > .01 && this.gridA < .999; if (!some.length && !half) return;
       const { p, u } = this.prog.box; gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.setLight(u);
       for (const a of some) { this.setLayers(u, false, a); gl.uniform1f(u.uFade, a); if (this.top && !L.only) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16); }

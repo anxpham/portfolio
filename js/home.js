@@ -1,16 +1,21 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=39';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=39';
-import { Life, LifeOnChip } from './live.js?v=39';
+import { loadChip, hex, smooth } from './chip.js?v=40';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=40';
+import { Life, LifeOnChip } from './live.js?v=40';
 const NIGHT = '#222222';                          // neutral charcoal; lighter than the silicon so the chip still stands out
 
 const mix = (a, b, t) => a + (b - a) * t;
+// The metal in the way is cut open, from the middle outwards. Each layer has a smaller opening than the one above it, so
+// the cut edges stand around the view like steps. layers, where on the scroll it opens, from which point, how far (um)
+const CUTS = [
+  [/met5|via4/, 2.50, 2.88, [203.2, 577], [166, 548, 240, 600]], [/met4|via3/, 2.55, 2.92, [203.2, 577], [173, 554, 233, 595.5]], [/met3|via2/, 2.60, 2.95, [203.2, 577], [178.5, 559, 227.5, 592]],
+  [/met2|^via$/, 2.66, 2.98, [203.2, 577], [183, 564.5, 223, 589.3]], [/met1|mcon/, 3.20, 3.66, [203.1, 575], [197.6, 570.8, 208.4, 577.6]], [/li1|licon/, 4.20, 4.70, [206, 574.4], [204.4, 572.8, 206.95, 575.25]]];
 const WHITE = [.93, 1, .97], MINT = [.45, 1, .80], GOLD = [1, .78, .36];
 
 export class Flight {
   constructor(root) {
     this.root = root; this.cv = root.querySelector('canvas'); this.parts = [...root.querySelectorAll('.story > *')]; this.marks = [...root.querySelectorAll('.mark')].map(el => ({ el, k: +el.dataset.k, at: el.dataset.at.split(',').map(Number) }));
-    this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.turn = 0; this.playing = !calm(); this.clock = 0;
+    this.jump = root.querySelector('.jump'); this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.turn = 0; this.playing = !calm(); this.clock = 0;
     root.classList.add('live'); this.measure();
     addEventListener('resize', () => this.measure()); addEventListener('scroll', () => this.follow(), { passive: true });
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
@@ -28,7 +33,7 @@ export class Flight {
       this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
       const f = places.one; this.cell = v.setQuads('cell', [...f.gates.map(g => box(g.slice(1), WHITE)), box(f.flop, MINT)], 1);
       this.gate = v.setQuads('gate', [box([205.945, 574.155, .15, .65], GOLD, .285)], 1); function box(r, color, z = 1.9) { return { x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2], h: r[3], z, color, a: 0 }; }
-      this.group = layout.layers.map(([n]) => /met[345]|via[234]/.test(n) ? 0 : /met2|^via$/.test(n) ? 1 : /met1|mcon/.test(n) ? 2 : /li1|licon/.test(n) ? 3 : 4);
+      this.cuts = layout.layers.map(([n]) => CUTS.findIndex(c => c[0].test(n)));
       for (let g = 0; g < 18; g++) this.life.step();
       await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 40 + '%'; });
       this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) await new Promise(requestAnimationFrame); // finish the first picture before showing it
@@ -42,7 +47,7 @@ export class Flight {
     const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.follow(); this.dirty = true; }
   follow() {
     const y = scrollY - this.top, a = this.anchor; let i = 0; while (i < a.length - 2 && y > a[i + 1]) i++;
-    const t = Math.max(0, Math.min(1, (y - a[i]) / (a[i + 1] - a[i]))); this.parts.forEach((el, n) => { if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
+    const t = Math.max(0, Math.min(1, (y - a[i]) / (a[i + 1] - a[i]))); const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
     this.goal = calm() ? Math.round(i + t) : i + smooth(i ? .16 : .02, i ? .84 : .88, t);
   }
   poses() {
@@ -68,9 +73,8 @@ export class Flight {
     // the room goes dark as you go in, and the chip's own lights take over
     const paper = getComputedStyle(document.documentElement).getPropertyValue('--room').trim() || '#ffffff', a = hex(paper), b = hex(NIGHT), d = smooth(.12, .62, k), lum = a[0] * .3 + a[1] * .6 + a[2] * .1;
     v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum; this.dark = d > .5 || lum < .5;
-    // layers in the way fade out one group at a time
-    const fade = [smooth(2.30, 2.62, k), smooth(2.45, 2.78, k), smooth(3.18, 3.50, k), smooth(4.25, 4.62, k), 0]; v.alpha = this.group.map(g => 1 - fade[g]);
-    v.dim = 1 - .78 * smooth(2.62, 2.95, k) * (1 - smooth(3.12, 3.5, k));
+    const open = CUTS.map(([, from, to, c, r]) => { const s = smooth(from, to, k); return s > 0 ? r.map((q, n) => mix(c[n & 1], q, s)) : null; }); v.holes = k > 2.4 ? this.cuts.map(g => open[g] || null) : null;
+    v.dim = 1 - .45 * smooth(2.80, 2.97, k) * (1 - smooth(3.12, 3.5, k));
     const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9;
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const c = this.cell.data, n = c.length / 9, on = smooth(2.72, 2.95, k), live = this.life.now[22 * 32 + 23]; for (let q = 0; q < n; q++) c[q * 9 + 7] = q === n - 1 ? on * (1 - smooth(4.1, 4.4, k)) : on * .8 * (1 - smooth(3.1, 3.4, k)); this.cell.hidden = on <= 0; this.cell.through = true; if (on) v.touchQuads('cell');
