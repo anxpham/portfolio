@@ -1,9 +1,9 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=24';
-import { otaPalette } from './models.js?v=24';
+import { ChipView, loadChip } from './chip.js?v=26';
+import { otaPalette } from './models.js?v=26';
 
 export const PALETTE = {
-  nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
+  nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
   met1: ['#2a8fb5', 1], via: ['#c4cccd', 1], met2: ['#27b088', 1], via2: ['#c4cccd', 1], met3: ['#d6a02c', 1], via3: ['#c4cccd', 1], met4: ['#dc6a30', 1], via4: ['#c4cccd', 1], met5: ['#8c989b', 1],
   ndiff: ['#4fa884', 0], pdiff: ['#c9963a', 0], cont: ['#b7c1c3', 1], m1: ['#2a8fb5', 1], via1: ['#c4cccd', 1], m2: ['#27b088', 1], m3: ['#d6a02c', 1], m4: ['#dc6a30', 1], m5: ['#a3afb1', 1],
 };
@@ -36,11 +36,11 @@ export function flight(from, to, t) {             // zoom smoothly towards a poi
 
 // ---------------------------------------------------------------- a chip with its toolbar
 export class Explorer {
-  // o: { id, label, poster, url or layout, extra, map, view, min, spots: [{name, cam, lift, hide}], layers: [[name, [ids], colour]], ready, tap, name, tags }
+  // o: { id, label, size: [name, size of a real layout], poster, url or layout, extra, map, view, min, spots: [{name, cam, lift, hide}], layers: [[name, [ids], colour]], ready, tap, name, tags }
   constructor(root, o) {
-    this.root = root; this.o = o; this.live = null; this.lift = 0; this.at = 0; this.top = false; root.className = 'viewer';
+    this.root = root; this.o = o; this.live = null; this.lift = 0; this.at = 0; this.top = false; root.className = o.size ? 'viewer real' : 'viewer';
     root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><canvas class="veil" aria-hidden="true" hidden></canvas><div class="tags"></div><p class="where" hidden></p>
-      <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div><p class="hint"></p>
+      <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div>${o.size ? `<p class="whole"><b>${o.size[0]}</b> ${o.size[1]}</p>` : ''}<p class="hint"></p>
       <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
       <div class="tools"><div class="where2look">${o.drawing ? '' : '<div class="look" role="group" aria-label="How to look"><button type="button" data-v="3d">3D</button><button type="button" data-v="top">Top view</button></div>'}<div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div></div>
       <label class="lift">Lift the layers <input type="range" min="0" max="1" step=".01" value="0"></label>

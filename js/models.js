@@ -38,4 +38,4 @@ export function otaModel() {
   run('wire3', [[-3.65, -2.3], [-1.82, -2.3]], .045); for (const x of [-3.62, -1.8]) pin('pin3', x, -2.3); run('wire3', [[-3.9, -2.03], [-3.9, -1.7], [-3.4, -1.7], [-3.4, -2.3]], .045); pin('pin3', -3.9, -2.03);
   run('out', [[2.2, 1.15], [4.3, 1.15]], .065); return new Boxes([X0 * 2, Y0 * 2 + 1.2], layers, b, parts);
 }
-export const otaPalette = { nsi: ['#4fa884', 0], psi: ['#c9963a', 0], gate: ['#e04b78', 0], pin: ['#b7c1c3', 1], wire1: ['#2a8fb5', 1], pin2: ['#c4cccd', 1], wire2: ['#dc6a30', 1], rail: ['#a9b4b6', 1], pin3: ['#c4cccd', 1], wire3: ['#d6a02c', 1], out: ['#27b088', 1] };
+export const otaPalette = { nsi: ['#4fa884', 0], psi: ['#c9963a', 0], gate: ['#d92027', 0], pin: ['#b7c1c3', 1], wire1: ['#2a8fb5', 1], pin2: ['#c4cccd', 1], wire2: ['#dc6a30', 1], rail: ['#a9b4b6', 1], pin3: ['#c4cccd', 1], wire3: ['#d6a02c', 1], out: ['#27b088', 1] };

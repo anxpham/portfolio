@@ -1,7 +1,7 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=24';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=24';
-import { Life, LifeOnChip } from './live.js?v=24';
+import { loadChip, hex, smooth } from './chip.js?v=26';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=26';
+import { Life, LifeOnChip } from './live.js?v=26';
 const NIGHT = '#222222';                          // neutral charcoal; lighter than the silicon so the chip still stands out
 
 const mix = (a, b, t) => a + (b - a) * t;
