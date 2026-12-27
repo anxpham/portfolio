@@ -1,0 +1,122 @@
+// viewer.js: the controls around a chip. Drag to turn, scroll to zoom, lift the layers, hide them, fly to a spot.
+import { ChipView, loadChip } from './chip.js';
+import { cpuPalette, otaPalette } from './models.js';
+
+export const PALETTE = {
+  nwell: ['#18211f', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#e04b78', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
+  met1: ['#2a8fb5', 1], via: ['#c4cccd', 1], met2: ['#27b088', 1], via2: ['#c4cccd', 1], met3: ['#d6a02c', 1], via3: ['#c4cccd', 1], met4: ['#dc6a30', 1], via4: ['#c4cccd', 1], met5: ['#8c989b', 1],
+  ndiff: ['#4fa884', 0], pdiff: ['#c9963a', 0], cont: ['#b7c1c3', 1], m1: ['#2a8fb5', 1], via1: ['#c4cccd', 1], m2: ['#27b088', 1], m3: ['#d6a02c', 1], m4: ['#dc6a30', 1], m5: ['#a3afb1', 1],
+};
+export const BG = '#0b1614';
+const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], bg: BG, mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
+  liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
+const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], bg: BG, slab: 4, covSize: 2048,
+  liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
+const step = names => Object.fromEntries(names.map((n, i) => [n, i])), silicon = '#22332f';
+const CPUM = { palette: cpuPalette, slices: ['line', 'stage', 'bus', 'reg', 'beam1', 'beam2'], bg: BG, slab: 1.6, silicon, covSize: 2048, liftGroup: { line: 0, stage: 0, bus: 0, reg: 0, post1: 0, post2: 0, beam1: 0, beam2: 0, taps: 0 } };
+const OTAM = { palette: otaPalette, slices: ['gate', 'wire1', 'wire2', 'rail', 'wire3', 'out', 'nsi', 'psi'], bg: BG, slab: 1.6, silicon, covSize: 2048, liftGroup: { ...step(['nsi', 'gate', 'pin', 'wire1', 'pin2', 'wire2', 'pin3', 'wire3']), psi: 0, rail: 5, out: 5 } };
+export const small = () => matchMedia('(max-width: 760px)').matches;
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function makeView(canvas, layout, over = {}) {
+  const base = layout.index.met1 !== undefined ? SKY : layout.index.stage !== undefined ? CPUM : layout.index.nsi !== undefined ? OTAM : FREE, phone = small();
+  return new ChipView(canvas, layout, { ...base, maxDpr: phone ? 1.6 : 2, covSize: phone ? 1024 : base.covSize || 1024, ...over });
+}
+// Run a long job a few milliseconds at a time so the page stays smooth.
+export const spread = (gen, onStep) => new Promise(res => { const go = () => { const t = performance.now(); let s; do { s = gen.next(); if (s.done) return res(); } while (performance.now() - t < 9); onStep?.(s.value); requestAnimationFrame(go); }; go(); });
+
+const NAMES = [[/^edfxtp/, 'Flip-flop with an enable'], [/^s?edf|^df/, 'Flip-flop'], [/^dl[xr]/, 'Latch'], [/^dly|^clkdly/, 'Delay buffer'], [/^clkinv/, 'Clock inverter'], [/^clkbuf/, 'Clock buffer'], [/^inv/, 'Inverter'], [/^buf/, 'Buffer'], [/^ha/, 'Half adder'], [/^fa/, 'Full adder'], [/^mux/, 'Multiplexer'], [/^xnor/, 'XNOR gate'], [/^xor/, 'XOR gate'], [/^nand/, 'NAND gate'], [/^nor/, 'NOR gate'], [/^and/, 'AND gate'], [/^or/, 'OR gate'], [/^conb/, 'Constant 0 or 1'], [/^fill/, 'Filler (empty)'], [/^tap/, 'Well contact'], [/^[ao]\d/, 'Combined AND/OR gate']];
+export const plainName = n => (NAMES.find(([r]) => r.test(n)) || [0, 'Logic gate'])[1];
+const nice = um => um >= 1000 ? +(um / 1000).toPrecision(3) + ' mm' : um >= 1 ? +um.toPrecision(3) + ' µm' : Math.round(um * 1000) + ' nm';
+export function scaleBar(el, view) {              // a ruler that always shows a round number
+  const per = view.cam.width / view.cv.clientWidth, want = per * 110, p = 10 ** Math.floor(Math.log10(want)), v = [1, 2, 5, 10].map(k => k * p).filter(k => k <= want).pop(); el.firstChild.textContent = nice(v); el.lastChild.style.width = v / per + 'px';
+}
+export function flight(from, to, t) {             // zoom smoothly towards a point
+  const e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, w = from.width * (to.width / from.width) ** e, k = Math.abs(from.width - to.width) < 1e-6 ? 1 - e : (w - to.width) / (from.width - to.width), m = (a, b) => b + (a - b) * k, l = (a, b) => a + (b - a) * e;
+  return { width: w, x: m(from.x, to.x), y: m(from.y, to.y), z: l(from.z || 0, to.z || 0), az: l(from.az, to.az), el: l(from.el, to.el), sx: l(from.sx || 0, to.sx || 0), sy: l(from.sy || 0, to.sy || 0) };
+}
+
+// ---------------------------------------------------------------- a chip with its toolbar
+export class Explorer {
+  // o: { id, label, poster, url or layout, extra, map, view, min, spots: [{name, cam, lift, hide}], layers: [[name, [ids], colour]], ready, tap, name, tags }
+  constructor(root, o) {
+    this.root = root; this.o = o; this.live = null; this.lift = 0; root.className = 'viewer';
+    root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><div class="tags"></div>
+      <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div><p class="hint">${matchMedia('(hover: none)').matches ? 'Swipe sideways to turn, pinch to zoom' : 'Drag to turn, click and scroll to zoom'}</p>
+      <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
+      <div class="tools"><div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div>
+      <label class="lift">Lift the layers <input type="range" min="0" max="1" step=".01" value="0"></label>
+      <div class="layers" role="group" aria-label="Show or hide layers">${o.layers.map(([n, , c], i) => `<button type="button" aria-pressed="true" data-l="${i}"><i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}</button>`).join('')}</div></div>`;
+    const $ = q => root.querySelector(q); this.cv = $('canvas'); this.tip = $('.tip'); this.ruler = $('.ruler'); this.bar = $('.load'); this.slide = $('.lift input'); if (o.lift === 0) $('.lift').hidden = true;
+    this.click = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.s) this.goto(+d.s); else if (d.l) this.toggle(+d.l, b); else if (d.z === 'full') this.full(); else if (d.z) this.nudge(d.z === 'in' ? .55 : 1 / .55); };
+    root.addEventListener('click', this.click); this.slide.addEventListener('input', () => { this.lift = +this.slide.value; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
+    this.controls(); this.wake = () => this.draw(); document.addEventListener('fullscreenchange', this.wake);
+    this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.draw(); }); this.io.observe(root);
+  }
+  async start() {
+    const bar = this.bar.lastChild;
+    try {
+      const [layout, extra] = await Promise.all([this.o.layout || loadChip(this.o.url, n => { bar.style.width = Math.min(1, n / (this.o.bytes || 3e5)) * 55 + '%'; }), this.o.extra ? fetch(this.o.extra).then(r => r.json()) : null]);
+      if (this.gone) return; const v = this.view = makeView(this.cv, layout, this.o.view); Object.assign(v.cam, this.pose(0)); this.hideAll(this.o.spots[0].hide || []); v.alpha = this.goal.slice();
+      if (this.o.map) await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 55 + p * 45 + '%'; }); if (this.gone) return;
+      this.o.ready?.(this, extra); this.loop(); this.root.classList.add('ready'); this.ruler.hidden = !!this.o.drawing; setTimeout(() => this.bar.remove(), 400);
+    } catch (e) { if (this.gone) return; console.warn('3D view unavailable:', e.message); this.fail(); }
+  }
+  fail() { this.root.classList.add('flat'); this.bar.innerHTML = '<span>This browser can’t show the 3D view, so here is a still picture.</span>'; this.o.flat?.(); }
+  close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); this.view?.free(); }
+  pose(i) { const c = this.o.spots[i].cam; return { sx: 0, sy: 0, ...c, width: Math.max(c.width, c.h * this.cv.clientWidth / Math.max(1, this.cv.clientHeight)) }; } // both the width and the height must fit
+  goto(i) { const s = this.o.spots[i]; this.root.querySelectorAll('.spots button').forEach((b, k) => b.classList.toggle('on', k === i)); if (!this.view) return; this.o.leave?.(this, s); this.hideAll(s.hide || []); this.fly(this.pose(i), s.lift || 0);
+    // the exploded view cuts a block out of the chip and names each layer
+    this.view.cut = s.cut || null; if (s.cut) this.namesOf(s.cut); else if (s.tags || this.cutTags) this.tags(s.tags || []); this.cutTags = !!(s.cut || s.tags); }
+  namesOf(cut) { this.tags(this.o.layers.map(([n, ids, c]) => ({ at: () => { const z = this.view.z(this.view.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
+  hideAll(list) { this.o.layers.forEach((_, i) => { const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
+  toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; for (const n of this.o.layers[i][1]) this.goal[this.view.L.index[n]] = on ? 1 : 0; this.draw(); if (this.o.map) { clearTimeout(this.later); this.later = setTimeout(() => this.repaint(), 250); } }
+  // the far view is a picture of the wires, so paint it again without the hidden layers
+  async repaint() { if (this.busy || this.gone) { this.later = setTimeout(() => this.repaint(), 300); return; } this.busy = true; this.view.mapVis = this.goal.slice(); await spread(this.view.bakeMap(small() ? 2048 : 4096)); this.busy = false; this.draw(); }
+  get goal() { return this._goal ??= this.view.L.layers.map(() => 1); }
+  fly(to, lift) { const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
+  nudge(k) { const c = this.view?.cam; if (c) this.fly({ ...c, width: this.clampW(c.width * k) }); }
+  clampW(w) { return Math.min(this.view.W * 2.2, Math.max(this.o.min || 1, w)); }
+  full() { if (document.fullscreenElement) document.exitFullscreen(); else if (this.root.classList.contains('wide')) this.root.classList.remove('wide'); else { const wide = () => this.root.classList.add('wide'); try { (this.root.requestFullscreen?.() || Promise.reject()).catch(wide); } catch { wide(); } } setTimeout(this.wake, 250); }
+  controls() {
+    const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } };
+    cv.addEventListener('pointerdown', e => { if (!this.view) return; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
+    cv.addEventListener('pointermove', e => {
+      const v = this.view; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
+      if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1]; if (e.shiftKey || e.buttons === 2) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
+      else { const o = [...P].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(q[0] - o[0], q[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]); this.pan((p[0] - q[0]) / 2 * per, (p[1] - q[1]) / 2 * per); this.zoomAt((p[0] + o[0]) / 2, (p[1] + o[1]) / 2, d0 / Math.max(20, d1)); }
+      P.set(e.pointerId, p); this.draw();
+    });
+    cv.addEventListener('pointerup', e => { const d = this.down; if (P.size === 1 && d && this.view) { const p = at(e); if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 5) { this.hover(p); this.o.tap?.(this, p); } } P.delete(e.pointerId); });
+    cv.addEventListener('pointercancel', e => P.delete(e.pointerId)); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') this.tip.hidden = true; });
+    this.away = e => { if (!this.root.contains(e.target)) this.awake = false; }; document.addEventListener('pointerdown', this.away);
+    // the wheel scrolls the page until you have clicked the chip, so nobody gets stuck on it
+    cv.addEventListener('wheel', e => { if (!this.view || !(this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement)) return; e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1); this.zoomAt(p[0], p[1], Math.exp(Math.max(-.5, Math.min(.5, d * (e.ctrlKey ? .009 : .0016))))); this.draw(); }, { passive: false });
+    cv.addEventListener('dblclick', e => { if (!this.view) return; const p = at(e), g = this.view.ground(p[0], p[1], 0); if (g) this.fly({ ...this.view.cam, x: g[0], y: g[1], width: this.clampW(this.view.cam.width * .35) }); });
+    cv.addEventListener('keydown', e => { const v = this.view; if (!v) return; const k = { ArrowLeft: () => { v.cam.az += 6; }, ArrowRight: () => { v.cam.az -= 6; }, ArrowUp: () => { v.cam.el = Math.min(89.9, v.cam.el + 5); }, ArrowDown: () => { v.cam.el = Math.max(8, v.cam.el - 5); }, '+': () => this.nudge(.7), '=': () => this.nudge(.7), '-': () => this.nudge(1.4) }[e.key]; if (k) { e.preventDefault(); stop(); k(); this.draw(); } });
+  }
+  pan(dx, dy) { // dx and dy in um across the screen; the chip follows the pointer
+    const c = this.view.cam, a = c.az * Math.PI / 180, up = dy / Math.max(.25, Math.sin(c.el * Math.PI / 180));
+    c.x += -dx * Math.cos(a) - up * Math.sin(a); c.y += -dx * Math.sin(a) + up * Math.cos(a); this.keep();
+  }
+  keep() { const v = this.view, c = v.cam; c.x = Math.min(v.W * 1.05, Math.max(-v.W * .05, c.x)); c.y = Math.min(v.H * 1.05, Math.max(-v.H * .05, c.y)); }
+  zoomAt(px, py, k) { const v = this.view, c = v.cam, a = v.ground(px, py, 0), w = this.clampW(c.width * k), r = w / c.width; if (a) { c.x = a[0] + (c.x - a[0]) * r; c.y = a[1] + (c.y - a[1]) * r; } c.width = w; this.keep(); }
+  hover(p) {
+    const v = this.view, g = v.ground(p[0], p[1], this.o.nameAt || 0), c = !g ? null : this.o.name ? this.o.name(this, g) : v.cam.width < 130 ? v.L.cellAt(g[0], g[1]) : null, t = c && (c.text || plainName(c.name)); this.tip.hidden = !t;
+    if (t) { this.tip.textContent = t; if (c.name) { const s = document.createElement('small'); s.textContent = c.name; this.tip.append(s); } const w = this.tip.offsetWidth; this.tip.style.transform = `translate(${Math.max(8, Math.min(p[0] + 14, this.cv.clientWidth - w - 8))}px, ${Math.max(6, p[1] - this.tip.offsetHeight - 10)}px)`; }
+  }
+  tags(list) { const box = this.root.querySelector('.tags'); box.innerHTML = ''; this.tagList = list.map(t => { const el = document.createElement('span'); el.innerHTML = t.html; if (t.cls) el.className = t.cls; box.append(el); return { ...t, el }; }); this.draw(); return this.tagList; }
+  draw() { this.dirty = true; }
+  loop() {
+    let last = performance.now(), slow = 0; const levels = this.o.lift === 0 ? 0 : 6;
+    const tick = now => {
+      this.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), v = this.view; last = now; if (!this.seen || document.hidden) return;
+      let go = this.dirty;
+      if (this.path) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t; this.slide.value = this.lift; if (p.t >= 1) this.path = null; go = true; }
+      if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
+      v.lift = this.lift * v.cam.width * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true; if (!go) return;
+      this.dirty = false; if (v.render()) this.dirty = true; if (!this.ruler.hidden) scaleBar(this.ruler, v);
+      if (this.tagList) for (const t of this.tagList) { const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)); t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${t.cls === 'side' ? '14px,-50%' : '-50%,-100%'})`; }
+      slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; }
+    }; this.raf = requestAnimationFrame(tick); this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv);
+  }
+}

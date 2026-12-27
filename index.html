@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>An Pham, digital chip design</title>
+<meta name="claude:search" content="Portfolio of An Pham, electrical and computer engineering senior at the University of Washington. Digital chip design: Game of Life accelerator, 45 nm register file, GCD accelerator, clock generator, pipelined processor and amplifier, with real layouts in 3D.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An Pham designs digital chips at the University of Washington. Turn his real chip layouts around in 3D and fly from the whole die down to one transistor.">
+<meta property="og:title" content="An Pham, digital chip design">
+<meta property="og:description" content="Real chip layouts in 3D, from the whole die down to one transistor.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230b1614'/%3E%3Cpath d='M12 5h7v7h-7zM19 12h7v7h-7zM5 19h7v7H5zM12 19h7v7h-7zM19 19h7v7h-7z' fill='%238df5d0'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap">
+  <a class="name" href="#top">An Pham</a>
+  <nav aria-label="Main"><a href="#projects">Projects</a><a class="opt" href="#experience">Experience</a><a class="opt" href="#skills">Skills</a><a class="opt" href="#education">Education</a><a class="opt" href="#contact">Contact</a></nav>
+  <a class="cv" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Résumé</a>
+</div></header>
+
+<main id="main">
+<div id="home">
+
+<section class="flight" id="top" aria-label="Introduction">
+  <div class="stick">
+    <canvas role="img" aria-label="A 3D view of the Game of Life chip. Lights move across it as the game runs."></canvas>
+    <img class="still" src="img/life.webp" loading="lazy" alt="Metal wires of the Game of Life chip, with live cells glowing underneath" width="1680" height="1050">
+    <p class="load"><span>Loading the chip</span><i></i></p>
+    <span class="mark" data-k="3" data-at="205.6,575.3,1.4"><b>Flip-flop</b> remembers</span>
+    <span class="mark" data-k="3" data-at="218,572.6,1.4"><b>Half adder</b></span>
+    <span class="mark" data-k="3" data-side="left" data-at="187.6,578,1.4"><b>Full adder</b> counts</span>
+    <span class="mark" data-k="5" data-at="206.02,574.5,.285"><b>Gate</b>, 0.15 µm wide</span>
+    <span class="mark" data-k="5" data-side="left" data-at="205.8,574.28,.06"><b>Silicon</b></span>
+    <div class="ruler"><span></span><i></i></div>
+    <button class="pause" type="button">Pause the game</button>
+    <a class="jump" href="#projects">Skip to the projects</a>
+  </div>
+  <div class="story">
+    <div class="hero"><div class="wrap">
+      <div class="intro">
+        <h1>An Pham</h1>
+        <p class="lead">I design digital chips, from the first line of Verilog to the finished layout. I’m a senior in electrical and computer engineering at the University of Washington, graduating in June 2027.</p>
+        <p class="go"><a class="btn main" href="#projects">See the projects</a><a class="btn ghost" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a><a href="https://github.com/anxpham" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener">LinkedIn</a></p>
+      </div>
+      <figure class="portrait"><img src="img/an-pham.jpg" width="720" height="900" alt="An Pham, smiling, in a white shirt and glasses"></figure>
+    </div></div>
+    <div class="chapter"><div class="wrap">
+      <h2>This chip is playing the Game of Life</h2>
+      <p>It is my final project in chip design, built in a team of two. This is the real layout, drawn from the file a factory would receive. Each light is one of its 1,024 cells, and they all update on the same clock tick.</p>
+      <p class="fine">The game itself runs in your browser. The lights sit on the flip-flops that hold each cell in the layout.</p>
+    </div></div>
+    <div class="chapter"><div class="wrap">
+      <h2>The board is folded inside it</h2>
+      <p>Nobody told the placement software that the cells form a grid. It kept all 32 rows in order anyway, then folded every row back on itself near column 14, so that neighbors ended up close together.</p>
+      <p class="fine">Each thread joins a square on the board to its flip-flop on the chip. Tracing the wires in the layout file shows which is which.</p>
+    </div></div>
+    <div class="chapter"><div class="wrap">
+      <h2>One cell takes 17 small circuits</h2>
+      <p>Sixteen gates count the eight neighbors and decide who lives. One flip-flop remembers the answer until the next tick. Together they use 248 transistors.</p>
+    </div></div>
+    <div class="chapter"><div class="wrap">
+      <h2>One flip-flop holds one bit</h2>
+      <p>Alive or dead, 1 or 0. It takes 26 transistors, packed into a strip 7.8 µm long and 2.7 µm tall.</p>
+    </div></div>
+    <div class="chapter"><div class="wrap">
+      <h2>One transistor switches the current</h2>
+      <p>Wherever a pink line crosses green silicon, there is a transistor. The line is the gate, 0.15 µm wide, about 500 times thinner than a hair. This chip has 461,199 of them.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="band" id="projects"><div class="wrap">
+  <div class="head"><h2>Projects</h2><p>Open one to turn its layout around in 3D, see how it did, and try it yourself.</p></div>
+  <div class="work">
+    <a class="job first" href="#game-of-life">
+      <figure><img src="img/block.webp" width="1680" height="1050" loading="lazy" alt="A small square of the Game of Life chip pulled apart into its layers, from the silicon at the bottom to the thick power wires at the top"></figure>
+      <div><h3>Game of Life accelerator</h3>
+      <p>A program usually works through the Game of Life one cell at a time. This chip gives every cell its own small circuit, so the whole board updates at once. I led a team of two, from the Verilog to the finished layout.</p>
+      <dl class="nums"><div><dt>frames per second compared with a Python script, by calculation</dt><dd>3,727×</dd></div><div><dt>core clock, with every path in time</dt><dd>100 MHz</dd></div><div><dt>logic cells placed and wired</dt><dd>29,479</dd></div><div><dt>checks passed on the routed design</dt><dd>336 of 336</dd></div></dl></div>
+    </a>
+    <a class="job" href="#register-file">
+      <figure><img src="img/rf.webp" srcset="img/rf-small.webp 840w, img/rf.webp 1680w" sizes="(max-width: 760px) 92vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the register file: orange and silver wires crossing over gold and green ones"></figure>
+      <div><h3>45 nm register file</h3>
+      <p>A small, fast memory drawn by hand, transistor by transistor. I led a team of three and built the storage array.</p>
+      <dl class="nums"><div><dt>transistors</dt><dd>11,368</dd></div><div><dt>clock, simulated after layout</dt><dd>1 GHz</dd></div><div><dt>read errors, once I fixed the clock</dt><dd>238 to 0</dd></div></dl></div>
+    </a>
+    <a class="job" href="#gcd-accelerator">
+      <figure><img src="img/gcd.webp" srcset="img/gcd-small.webp 840w, img/gcd.webp 1680w" sizes="(max-width: 760px) 92vw, 620px" width="1680" height="1050" loading="lazy" alt="The whole GCD chip seen at an angle, with its logic glowing in the middle"></figure>
+      <div><h3>GCD accelerator</h3>
+      <p>A 32-bit circuit that finds the greatest common divisor of two numbers, connected through an on-chip router and an 8-bit link.</p>
+      <dl class="nums"><div><dt>the throughput of a RISC-V core</dt><dd>23.6×</dd></div><div><dt>less area</dt><dd>98.4%</dd></div><div><dt>less power</dt><dd>89.7%</dd></div></dl></div>
+    </a>
+    <a class="job" href="#pipelined-cpu">
+      <figure><img src="img/cpu.webp" srcset="img/cpu-small.webp 840w, img/cpu.webp 1680w" sizes="(max-width: 760px) 92vw, 620px" width="1680" height="1050" loading="lazy" alt="Illustration of a processor as five blocks in a row, joined by wires"></figure>
+      <div><h3>Pipelined processor</h3>
+      <p>A 64-bit ARM-style processor built from gates and flip-flops. It works on five instructions at once and passes results straight to the ones that need them.</p>
+      <dl class="nums"><div><dt>stages</dt><dd>5</dd></div><div><dt>course test programs correct</dt><dd>9 of 9</dd></div><div><dt>clock cycles per instruction, sorting</dt><dd>1.19</dd></div></dl></div>
+    </a>
+    <a class="job" href="#clock-generator">
+      <figure><img src="img/clk.webp" srcset="img/clk-small.webp 840w, img/clk.webp 1680w" sizes="(max-width: 760px) 92vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the clock generator with its top metal removed and the ring of inverters glowing"></figure>
+      <div><h3>Clock generator</h3>
+      <p>A ring of inverters that makes its own clock. Switches change the length of the ring, and with it the speed.</p>
+      <dl class="nums"><div><dt>speeds to choose from</dt><dd>256</dd></div><div><dt>fastest period, after layout</dt><dd>4.5 ns</dd></div><div><dt>transistors</dt><dd>625</dd></div></dl></div>
+    </a>
+    <a class="job wide" href="#amplifier">
+      <figure><img src="img/ota.webp" srcset="img/ota-small.webp 840w, img/ota.webp 1680w" sizes="(max-width: 760px) 92vw, 620px" width="1680" height="1050" loading="lazy" alt="Illustration of a five-transistor amplifier built from colored blocks"></figure>
+      <div><h3>Five-transistor amplifier</h3>
+      <p>An analog circuit in a 45 nm process, sized with a lab partner to turn a 250 mV signal into one of nearly 1 V at 100 MHz.</p>
+      <dl class="nums"><div><dt>gain-bandwidth</dt><dd>612 MHz</dd></div><div><dt>open-loop gain</dt><dd>10.2×</dd></div><div><dt>power</dt><dd>3.0 mW</dd></div></dl></div>
+    </a>
+  </div>
+</div></section>
+
+<section class="band wash" id="experience"><div class="wrap">
+  <div class="head"><h2>Experience</h2></div>
+  <div class="rows">
+    <div><p class="when">Sept 2024 to June 2025</p><div><h3>Tutor and teaching assistant</h3><p>Shoreline Community College, Math and Science Learning Center</p><p>Tutored calculus, linear algebra, physics, statistics and programming, ran study sessions built on class material, and managed the front desk and its appointments.</p></div></div>
+    <div><p class="when">Dec 2024 to March 2025</p><div><h3>Supporting officer, Computer Science Club</h3><p>Shoreline Community College</p><p>Helped run events, workshops, company tours and team coding projects.</p></div></div>
+    <div><p class="when">Sept 2020 to Feb 2025</p><div><h3>Lead content producer and team lead</h3><p>Helianthus Photography Club, Ho Chi Minh City, Vietnam</p><p>Led photo and advertising campaigns across Vietnam, and helped the club’s page grow past 31,000 followers.</p></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="skills"><div class="wrap">
+  <div class="head"><h2>Skills</h2></div>
+  <dl class="rows">
+    <div><dt>Digital design</dt><dd>SystemVerilog and Verilog, RTL design, logic synthesis, static timing analysis, FPGA prototyping</dd></div>
+    <div><dt>Physical design</dt><dd>Floorplanning, placement, clock tree synthesis, routing, power analysis, DRC and LVS</dd></div>
+    <div><dt>Chip design tools</dt><dd>Cadence Innovus, Genus, Tempus and Virtuoso. Synopsys VCS, Verdi, WaveView and HSPICE. Siemens Calibre DRC, LVS and xRC</dd></div>
+    <div><dt>Embedded systems</dt><dd>ESP32 and ESP32-S3, FreeRTOS, Arduino, SPI, I2C, UART, KiCad, oscilloscope and function generator, 3D printing</dd></div>
+    <div><dt>Programming</dt><dd>C and C++, Python, Java, Tcl, Bash and Tcsh, Git</dd></div>
+  </dl>
+</div></section>
+
+<section class="band wash" id="education"><div class="wrap">
+  <div class="head"><h2>Education</h2></div>
+  <dl class="rows">
+    <div><dt>University of Washington, Seattle</dt><dd><h3>B.S. in Electrical and Computer Engineering</h3><p>Expected June 2027. GPA 3.62, Dean’s List.</p></dd></div>
+    <div><dt>Coursework</dt><dd>Digital VLSI series, Computer Architecture series, Digital Circuits and Systems, Embedded Systems, Analog IC</dd></div>
+    <div><dt>Honors</dt><dd>Clayton E. and Helen N. Danner Endowed Scholarship, September 2025</dd></div>
+    <div><dt>Certification</dt><dd>Microsoft Office Specialist in Excel, 975 out of 1000, September 2025</dd></div>
+  </dl>
+</div></section>
+</div>
+
+<article class="page" id="game-of-life" hidden>
+<div class="wrap">
+  <a class="back" href="#projects">All projects</a>
+  <div class="brief"><div><h1>Game of Life accelerator</h1>
+    <p class="lede">A chip that gives every cell of Conway’s Game of Life its own small circuit, so that all 1,024 update on the same clock tick.</p></div>
+  <dl class="facts"><div><dt>Course</dt><dd>EE 477, Nov to Dec 2026</dd></div><div><dt>Role</dt><dd>Led a team of two</dd></div><div><dt>Process</dt><dd>SkyWater 130 nm, 725 by 725 µm</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Innovus, Tempus</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
+</div>
+<div data-view="life"></div>
+<div class="panel" data-demo="life"></div>
+<div class="wrap">
+  <section class="part two"><h2>How it works</h2><div>
+    <p>An empty cell with exactly three live neighbors comes alive. A live cell with two or three stays alive. Every other cell ends up empty. A program checks the cells one after another, but here each cell has a circuit that adds up its eight neighbors and one flip-flop that remembers whether it is alive.</p>
+    <p>The starting board and the number of generations arrive in 17 packets. The chip runs one generation per tick of its 100 MHz clock, then sends the finished board back in 16 packets. The link to the outside world comes from the open-source BaseJump library.</p>
+  </div></section>
+  <section class="part two"><h2>Where the board ended up</h2><div>
+    <p>The placement tool never saw a grid, only a list of gates and wires. These charts show where it put the flip-flop of each cell. All 32 rows came out in order. The columns fold once: column 0 starts near the middle, the columns run out to the right edge, then turn around and come back to the left.</p>
+    <div class="pair"><figure><div data-chart="rows"></div><figcaption>Height on the chip, by row of the board</figcaption></figure><figure><div data-chart="cols"></div><figcaption>Distance from the left edge, by column of the board</figcaption></figure></div>
+  </div></section>
+  <section class="part two"><h2>Where the time goes</h2><div>
+    <p>Computing is the quick part. Loading a board and reading it back takes 2.97 µs however long the game runs, and each generation adds only 0.01 µs. Move the slider to see when the link stops being the limit.</p>
+    <div data-chart="time"></div>
+  </div></section>
+  <section class="part two"><h2>Results</h2><div>
+    <p>We tried six pairs of clock speeds. The first row is the version shown here. The last two ask too much of the core clock.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Core and link clock</th><th class="r">Time to spare</th><th class="r">Power</th><th class="r">Frames per second</th><th class="r">Against Python</th><th class="r">Energy per frame</th></tr></thead><tbody>
+      <tr class="hit"><td>100 and 55.6 MHz</td><td class="r" data-l="Time to spare">0.074 ns</td><td class="r" data-l="Power">40.6 mW</td><td class="r" data-l="Frames per second">15.2 million</td><td class="r" data-l="Against Python">3,727×</td><td class="r" data-l="Energy per frame">2.67 nJ</td></tr>
+      <tr><td>143 and 55.6 MHz</td><td class="r" data-l="Time to spare">0.123 ns</td><td class="r" data-l="Power">58.9 mW</td><td class="r" data-l="Frames per second">16.0 million</td><td class="r" data-l="Against Python">3,905×</td><td class="r" data-l="Energy per frame">3.69 nJ</td></tr>
+      <tr><td>100 and 58.8 MHz</td><td class="r" data-l="Time to spare">0.037 ns</td><td class="r" data-l="Power">40.8 mW</td><td class="r" data-l="Frames per second">16.0 million</td><td class="r" data-l="Against Python">3,911×</td><td class="r" data-l="Energy per frame">2.55 nJ</td></tr>
+      <tr><td>143 and 58.8 MHz</td><td class="r" data-l="Time to spare">0.069 ns</td><td class="r" data-l="Power">58.6 mW</td><td class="r" data-l="Frames per second">16.8 million</td><td class="r" data-l="Against Python">4,108×</td><td class="r" data-l="Energy per frame">3.49 nJ</td></tr>
+      <tr><td>167 and 55.6 MHz</td><td class="r" data-l="Time to spare">0.053 ns too slow</td><td colspan="4"></td></tr>
+      <tr><td>200 and 55.6 MHz</td><td class="r" data-l="Time to spare">12.588 ns too slow</td><td colspan="4"></td></tr></tbody></table></div>
+    <p class="note">Frame rates are calculated from the clock speeds and packet counts for a run of 160 generations over three games. The Python script from the course manages 4,085 frames per second. Power is the tool’s estimate after routing.</p>
+  </div></section>
+  <section class="part two"><h2>The slowest path</h2><div>
+    <p>The limit was not the game. It was the counter that loads the board: one output drives 1,088 flip-flops, and the signal needs about 6 ns to reach them all. A faster core clock would not have helped much anyway, because 85% of the time goes to moving data in and out.</p>
+  </div></section>
+  <section class="part two"><h2>How it was checked</h2><div><ul>
+    <li>The routed design passes all 336 checks in our own 32 by 32 test suite, simulated in VCS.</li>
+    <li>No path misses its timing. The tightest setup path has 0.074 ns to spare and the tightest hold path has 0.100 ns.</li>
+    <li>The design rule check in Magic finds no errors, and Netgen confirms that the layout matches the circuit.</li>
+  </ul></div></section>
+  <section class="part two"><h2>What I would try next</h2><div><ul>
+    <li>Tell the placement tool about the grid, and see whether a regular floorplan beats the folded one.</li>
+    <li>Use all 75 bits that fit in a packet. The design uses 64, so a board needs 16 packets where 14 would do.</li>
+    <li>Find the best clock for each board size rather than reusing one.</li>
+  </ul></div></section>
+</div>
+<a class="next" href="#register-file"><div class="wrap"><span>Next project</span><strong>45 nm register file</strong></div></a>
+</article>
+
+<article class="page" id="register-file" hidden>
+<div class="wrap">
+  <a class="back" href="#projects">All projects</a>
+  <div class="brief"><div><h1>45 nm register file</h1>
+    <p class="lede">The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. Every transistor is drawn by hand.</p></div>
+  <dl class="facts"><div><dt>Course</dt><dd>EE 476, Nov to Dec 2026</dd></div><div><dt>Role</dt><dd>Led a team of three. I drew the storage bit, the words and the array, ran the simulations and fixed the clock</dd></div><div><dt>Process</dt><dd>FreePDK45, 97 by 56 µm</dd></div><div><dt>Tools</dt><dd>Virtuoso, Calibre, HSPICE</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
+</div>
+<div data-view="rf"></div>
+<div class="panel" data-demo="rf"></div>
+<div class="wrap">
+  <section class="part two"><h2>How it works</h2><div>
+    <p>Each bit is a flip-flop with a small switch in front of it. When its word is chosen for writing, the switch lets the new value in. Otherwise it feeds the stored value back, and the bit keeps what it has. That takes 42 transistors per bit.</p>
+    <p>Sixteen bits side by side share a clock and a write signal and make a word. Thirteen words make the array. Two sets of switches pick the words to read, and a decoder on the edge picks the word to write. My teammates designed those two parts, and we drew all three to line up with almost no wiring in between.</p>
+  </div></section>
+  <section class="part two"><h2>Fixing the clock</h2><div>
+    <p>The circuit passed its test at 1 GHz as a drawing. Once the real wires were included, 238 reads came back wrong. One clock signal had to drive all 208 flip-flops, and it was too weak to do it in time.</p>
+    <p>Splitting the clock into two branches, for six and seven words, only brought the count down to 222. Doubling the inverters that drive each branch brought it to zero.</p>
+    <dl class="bars" data-chart="clockfix"></dl>
+    <p class="note">Wrong read values in the same test at 1 GHz, simulated with the wiring included.</p>
+  </div></section>
+  <section class="part two"><h2>Results</h2><div>
+    <p>Wires cost energy. Including them nearly doubled the energy of every read and write.</p>
+    <dl class="bars" data-chart="rfenergy"></dl>
+    <p class="key"><span class="m">Circuit alone</span><span>With its wiring</span></p>
+    <p>The whole memory covers 5,464 µm², or 39% of the area we were allowed.</p>
+  </div></section>
+  <section class="part two"><h2>How it was checked</h2><div><ul>
+    <li>All 167 design rule checks in Calibre pass with no violations.</li>
+    <li>The layout matches the schematic, transistor by transistor: 11,368 in both.</li>
+    <li>The full test runs on the layout with its extracted wiring at 1 GHz, with a 40 fF load on every output, and every read is right.</li>
+  </ul></div></section>
+</div>
+<a class="next" href="#gcd-accelerator"><div class="wrap"><span>Next project</span><strong>GCD accelerator</strong></div></a>
+</article>
+
+<article class="page" id="gcd-accelerator" hidden>
+<div class="wrap">
+  <a class="back" href="#projects">All projects</a>
+  <div class="brief"><div><h1>GCD accelerator</h1>
+    <p class="lede">A circuit with one job: find the greatest common divisor of two 32-bit numbers. It gives 23.6 times as many answers per second as a RISC-V core, in 1.6% of the area.</p></div>
+  <dl class="facts"><div><dt>Course</dt><dd>EE 477, Oct to Nov 2026</dd></div><div><dt>Role</dt><dd>Designed the datapath and its controller, connected the router and link, and took the chip through layout</dd></div><div><dt>Process</dt><dd>SkyWater 130 nm, 500 by 500 µm</dd></div><div><dt>Tools</dt><dd>Verilog, Genus, Innovus, Tempus</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
+</div>
+<div data-view="gcd"></div>
+<div class="panel" data-demo="gcd"></div>
+<div class="wrap">
+  <section class="part two"><h2>How it works</h2><div>
+    <p>Keep taking the smaller number away from the larger one until one of them reaches zero. The number left over is the greatest common divisor. The circuit needs two registers, a subtractor, a way to swap the two numbers, and a controller with three states: wait, work and done. Each clock tick does one subtraction or one swap.</p>
+    <p>Numbers arrive through an 8-bit link that moves data on both edges of its clock, then pass through a small on-chip router. Both come from the open-source BaseJump library. The GCD logic itself is the glowing patch, about 5% of the logic area on the chip.</p>
+  </div></section>
+  <section class="part two"><h2>Against a RISC-V core</h2><div>
+    <p>The same five pairs of numbers went through this circuit and through a RISC-V processor running a program. Counted in clock cycles, the circuit needs about a quarter as many.</p>
+    <dl class="bars" data-chart="gcdcycles"></dl>
+    <p class="key"><span>This circuit</span><span class="m">RISC-V core</span></p>
+    <div class="scroll"><table><thead><tr><th></th><th class="r">This circuit</th><th class="r">RISC-V core</th></tr></thead><tbody>
+      <tr><td>Fastest clock, estimated</td><td class="r"><b>225 MHz</b></td><td class="r">40 MHz</td></tr>
+      <tr><td>Area</td><td class="r"><b>6,011 µm²</b></td><td class="r">372,222 µm²</td></tr>
+      <tr><td>Power, estimated</td><td class="r"><b>1.19 mW</b></td><td class="r">11.52 mW</td></tr></tbody></table></div>
+    <p>It needs 4.2 times fewer cycles and its clock can run 5.6 times faster. Multiplied together, that is 23.6 times the answers per second. The processor can do everything else, of course. This circuit can only do this.</p>
+  </div></section>
+  <section class="part two"><h2>How it was checked</h2><div><ul>
+    <li>All five pairs give the right answer in simulation, both before layout and after routing.</li>
+    <li>Formal checks prove that the logic stayed the same through synthesis (53 of 53 modules) and routing (52 of 52).</li>
+    <li>The layout matches the circuit: 8,226 cells and 8,817 nets.</li>
+    <li>Tempus finds 0.066 ns to spare on the tightest setup path and 0.037 ns on the tightest hold path, and no glitch problems at three corners.</li>
+  </ul></div></section>
+</div>
+<a class="next" href="#pipelined-cpu"><div class="wrap"><span>Next project</span><strong>Pipelined processor</strong></div></a>
+</article>
+
+<article class="page" id="pipelined-cpu" hidden>
+<div class="wrap">
+  <a class="back" href="#projects">All projects</a>
+  <div class="brief"><div><h1>Pipelined processor</h1>
+    <p class="lede">A 64-bit processor that starts a new instruction on every clock cycle, while four earlier ones are still on their way through.</p></div>
+  <dl class="facts"><div><dt>Course</dt><dd>CSE 469, March to June 2026</dd></div><div><dt>Built from</dt><dd>Gates and flip-flops, in SystemVerilog</dd></div><div><dt>Runs</dt><dd>Ten instructions of ARM LEGv8</dd></div><div><dt>Tools</dt><dd>ModelSim</dd></div><div><dt>Status</dt><dd>Works in simulation. It has no chip layout, so the 3D view is an illustration</dd></div></dl></div>
+</div>
+<div data-view="cpu"></div>
+<div class="panel" data-demo="cpu"></div>
+<div class="wrap">
+  <section class="part two"><h2>How it works</h2><div>
+    <p>Every instruction goes through the same five steps: fetch it, read its registers, do the arithmetic, use the memory, save the result. Registers between the steps hold each instruction’s data, so five different instructions can be in progress at once.</p>
+  </div></section>
+  <section class="part two"><h2>Passing results forward</h2><div>
+    <p>An instruction often needs a number that the one just before it has worked out but not yet saved. Waiting would waste cycles. Instead, a small unit compares register names, and when they match it sends the newest value straight back to the arithmetic step. In the replay above, the gold wires light up when that happens.</p>
+  </div></section>
+  <section class="part two"><h2>Branches</h2><div>
+    <p>The processor learns whether to take a branch in the third step. By then two more instructions have been fetched. If the branch is taken they are thrown away, which costs two cycles.</p>
+  </div></section>
+  <section class="part two"><h2>Results</h2><div>
+    <p>All nine test programs from the course give the right answers. The two longest ones show how close it gets to one instruction per cycle.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Program</th><th class="r">Instructions</th><th class="r">Cycles</th><th class="r">Branches taken</th><th class="r">Values passed forward</th><th class="r">Cycles per instruction</th></tr></thead><tbody>
+      <tr><td><b>Sorting a list</b></td><td class="r" data-l="Instructions">597</td><td class="r" data-l="Cycles">713</td><td class="r" data-l="Branches taken">57</td><td class="r" data-l="Values passed forward">145</td><td class="r" data-l="Cycles per instruction"><b>1.19</b></td></tr>
+      <tr><td><b>Fibonacci, recursive</b></td><td class="r" data-l="Instructions">232</td><td class="r" data-l="Cycles">312</td><td class="r" data-l="Branches taken">39</td><td class="r" data-l="Values passed forward">40</td><td class="r" data-l="Cycles per instruction"><b>1.34</b></td></tr></tbody></table></div>
+    <p class="note">Counted by running the design again for this page in Verilator, an open-source simulator.</p>
+  </div></section>
+  <section class="part two"><h2>What it leaves out</h2><div>
+    <p>A value read from memory arrives one step too late for the very next instruction. The processor does not wait for it. The course’s version of the instruction set leaves that job to the program, which has to put something unrelated in between.</p>
+  </div></section>
+</div>
+<a class="next" href="#clock-generator"><div class="wrap"><span>Next project</span><strong>Clock generator</strong></div></a>
+</article>
+
+<article class="page" id="clock-generator" hidden>
+<div class="wrap">
+  <a class="back" href="#projects">All projects</a>
+  <div class="brief"><div><h1>Clock generator</h1>
+    <p class="lede">Join an odd number of inverters in a ring and the signal can never settle. That is all it takes to make a clock.</p></div>
+  <dl class="facts"><div><dt>Course</dt><dd>EE 477, autumn 2026</dd></div><div><dt>Process</dt><dd>SkyWater 130 nm, 100 by 100 µm</dd></div><div><dt>Size</dt><dd>81 logic cells, 625 transistors</dd></div><div><dt>Speeds</dt><dd>256, from 4.479 ns to 294.4 ns per cycle</dd></div><div><dt>Status</dt><dd>Layout finished and simulated, not manufactured</dd></div></dl></div>
+</div>
+<div data-view="clk"></div>
+<div class="panel" data-demo="clk"></div>
+<div class="wrap">
+  <section class="part two"><h2>How it works</h2><div>
+    <p>A signal goes round the ring and comes back as its own opposite, so it goes round again. Two trips make one clock cycle. A longer ring means a longer trip and a slower clock.</p>
+    <p>Four switches add 2, 4, 8 or 16 more inverters to the ring, which gives 16 speeds. After the ring, a divider can slow the clock down further, for 256 settings in all.</p>
+  </div></section>
+  <section class="part two"><h2>Sixteen even steps</h2><div>
+    <p>Each step adds about 0.36 ns. These are the periods of the finished layout, wiring included, before the divider.</p>
+    <div data-chart="periods"></div>
+  </div></section>
+  <section class="part two"><h2>What the layout added</h2><div>
+    <p>While building the clock tree, the layout tool put two large inverters of its own inside the ring. They are part of the loop now, so they add the same small delay to every setting. The view of the ring above marks them.</p>
+  </div></section>
+</div>
+<a class="next" href="#amplifier"><div class="wrap"><span>Next project</span><strong>Five-transistor amplifier</strong></div></a>
+</article>
+
+<article class="page" id="amplifier" hidden>
+<div class="wrap">
+  <a class="back" href="#projects">All projects</a>
+  <div class="brief"><div><h1>Five-transistor amplifier</h1>
+    <p class="lede">A small analog circuit, sized to turn a 250 mV signal into one of nearly 1 V while it swings 100 million times a second.</p></div>
+  <dl class="facts"><div><dt>Course</dt><dd>EE 332, May to June 2026</dd></div><div><dt>Role</dt><dd>Designed with a lab partner</dd></div><div><dt>Process</dt><dd>Cadence 45 nm, 1.5 V supply</dd></div><div><dt>Tools</dt><dd>Virtuoso</dd></div><div><dt>Status</dt><dd>Works in simulation. It has no layout, so the 3D view is an illustration</dd></div></dl></div>
+</div>
+<div data-view="ota"></div>
+<div class="wrap">
+  <section class="part two"><h2>How it works</h2><div>
+    <p>M1 and M2 share one current, which M5 sets. When the voltage on one of them rises, it takes more of the current and leaves less for the other. M3 and M4 copy the current from one side to the other, and the difference moves the output up or down. Two resistors feed part of the output back to the input to set the gain.</p>
+  </div></section>
+  <section class="part two"><h2>Gain against frequency</h2><div>
+    <p>Feedback trades gain for speed. On its own the amplifier has more gain, but it starts to fade at 60 MHz. With feedback it stays level up to 91 MHz and still multiplies a 100 MHz signal by 4.85.</p>
+    <div data-chart="bode"></div>
+    <p class="key"><span class="c">On its own</span><span>With feedback</span></p>
+    <p class="note">Dots are values from the simulation. The lines are a simple one-pole model drawn through them.</p>
+  </div></section>
+  <section class="part two"><h2>Results</h2><div>
+    <div class="scroll"><table><tbody>
+      <tr><td>Gain on its own</td><td class="r"><b>10.2 V/V (20.2 dB)</b></td></tr>
+      <tr><td>Gain-bandwidth product</td><td class="r"><b>612 MHz</b></td></tr>
+      <tr><td>Gain with feedback, low frequency</td><td class="r"><b>7.19 V/V</b></td></tr>
+      <tr><td>Bandwidth with feedback</td><td class="r"><b>91.4 MHz</b></td></tr>
+      <tr><td>Output for a 250 mV input at 100 MHz</td><td class="r"><b>989 mV</b></td></tr>
+      <tr><td>Power</td><td class="r"><b>3.0 mW</b></td></tr></tbody></table></div>
+    <p>The goal was an output of 1 V, and it came within 1.1%. The bottom of the wave flattens slightly near 0.23 V, where the transistors run out of room.</p>
+  </div></section>
+  <section class="part two"><h2>Transistor sizes</h2><div>
+    <div class="scroll"><table><thead><tr><th>Transistor</th><th class="r">Width</th><th class="r">Length</th><th class="r">Current</th><th class="r">gm</th></tr></thead><tbody>
+      <tr><td><b>M1</b></td><td class="r">9.25 µm</td><td class="r">80 nm</td><td class="r">849 µA</td><td class="r">9.09 mS</td></tr>
+      <tr><td><b>M2</b></td><td class="r">9.25 µm</td><td class="r">80 nm</td><td class="r">789 µA</td><td class="r">8.75 mS</td></tr>
+      <tr><td><b>M3</b></td><td class="r">6.20 µm</td><td class="r">75 nm</td><td class="r">849 µA</td><td class="r">3.40 mS</td></tr>
+      <tr><td><b>M4</b></td><td class="r">5.85 µm</td><td class="r">75 nm</td><td class="r">790 µA</td><td class="r">3.17 mS</td></tr>
+      <tr><td><b>M5</b></td><td class="r">10.0 µm</td><td class="r">130 nm</td><td class="r">1,640 µA</td><td class="r">25.3 mS</td></tr>
+      <tr><td><b>M6</b></td><td class="r">1.00 µm</td><td class="r">130 nm</td><td class="r">10 µA</td><td class="r">0.142 mS</td></tr></tbody></table></div>
+    <p class="note">M6 only sets the current, so it is not counted among the five.</p>
+  </div></section>
+</div>
+<a class="next" href="#game-of-life"><div class="wrap"><span>Next project</span><strong>Game of Life accelerator</strong></div></a>
+</article>
+
+</main>
+
+<footer class="end" id="contact"><div class="wrap">
+  <h2>Get in touch</h2>
+  <a class="mail" href="mailto:apham153@uw.edu">apham153@uw.edu</a>
+  <ul><li><a href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://github.com/anxpham" target="_blank" rel="noopener">GitHub</a></li><li><a href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></li></ul>
+  <div class="foot"><p>An Pham, Seattle, Washington</p><p>The layouts are drawn from the finished GDS files of these projects. The colors are made up so you can tell the layers apart; real chips are mostly gray.</p></div>
+</div></footer>
+</body>
+</html>

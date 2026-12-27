@@ -1,0 +1,93 @@
+// home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
+import { loadChip, hex, smooth } from './chip.js';
+import { makeView, spread, flight, scaleBar, small, calm, BG } from './viewer.js';
+import { Life, LifeOnChip } from './live.js';
+
+const mix = (a, b, t) => a + (b - a) * t;
+const WHITE = [.93, 1, .97], MINT = [.45, 1, .80], GOLD = [1, .78, .36];
+
+export class Flight {
+  constructor(root) {
+    this.root = root; this.cv = root.querySelector('canvas'); this.parts = [...root.querySelectorAll('.story > *')]; this.marks = [...root.querySelectorAll('.mark')].map(el => ({ el, k: +el.dataset.k, at: el.dataset.at.split(',').map(Number) }));
+    this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.turn = 0; this.playing = !calm(); this.clock = 0;
+    root.classList.add('live'); this.measure();
+    addEventListener('resize', () => this.measure()); addEventListener('scroll', () => this.follow(), { passive: true });
+    if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
+    let from = null; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn]; this.cv.setPointerCapture(e.pointerId); } });
+    this.cv.addEventListener('pointermove', e => { if (from) this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { from = null; });
+    const b = this.button = root.querySelector('.pause'); b.textContent = this.playing ? 'Pause the game' : 'Play the game'; b.addEventListener('click', () => { this.playing = !this.playing; b.textContent = this.playing ? 'Pause the game' : 'Play the game'; this.dirty = true; });
+    new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
+  }
+  async start() {
+    const bar = this.root.querySelector('.load i');
+    try {
+      const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
+      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#33413e', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, onLost: () => this.still() });
+      this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330;
+      const f = places.one; this.cell = v.setQuads('cell', [...f.gates.map(g => box(g.slice(1), WHITE)), box(f.flop, MINT)], 1);
+      this.gate = v.setQuads('gate', [box([205.945, 574.155, .15, .65], GOLD, .285)], 1); function box(r, color, z = 1.9) { return { x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2], h: r[3], z, color, a: 0 }; }
+      this.group = layout.layers.map(([n]) => /met[345]|via[234]/.test(n) ? 0 : /met2|^via$/.test(n) ? 1 : /met1|mcon/.test(n) ? 2 : /li1|licon/.test(n) ? 3 : 4);
+      for (let g = 0; g < 18; g++) this.life.step();
+      await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 40 + '%'; });
+      this.follow(); this.k = this.goal; this.root.classList.add('ready'); this.loop();
+    } catch (e) { console.warn('3D view unavailable:', e.message); this.still(); }
+  }
+  still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
+  measure() { const vh = innerHeight; this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
+    // a chapter is "on" when its text sits in the middle of a wide screen, or near the bottom of a phone
+    this.anchor = this.parts.map((el, i) => { if (!i) return 0; const b = el.firstElementChild, y = el.offsetTop + b.offsetTop - (b.offsetParent === el ? 0 : el.offsetTop); return this.low ? y + b.offsetHeight - vh + 82 : y + b.offsetHeight / 2 - vh / 2; });
+    const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.follow(); this.dirty = true; }
+  follow() {
+    const y = scrollY - this.top, a = this.anchor; let i = 0; while (i < a.length - 2 && y > a[i + 1]) i++;
+    const t = Math.max(0, Math.min(1, (y - a[i]) / (a[i + 1] - a[i]))); this.parts.forEach((el, n) => { if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
+    this.goal = calm() ? Math.round(i + t) : i + smooth(i ? .16 : .02, i ? .84 : .88, t);
+  }
+  poses() {
+    const W = this.view.W, H = this.view.H, w = this.cv.clientWidth, h = this.cv.clientHeight, asp = w / h, tall = asp < 1;
+    // on the first screen the chip lies just below the buttons, however tall the window is
+    const under = (width, el) => .5 - Math.max(.765, Math.min(1.1, (this.heroEnd + .409 * 957 * Math.sin(el * Math.PI / 180) * w / width + 16) / h));
+    if (tall) { const s = .19; return [
+      { x: W / 2, y: H / 2, width: 1010, az: -30, el: 30, sy: under(1010, 30) }, { x: W / 2, y: H / 2, width: 1040, az: -38, el: 52, sy: s },
+      { x: W / 2, y: H / 2, z: 120, width: 1130, az: -26, el: 27, sy: s - .03 }, { x: 203.2, y: 579.2, width: 40, az: -30, el: 50, sy: s },
+      { x: 203.1, y: 575.3, width: 10.5, az: -26, el: 47, sy: s }, { x: 206.02, y: 574.48, z: .3, width: 1.25, az: -34, el: 36, sy: s }]; }
+    const s = Math.min(.19, .10 + (asp - 1) * .12), m = Math.max(1, 1.6 / asp);
+    return [
+      { x: W / 2, y: H / 2, width: 1240 * Math.max(.92, asp / 1.6), az: -27, el: 23, sy: under(1240 * Math.max(.92, asp / 1.6), 23) }, { x: W / 2, y: H * .5, width: 1700 * Math.max(1, asp / 1.6), az: -36, el: 50, sx: s, sy: -.01 },
+      { x: W / 2, y: H * .5, z: 130, width: 1720 * Math.max(1, asp / 1.6), az: -24, el: 25, sx: s, sy: -.02 }, { x: 203.2, y: 579.2, width: 72 * m, az: -28, el: 50, sx: s },
+      { x: 203.1, y: 575.3, width: 17 * m, az: -26, el: 46, sx: s }, { x: 206.02, y: 574.48, z: .3, width: 2.3 * m, az: -34, el: 34, sx: s }];
+  }
+  update(dt) {
+    const v = this.view, k = this.k, i = Math.min(4, Math.floor(k)), P = this.poses(), t = k - i, near = (c, w = .5) => Math.max(0, 1 - Math.abs(k - c) / w);
+    Object.assign(v.cam, flight(P[i], P[i + 1], t));
+    this.sway = this.sway.map((s, n) => s + (this.swayTo[n] - s) * Math.min(1, dt * 4)); if (i || t > .5) this.turn *= Math.exp(-dt * 3);
+    v.cam.az += this.sway[0] * -7 + this.turn; v.cam.el = Math.max(10, v.cam.el + this.sway[1] * 5);
+    // the room goes dark as you go in, and the chip's own lights take over
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--room').trim() || '#ffffff', a = hex(paper), b = hex(BG), d = smooth(.12, .62, k), lum = a[0] * .3 + a[1] * .6 + a[2] * .1;
+    v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum * (1 - d); this.dark = d > .5 || lum < .5;
+    // layers in the way fade out one group at a time
+    const fade = [smooth(2.30, 2.62, k), smooth(2.45, 2.78, k), smooth(3.18, 3.50, k), smooth(4.25, 4.62, k), 0]; v.alpha = this.group.map(g => 1 - fade[g]);
+    v.dim = 1 - .62 * smooth(2.62, 2.95, k) * (1 - smooth(3.12, 3.5, k));
+    const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9;
+    L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
+    const c = this.cell.data, n = c.length / 9, on = smooth(2.72, 2.95, k), live = this.life.now[22 * 32 + 23]; for (let q = 0; q < n; q++) c[q * 9 + 7] = q === n - 1 ? on * (1 - smooth(4.1, 4.4, k)) : on * .8 * (1 - smooth(3.1, 3.4, k)); this.cell.hidden = on <= 0; this.cell.through = true; if (on) v.touchQuads('cell');
+    const g = smooth(4.72, 4.95, k); this.gate.data[7] = g; this.gate.hidden = !g; this.gate.through = true; if (g) v.touchQuads('gate');
+    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.button.classList.toggle('off', k > 3.3); this.onroom?.(this.dark);
+    return live;
+  }
+  label() {
+    const v = this.view, w = this.cv.clientWidth, h = this.cv.clientHeight;
+    for (const m of this.marks) { const show = Math.abs(this.k - m.k) < .16 && this.root.classList.contains('ready'); m.el.classList.toggle('show', show); if (show) { const p = v.project(...m.at); m.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translateY(-50%)`; const left = (m.el.dataset.side === 'left' && p[0] > 190) || p[0] > w - 170; m.el.classList.toggle('left', left); if (left) m.el.style.transform += ' translateX(-100%)'; if (p[1] < 0 || p[1] > h) m.el.classList.remove('show'); } }
+  }
+  loop() {
+    let last = performance.now(), slow = 0;
+    const tick = now => {
+      this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused) return;
+      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7);
+      if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520) this.life.load('Acorn'); } }
+      const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
+      if (!(gap || moving || sway || this.dirty || Math.abs(this.turn - (this.turned || 0)) > .01)) return; this.turned = this.turn; this.dirty = false;
+      this.update(dt); if (this.view.render()) this.dirty = true; this.label(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
+      slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
+    }; this.raf = requestAnimationFrame(tick);
+  }
+}
