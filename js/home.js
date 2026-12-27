@@ -1,8 +1,8 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=8';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=8';
-import { Life, LifeOnChip } from './live.js?v=8';
-const NIGHT = '#303030';                          // neutral charcoal; lighter than the silicon so the chip still stands out
+import { loadChip, hex, smooth } from './chip.js?v=10';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=10';
+import { Life, LifeOnChip } from './live.js?v=10';
+const NIGHT = '#222222';                          // neutral charcoal; lighter than the silicon so the chip still stands out
 
 const mix = (a, b, t) => a + (b - a) * t;
 const WHITE = [.93, 1, .97], MINT = [.45, 1, .80], GOLD = [1, .78, .36];
@@ -16,8 +16,8 @@ export class Flight {
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
     let from = null; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn]; this.cv.setPointerCapture(e.pointerId); } });
     this.cv.addEventListener('pointermove', e => { if (from) this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { from = null; });
-    const b = this.button = root.querySelector('.pause'); b.textContent = this.playing ? 'Pause the game' : 'Play the game'; this.play = on => { this.playing = on; b.textContent = on ? 'Pause the game' : 'Play the game'; this.dirty = true; }; b.addEventListener('click', () => this.play(!this.playing));
-    this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.dataset.g; if (!g || !this.life) return; if (g === 'step') { this.play(false); this.life.step(); } else { this.chosen = true; this.life.load(g); this.clock = 0; this.play(true); } });
+    const b = this.button = root.querySelector('.pause'); this.play = on => { this.playing = on; b.classList.toggle('paused', !on); b.lastElementChild.textContent = on ? 'Pause' : 'Play'; b.setAttribute('aria-label', on ? 'Pause the game' : 'Play the game'); this.dirty = true; }; b.addEventListener('click', () => this.play(!this.playing)); this.play(this.playing);
+    this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; if (g === 'step') { this.play(false); this.life.step(); } else { this.chosen = true; this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g)); this.life.load(g); this.clock = 0; this.play(true); } });
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
   }
   async start() {
