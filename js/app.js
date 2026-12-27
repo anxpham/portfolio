@@ -1,5 +1,5 @@
 // app.js: decides which page is showing and starts the 3D views when they are needed.
-import { Flight } from './home.js?v=34';
+import { Flight } from './home.js?v=35';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const top = $('.top'), home = $('#home'), pages = $$('.page'), title = document.title; let flight = null, open = null, back = 0;
@@ -42,7 +42,7 @@ function show(first) {
     if (!open && page) back = scrollY;
     if (open) { open.hidden = true; open.close?.(); }
     home.hidden = !!page; document.documentElement.classList.remove('deep'); if (flight) flight.paused = !!page;
-    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=34').then(m => { if (open === page) { page.close = m.open(page, gl); sides(page); } }); }
+    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=35').then(m => { if (open === page) { page.sides = () => sides(page); page.close = m.open(page, gl); sides(page); } }); }
     else { document.title = title; if (!flight && gl) startFlight(); }
     // keyboard and screen reader users continue from the new page's title, or from the card they came from
     const at = first ? null : page ? $('h1', page) : open && $(`.job[href="#${open.id}"]`); if (page) $('h1', page).tabIndex = -1; at?.focus({ preventScroll: true });

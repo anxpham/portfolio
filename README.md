@@ -6,7 +6,7 @@
 
 I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle. Focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished Layout.
 
-This repository is my website. You can turn the real layouts around in 3D, look at them straight from the top like in a layout tool, zoom from a whole chip down to one transistor, and try each design in the browser.
+This repository is my website. You can turn the real layouts around in 3D, look at them straight from the top like in a layout tool, zoom from a whole chip down to one transistor, try each design in the browser, and play a game that runs on an FPGA.
 
 ## Projects
 
@@ -17,6 +17,8 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 | [GCD accelerator](https://anxpham.github.io/portfolio/#gcd-accelerator) | 32-bit greatest common divisor unit behind an on-chip router and an 8-bit link, RTL to GDSII in SkyWater 130 nm | 23.6 times the estimated throughput of a RISC-V core in 1.6% of its area, +0.066 ns setup slack, LEC and LVS clean |
 | [Pipelined processor](https://anxpham.github.io/portfolio/#pipelined-cpu) | Five-stage 64-bit ARM-style processor in SystemVerilog, with forwarding and branch flush | 9 of 9 test programs correct, 1.19 cycles per instruction when sorting |
 | [Clock generator](https://anxpham.github.io/portfolio/#clock-generator) | Tunable ring oscillator, gates to GDSII in SkyWater 130 nm | 256 settings, 4.479 ns to 294.4 ns |
+| [FPGA rhythm game](https://anxpham.github.io/portfolio/#rhythm-game) | A four-lane rhythm game built as a circuit in SystemVerilog, with no processor, on a DE1-SoC board | 306 flip-flops, under 1% of a Cyclone V, 112.8 MHz for a 50 MHz goal |
+| [Plant monitor](https://anxpham.github.io/portfolio/#plant-monitor) | ESP32-S3 with FreeRTOS that watches a fern’s water, temperature and humidity. I built the circuit and fixed the sensors, my partner designed the tasks and the phone app | Water read 50.000 times a second, measured on an oscilloscope |
 | [Five-transistor amplifier](https://anxpham.github.io/portfolio/#amplifier) | Analog amplifier in 45 nm | 20.2 dB of gain, 612 MHz gain-bandwidth product |
 
 ## How the site works
@@ -25,6 +27,8 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 - The layouts are the finished GDS files, packed into small compressed files in `data/`. `js/chip.js` unpacks them and draws every wire and transistor with WebGL 2.
 - `js/rtl.js` draws the processor's datapath and lights it with signal values recorded from a simulation of the design.
 - `js/live.js` runs the Game of Life, the GCD steps, the register file and the ring oscillator in the browser.
+- `js/rhythm-core.js` is the rhythm game, clock cycle for clock cycle. Six scripted games gave the same result in the Verilog and in the browser, over 4 billion cycles. `js/rhythm.js` draws it.
+- `js/plant-core.js` follows the plant monitor's firmware: its periods, filter, scale and alarm. `js/plant.js` draws it.
 - If a browser has no WebGL 2, still pictures take the place of the 3D views.
 
 ### How the lights find their flip-flops
@@ -58,7 +62,7 @@ Then open http://localhost:8000.
 
 ## Credits
 
-The Game of Life chip, the register file and the amplifier are team projects. The diagrams on the project pages show which blocks are mine. The link, the router and the clock divider come from the open-source [BaseJump STL](https://github.com/bespoke-silicon-group/basejump_stl). The fonts are Be Vietnam Pro and JetBrains Mono, both under the SIL Open Font License (see `fonts/`).
+The Game of Life chip, the register file, the amplifier and the plant monitor are team projects. The diagrams on the project pages show which blocks are mine. The link, the router and the clock divider come from the open-source [BaseJump STL](https://github.com/bespoke-silicon-group/basejump_stl). The fonts are Be Vietnam Pro and JetBrains Mono, both under the SIL Open Font License (see `fonts/`).
 
 ## Contact
 
