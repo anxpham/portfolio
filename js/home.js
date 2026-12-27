@@ -1,8 +1,8 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=42';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=42';
-import { Life, LifeOnChip } from './live.js?v=42';
-import { spark } from './spark.js?v=42';
+import { loadChip, hex, smooth } from './chip.js?v=43';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=43';
+import { Life, LifeOnChip } from './live.js?v=43';
+import { spark } from './spark.js?v=43';
 const NIGHT = '#222222';                          // neutral charcoal; lighter than the silicon so the chip still stands out
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -80,7 +80,8 @@ export class Flight {
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const c = this.cell.data, n = c.length / 9, on = smooth(2.72, 2.95, k), live = this.life.now[22 * 32 + 23]; for (let q = 0; q < n; q++) c[q * 9 + 7] = q === n - 1 ? on * (1 - smooth(4.1, 4.4, k)) : on * .8 * (1 - smooth(3.1, 3.4, k)); this.cell.hidden = on <= 0; this.cell.through = true; if (on) v.touchQuads('cell');
     const g = smooth(4.72, 4.95, k); this.gate.data[7] = g; this.gate.hidden = !g; this.gate.through = true; if (g) v.touchQuads('gate');
-    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.panel.classList.toggle('off', k > 3.3); this.onroom?.(this.dark);
+    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.panel.classList.toggle('off', k > 2.2); // the game buttons go when the board folds away
+    this.onroom?.(this.dark);
     return live;
   }
   label() {
