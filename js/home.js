@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=59';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=59';
-import { Life, LifeOnChip } from './live.js?v=59';
-import { spark } from './spark.js?v=59';
-import { Edges, outline } from './edges.js?v=59';
+import { loadChip, hex, smooth } from './chip.js?v=61';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=61';
+import { Life, LifeOnChip } from './live.js?v=61';
+import { spark } from './spark.js?v=61';
+import { Edges, outline } from './edges.js?v=61';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -17,7 +17,7 @@ const MINT = [120, 255, 205];
 export class Flight {
   constructor(root) {
     this.root = root; this.cv = root.querySelector('canvas'); this.parts = [...root.querySelectorAll('.story > *')]; this.marks = [...root.querySelectorAll('.mark')].map(el => ({ el, k: +el.dataset.k, at: el.dataset.at.split(',').map(Number) }));
-    this.jump = root.querySelector('.jump'); this.cue = root.querySelector('.cue'); this.stick = root.querySelector('.stick'); this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.turn = 0; this.playing = !calm(); this.clock = 0;
+    this.jump = root.querySelector('.jump'); this.cue = root.querySelector('.cue'); this.stick = root.querySelector('.stick'); this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.turn = 0; this.playing = !calm(); this.clock = 0; this.waited = this.rested = 0;
     root.classList.add('live'); this.measure();
     addEventListener('resize', () => this.measure()); addEventListener('scroll', () => this.follow(), { passive: true });
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
@@ -54,13 +54,21 @@ export class Flight {
   follow() {
     const y = scrollY - this.top, a = this.anchor, p = this.path; let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
     const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
-    const at = y / innerHeight; this.cue.style.opacity = (smooth(this.low ? .60 : .40, this.low ? .70 : .54, at) * (1 - smooth(this.low ? .84 : .74, this.low ? .96 : .86, at))).toFixed(3); // gone before the first text comes in
+    // the hint comes in under the buttons as soon as you scroll, or after two seconds at the very top, rides up with them, then stays at its own height until the first text comes in. On a phone the chip passes there, so it leaves for a moment
+    const at = y / innerHeight, under = this.heroEnd - y + (this.low ? 12 : 46), here = innerHeight * (this.low ? .60 : .44), first = this.low && at < .5, seen = (a, b, c, d) => smooth(a, b, at) * (1 - smooth(c, d, at));
+    this.cue.style.top = (first ? under : this.low ? here : Math.max(here, under)).toFixed(1) + 'px'; this.cue.classList.toggle('first', first);
+    this.at = at; this.scrolled = this.low && !first ? seen(.60, .70, .84, .96) : this.low ? seen(.02, .07, .30, .38) : seen(.02, .07, .74, .86); this.hint();
     this.goal = calm() ? (t < .5 ? k : next) : k + (next - k) * [() => smooth(.02, .96, t), () => smooth(.04, 1, t), () => smooth(.2, .86, t), () => Math.max(0, Math.min(1, (t - .14) / .76))][i]();
+  }
+  hint() { this.cue.style.opacity = Math.max(this.scrolled, this.rested || 0).toFixed(3); }
+  rest(dt) { // seconds spent at the very top
+    if (this.at >= .07) { this.waited = this.rested = 0; return; } if (this.at < .02) this.waited += dt;
+    if (this.waited > 2 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .7); this.hint(); }
   }
   poses() {
     const W = this.view.W, H = this.view.H, w = this.cv.clientWidth, h = this.cv.clientHeight, asp = w / h, tall = asp < 1;
     // on the first screen the chip lies just below the buttons, however tall the window is
-    const under = (width, el) => .5 - Math.max(.765, Math.min(1.1, (this.heroEnd + .409 * 957 * Math.sin(el * Math.PI / 180) * w / width + 16) / h));
+    const under = (width, el) => .5 - Math.max(.765, Math.min(1.1, (this.heroEnd + .409 * 957 * Math.sin(el * Math.PI / 180) * w / width + (tall ? 36 : 16)) / h));
     if (tall) { const s = .19; return [
       { x: W / 2, y: H / 2, width: 1010, az: -30, el: 30, sy: under(1010, 30) }, { x: W / 2, y: H / 2, width: 1040, az: -38, el: 52, sy: s },
       { x: W / 2, y: H / 2, z: 120, width: 1130, az: -26, el: 27, sy: s - .03 }, { x: 203.2, y: 579.2, width: 40, az: -30, el: 50, sy: s },
@@ -90,7 +98,7 @@ export class Flight {
     const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9;
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const live = this.life.now[22 * 32 + 23];
-    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); const p = 1 - smooth(2.02, 2.46, k); this.panel.style.setProperty('--play', p.toFixed(3)); this.panel.classList.toggle('off', p < .02); this.panel.inert = p < .5; // the game buttons fade out while the board folds away
+    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.cue.classList.toggle('night', d > .3); const p = 1 - smooth(2.02, 2.46, k); this.panel.style.setProperty('--play', p.toFixed(3)); this.panel.classList.toggle('off', p < .02); this.panel.inert = p < .5; // the game buttons fade out while the board folds away
     this.onroom?.(this.dark);
     return live;
   }
@@ -109,7 +117,7 @@ export class Flight {
     let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr;
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused) return;
-      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.light(dt);
+      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.light(dt); this.rest(gone);
       if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty || this.spin || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }
