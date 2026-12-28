@@ -25,7 +25,7 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 
 - Plain HTML, CSS and JavaScript. No framework, no libraries and no build step.
 - The layouts are the finished GDS files, packed into small compressed files in `data/`. `js/chip.js` unpacks them and draws every wire and transistor with WebGL 2.
-- “Photo look” works out how the wires would reflect a lamp. Lines this fine and this evenly spaced split light into its colors, like the back of a CD, so the rainbow follows the spacing and direction of the wires in the layout. It is a drawing, not a photo: the chips were not manufactured.
+- “Realistic look” works out how the wires would reflect a lamp. Lines this fine and this evenly spaced split light into its colors, like the back of a CD, so the rainbow follows the spacing and direction of the wires in the layout. It is a drawing, not a photo: the chips were not manufactured.
 - `js/home.js` is the opening zoom. Each metal layer is cut open around the next stop, a little less than the one above it, so the cut edges stand like steps. `js/spark.js` draws the wire beside the text, with a stop for each step. `js/edges.js` darkens everything around the circuits in question and lets one fine light glide along their outline.
 - `js/rtl.js` draws the processor's datapath and lights it with signal values recorded from a simulation of the design.
 - `js/live.js` runs the Game of Life, the GCD steps, the register file and the ring oscillator in the browser.

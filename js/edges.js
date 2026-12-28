@@ -1,7 +1,5 @@
-// edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Circuits that touch share one thin outline, and one fine light glides along it.
-import { calm } from './viewer.js?v=54';
-
-const rgb = (c, a) => `rgba(${c},${a})`, WARM = [255, 150, 74], HOT = [255, 246, 236];
+// edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Circuits that touch share one thin outline, and light spills from under its edge.
+const rgb = (c, a) => `rgba(${c},${a})`, HOT = [255, 250, 244], SPILL = [[74, 232, 150], [52, 206, 236], [128, 118, 255]]; // green, blue, violet
 
 // the outer edge of a set of rectangles [x, y, w, h] that touch, as closed loops of corners, and the edges between them
 export function outline(rects) {
@@ -23,33 +21,28 @@ export function outline(rects) {
 }
 
 export class Edges {
-  constructor(stick, after) { this.cv = document.createElement('canvas'); this.cv.className = 'edges'; this.cv.setAttribute('aria-hidden', 'true'); after.after(this.cv); this.stick = stick; this.g = this.cv.getContext('2d'); this.t = 0; }
-  // sets: [{ loops, inner, mark: outlines in px, tint: colour of mark, on: 0 to 1, dim }]
-  draw(dt, sets) {
+  constructor(stick, after) { this.cv = document.createElement('canvas'); this.cv.className = 'edges'; this.cv.setAttribute('aria-hidden', 'true'); after.after(this.cv); this.stick = stick; this.g = this.cv.getContext('2d'); }
+  // sets: [{ loops, inner, mark: outlines in px, tint: colour of mark, on: 0 to 1, dim }]. shine: 0 to 1, how much light is on the metal right now
+  draw(sets, shine) {
     sets = sets.filter(s => s.on > .004); const g = this.g;
     if (!sets.length) { if (this.live) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); this.live = false; } return; }
-    this.live = true; this.t += dt; const W = this.stick.clientWidth, H = this.stick.clientHeight, d = Math.min(2, devicePixelRatio || 1), quiet = calm(), small = W <= 760;
+    const W = this.stick.clientWidth, H = this.stick.clientHeight, d = Math.min(2, devicePixelRatio || 1), small = W <= 760, key = [W, H, d, shine.toFixed(3), ...sets.map(s => s.on.toFixed(3) + s.loops[0].map(q => q.map(v => v.toFixed(1))))].join();
+    if (this.live && key === this.key) return; this.live = true; this.key = key; // nothing moved since the last picture
     if (this.cv.width !== Math.round(W * d) || this.cv.height !== Math.round(H * d)) { this.cv.width = Math.round(W * d); this.cv.height = Math.round(H * d); }
-    g.setTransform(d, 0, 0, d, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.lineJoin = 'round'; g.lineCap = 'butt';
-    const trace = p => { p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); };
-    for (const s of sets) { g.fillStyle = `rgba(0,0,0,${s.dim * s.on})`; g.beginPath(); g.rect(0, 0, W, H); s.loops.forEach(trace); g.fill('evenodd'); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.lineJoin = 'round'; g.lineCap = 'butt';
+    const trace = p => { p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); }, around = s => { g.beginPath(); g.rect(0, 0, W, H); s.loops.forEach(trace); };
     for (const s of sets) {
-      if (s.inner.length) { g.strokeStyle = rgb(HOT, .62 * s.on); g.lineWidth = small ? .8 : 1.1; g.beginPath(); for (const [a, b] of s.inner) { g.moveTo(...a); g.lineTo(...b); } g.stroke(); }
-      if (s.mark.length) { g.strokeStyle = rgb(s.tint, .95 * s.on); g.lineWidth = small ? 1.4 : 1.8; g.beginPath(); s.mark.forEach(trace); g.stroke(); }
-      s.loops.forEach((p, n) => this.loop(p, n, s.on, quiet, small));
+      g.fillStyle = `rgba(0,0,0,${s.dim * s.on})`; around(s); g.fill('evenodd');
+      // the light that spills out: a blurred copy of the shapes, coloured from one end to the other, kept outside the outline
+      const x = s.loops.flat().map(q => q[0]), y = s.loops.flat().map(q => q[1]), l = Math.min(...x), r = Math.max(...x), size = Math.min(1, (r - l) / 900) * (small ? .7 : 1);
+      const o = this.soft ??= document.createElement('canvas').getContext('2d'), w = Math.round(W / 2), h = Math.round(H / 2); if (o.canvas.width !== w || o.canvas.height !== h) { o.canvas.width = w; o.canvas.height = h; }
+      o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, h); o.shadowColor = '#ffffff'; o.shadowOffsetX = w * 2; o.fillStyle = o.strokeStyle = '#ffffff'; o.lineJoin = 'round'; o.lineWidth = 3; // only the blurred shadow lands on the canvas
+      for (const blur of [34 * size, 13 * size + 2]) { o.shadowBlur = blur; o.beginPath(); for (const p of s.loops) { p.forEach((q, i) => i ? o.lineTo(q[0] / 2 - w * 2, q[1] / 2) : o.moveTo(q[0] / 2 - w * 2, q[1] / 2)); o.closePath(); } o.fill(); o.stroke(); }
+      const c = o.createLinearGradient(l / 2, Math.max(...y) / 2, r / 2, Math.min(...y) / 2); SPILL.forEach((q, i) => c.addColorStop(i / 2, rgb(q, 1))); o.shadowColor = 'transparent'; o.globalCompositeOperation = 'source-in'; o.fillStyle = c; o.fillRect(0, 0, w, h);
+      g.save(); around(s); g.clip('evenodd'); g.globalAlpha = s.on * (.62 + .38 * shine); g.drawImage(o.canvas, 0, 0, W, H); g.restore();
+      if (s.inner.length) { g.strokeStyle = rgb(HOT, .5 * s.on); g.lineWidth = small ? .8 : 1; g.beginPath(); for (const [p, q] of s.inner) { g.moveTo(...p); g.lineTo(...q); } g.stroke(); }
+      if (s.mark.length) { g.strokeStyle = rgb(s.tint, .95 * s.on); g.lineWidth = small ? 1.3 : 1.7; g.beginPath(); s.mark.forEach(trace); g.stroke(); }
+      g.strokeStyle = rgb(HOT, (.86 + .14 * shine) * s.on); g.lineWidth = small ? 1.3 : 1.8; g.beginPath(); s.loops.forEach(trace); g.stroke();
     }
-  }
-  loop(p, n, on, quiet, small) {
-    const g = this.g, m = p.length, len = [0]; for (let i = 0; i < m; i++) len.push(len[i] + Math.hypot(p[(i + 1) % m][0] - p[i][0], p[(i + 1) % m][1] - p[i][1])); const all = len[m]; if (all < 4) return;
-    const at = s => { s = (s % all + all) % all; let i = 0; while (i < m - 1 && len[i + 1] < s) i++; const t = (s - len[i]) / (len[i + 1] - len[i] || 1), a = p[i], b = p[(i + 1) % m]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
-    const run = (a, b) => { g.beginPath(); g.moveTo(...at(a)); for (let k = Math.floor(a / all); k <= Math.floor(b / all); k++) for (let i = 0; i < m; i++) { const s = k * all + len[i]; if (s > a && s < b) g.lineTo(...p[i]); } g.lineTo(...at(b)); g.stroke(); };
-    const head = n * 137 + this.t * (small ? 90 : 190), full = on > .995 || quiet;
-    g.strokeStyle = rgb(HOT, .94); g.lineWidth = small ? 1.3 : 1.9; if (full) { g.globalAlpha = on; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.stroke(); g.globalAlpha = 1; } else run(head - all * on, head); // drawn by its light as you arrive
-    if (quiet) return;
-    // the light: a tail that builds up evenly toward its tip, from orange to white. Every layer ends at the tip, so there are no joints to see
-    const tail = Math.min(all * .3, small ? 70 : 190) * on, N = 18; g.lineWidth = small ? 2 : 2.8;
-    for (let i = 0; i < N; i++) { g.strokeStyle = rgb(WARM, .16); run(head - tail * (1 - i / N) ** 1.5, head); }
-    for (let i = 0; i < 8; i++) { g.strokeStyle = rgb(HOT, .22); run(head - tail * .2 * (1 - i / 8), head); }
-    const q = at(head), r = small ? 6 : 9, s = g.createRadialGradient(...q, 0, ...q, r); s.addColorStop(0, rgb(HOT, .55 * on)); s.addColorStop(.35, rgb(WARM, .28 * on)); s.addColorStop(1, rgb(WARM, 0)); g.fillStyle = s; g.fillRect(q[0] - r, q[1] - r, r * 2, r * 2);
   }
 }

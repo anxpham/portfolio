@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=54';
+import { ChipView, loadChip } from './chip.js?v=55';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -40,13 +40,13 @@ export class Explorer {
     this.root = root; this.o = o; this.live = null; this.lift = 0; this.at = 0; this.top = false; root.className = o.size ? 'viewer real' : 'viewer';
     root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><canvas class="veil" aria-hidden="true" hidden></canvas><div class="tags"></div><p class="where" hidden></p>
       <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div>${o.size ? `<p class="whole"><b>${o.size[0]}</b> ${o.size[1]}</p>` : ''}<p class="hint"></p>
-      <div class="views"><div class="look" role="group" aria-label="How to look"><button type="button" data-v="3d">3D</button><button type="button" data-v="top">Top view</button>${o.photo ? '<button type="button" data-v="photo">Photo look</button>' : ''}</div><div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div></div>
+      <div class="views"><div class="look" role="group" aria-label="How to look"><button type="button" data-v="3d">3D</button><button type="button" data-v="top">Top view</button>${o.photo ? '<button type="button" data-v="photo">Realistic look</button>' : ''}</div><div class="spots" role="group" aria-label="Where to look">${o.spots.map((s, i) => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${s.name}</button>`).join('')}</div></div>
       <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
       <div class="tools"><div class="layers" role="group" aria-label="Show or hide layers">${o.layers.map(([n, , c], i) => `<button type="button" aria-pressed="true" data-l="${i}"><i${c === 'via' || c === 'grid' ? ` class="${c}"` : ` style="background:${c[0] === '#' ? c : PALETTE[c][0]}"`}></i>${n}</button>`).join('')}</div>
       <label class="lift">Space between layers <input type="range" min="0" max="1" step=".01" value="0"></label></div>`;
     const $ = q => root.querySelector(q); this.cv = $('canvas'); this.tip = $('.tip'); this.ruler = $('.ruler'); this.bar = $('.load'); this.slide = $('.lift input'); if (o.lift === 0) $('.lift').hidden = true;
     this.click = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.s) this.goto(+d.s); else if (d.v) this.see(d.v); else if (d.l) this.toggle(+d.l, b); else if (d.z === 'full') this.full(); else if (d.z) this.nudge(d.z === 'in' ? .55 : 1 / .55); };
-    root.addEventListener('click', this.click); this.mode(false); this.slide.addEventListener('input', () => { const l = +this.slide.value; if (this.top) this.look(false); if (this.then) { this.skip(); this.end(); } this.lift = this.slide.value = l; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
+    root.addEventListener('click', this.click); this.mode(false); this.slide.addEventListener('input', () => { const l = +this.slide.value; if (this.photo) this.see('3d'); if (this.top) this.look(false); if (this.then) { this.skip(); this.end(); } this.lift = this.slide.value = l; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
     const views = $('.views'), tools = $('.tools'), room = () => { this.head = views.offsetHeight + 30; root.style.setProperty('--views', views.offsetHeight + 'px'); root.style.setProperty('--tools', tools.offsetHeight + 'px'); };
     this.fits = new ResizeObserver(room); this.fits.observe(tools); this.fits.observe(views); room(); // the picture takes the room the layers leave, and the chip the room under the buttons
     this.controls(); this.wake = () => this.draw(); document.addEventListener('fullscreenchange', this.wake);
@@ -63,7 +63,7 @@ export class Explorer {
     } catch (e) { if (this.gone) return; console.warn('3D view unavailable:', e.message); this.fail(); }
   }
   fail() { this.root.classList.add('flat'); this.bar.innerHTML = '<span>This browser can’t show the 3D view, so here is a still picture.</span>'; this.o.flat?.(); }
-  close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.fits.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); this.view?.free(); }
+  close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.fits.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); removeEventListener('scroll', this.rolled); this.view?.free(); }
   // where the camera stands for a part: its own angle in 3D, or straight above it, north up, the way layout tools show a chip
   pose(i) {
     const s = this.o.spots[i], c = s.cam, H = Math.max(1, this.cv.clientHeight), bar = Math.min(.3, this.head / H), asp = this.cv.clientWidth / H / (1 - bar), fit = (w, h) => Math.max(w, h * asp); // both the width and the height must fit, under the row of buttons
@@ -73,21 +73,21 @@ export class Explorer {
     const w = fit(c.width, c.h), inside = (x, lo, hi, w) => q || w > hi - lo ? x : Math.min(hi - w * .46, Math.max(lo + w * .46, x)); // a close view near the edge does not show empty table
     return { ...over, x: inside(c.x, die[0], die[2], w), y: inside(c.y, die[1], die[3], w / asp), width: w };
   }
-  // 3d, top or photo. The photo is the whole chip from above under a lamp, and it fades into the drawing as you zoom in
+  // 3d, top or photo. The photo is the realistic look: the whole chip in 3D under a lamp, which fades into the drawing as you zoom in
   see(way) {
-    const v = this.view, c = this.path?.to || v?.cam; this.photo = way === 'photo';
-    if (this.photo && v && (this.part || c.width < Math.max(v.W, v.H) * .72)) { if (this.then) { this.skip(); this.end(); } this.mode(true); this.goto(this.whole()); }
-    else if (this.top === (way !== '3d')) this.mode(this.top); else this.look(way !== '3d');
+    const v = this.view, c = this.path?.to || v?.cam, top = way === 'top'; this.photo = way === 'photo';
+    if (this.photo && v && (this.part || this.lift > .02 || c.width < Math.max(v.W, v.H) * .8)) { if (this.then) { this.skip(); this.end(); } this.mode(false); this.goto(this.whole()); }
+    else if (this.top === top) this.mode(top); else this.look(top);
     this.draw();
   }
   whole() { const S = this.o.spots; let w = -1; S.forEach((q, i) => { if (!q.lift && !q.board && (w < 0 || q.cam.width > S[w].cam.width)) w = i; }); return w; }
   mode(top) {
-    if (!top) this.photo = false; this.top = top; this.root.querySelectorAll('[data-v]').forEach(b => { const on = b.dataset.v === (!top ? '3d' : this.photo ? 'photo' : 'top'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    if (top) this.photo = false; this.top = top; this.root.querySelectorAll('[data-v]').forEach(b => { const on = b.dataset.v === (top ? 'top' : this.photo ? 'photo' : '3d'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     this.say(this.photo); this.root.classList.remove('used');
   }
   say(lit) {
     const touch = matchMedia('(hover: none)').matches; this.lit = lit; this.root.classList.toggle('lit', lit);
-    this.root.querySelector('.hint').textContent = lit ? `Drawn from the layout, not a real photo. ${touch ? 'Pinch to zoom' : 'Move the mouse to move the light'}` : touch ? `Swipe sideways to ${this.top ? 'move' : 'turn'}, pinch to zoom` : this.top ? 'Drag to move, click and scroll to zoom' : 'Drag to turn, right or wheel button to move, click and scroll to zoom';
+    this.root.querySelector('.hint').textContent = lit ? touch ? 'Drawn from the layout, not a real photo' : 'Drawn from the layout, not a real photo. Drag to turn, move the mouse to move the light' : touch ? `Swipe sideways to ${this.top ? 'move' : 'turn'}, pinch to zoom` : this.top ? 'Drag to move, scroll to zoom' : 'Drag to turn, right or wheel button to move, scroll to zoom';
   }
   // between 3D and the top view the place and the zoom stay, unless the part still sits in its own pose: then it is centred again
   look(top) {
@@ -97,7 +97,7 @@ export class Explorer {
     const to = this.pose(this.at); this.fly(own ? to : { ...to, x: c.x, y: c.y, width: c.width }, top ? 0 : s.lift || 0); this.path.ms = 1200;
   }
   goto(i) {
-    const s = this.o.spots[i]; this.at = i; if (this.top && (s.lift || s.board)) this.mode(false); else if (this.photo && (s.cut || s.only)) { this.photo = false; this.mode(true); } const box = this.root.querySelector('.spots'); [...box.children].forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i && box.scrollWidth > box.clientWidth) box.scrollTo({ left: b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' }); }); if (!this.view) return;
+    const s = this.o.spots[i]; this.at = i; if (this.top && (s.lift || s.board)) this.mode(false); else if (this.photo && (s.cut || s.only || s.lift || s.board)) { this.photo = false; this.mode(false); } const box = this.root.querySelector('.spots'); [...box.children].forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i && box.scrollWidth > box.clientWidth) box.scrollTo({ left: b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' }); }); if (!this.view) return;
     this.then = null; this.aim(null); const next = s.cut || s.only ? s : null, now = this.part || null;
     if (!calm() && this.o.lift !== 0 && next !== now && (next?.lift || now?.lift)) { this.unfold(i, s, next, now); return; }
     // from the whole chip to one part: fly there first, so it is clear where the part sits, then let the rest fade away
@@ -174,16 +174,22 @@ export class Explorer {
     const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { this.glide = null; trail = []; if (this.then) { this.skip(); this.end(); this.slide.value = this.lift; } if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } if (this.view.cam.flat !== +this.top) Object.assign(this.view.cam, this.top ? { az: 0, el: 90, flat: 1 } : { el: Math.min(72, this.view.cam.el), flat: 0 }); };
     cv.addEventListener('pointerdown', e => { if (!this.view) return; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
     cv.addEventListener('pointermove', e => {
-      const v = this.view; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (this.photo && e.pointerType === 'mouse') { this.hand = v.ground(p[0], p[1], 0); this.handAt = performance.now(); this.draw(); } if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
+      const v = this.view, o = this.seenAt; this.seenAt = [e.clientX, e.clientY]; if (o && Math.hypot(e.clientX - o[0], e.clientY - o[1]) > 2) this.over = true; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (this.photo && e.pointerType === 'mouse') { this.hand = v.ground(p[0], p[1], 0); this.handAt = performance.now(); this.draw(); } if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
       if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1], move = !!(this.top || e.shiftKey || e.buttons & 6); trail.push([performance.now(), dx, dy, move]); if (trail.length > 24) trail.shift(); if (move) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
       else { trail = []; const o = [...P].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(q[0] - o[0], q[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]); this.pan((p[0] - q[0]) / 2 * per, (p[1] - q[1]) / 2 * per); this.zoomAt((p[0] + o[0]) / 2, (p[1] + o[1]) / 2, d0 / Math.max(20, d1)); }
       P.set(e.pointerId, p); this.draw();
     });
     cv.addEventListener('pointerup', e => { const d = this.down; if (P.size === 1 && d && Math.hypot(at(e)[0] - d[0], at(e)[1] - d[1]) >= 5) this.letGo(trail); trail = []; if (P.size === 1 && d && this.view) { const p = at(e); if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 5 && !(this.view.mix > .5)) { this.hover(p); this.o.tap?.(this, p); } } P.delete(e.pointerId); });
-    cv.addEventListener('pointercancel', e => P.delete(e.pointerId)); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') this.tip.hidden = true; });
+    cv.addEventListener('pointercancel', e => P.delete(e.pointerId)); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('pointerleave', e => { this.over = false; this.seenAt = null; if (e.pointerType === 'mouse') this.tip.hidden = true; });
     this.away = e => { if (!this.root.contains(e.target)) this.awake = false; }; document.addEventListener('pointerdown', this.away);
-    // the wheel scrolls the page until you have clicked the chip, so nobody gets stuck on it
-    cv.addEventListener('wheel', e => { if (!this.view || !(this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement)) return; e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1); this.zoomAt(p[0], p[1], Math.exp(Math.max(-.5, Math.min(.5, d * (e.ctrlKey ? .009 : .0016))))); this.draw(); }, { passive: false });
+    // the wheel zooms as soon as the mouse is over the chip. Two things keep the page easy to scroll: a scroll that began on the page
+    // goes on when the chip slides under the mouse, and with the whole part in view, zooming out further scrolls the page until you click
+    this.rolled = () => { this.pageAt = performance.now(); }; addEventListener('scroll', this.rolled, { passive: true });
+    cv.addEventListener('wheel', e => {
+      if (!this.view) return; const now = performance.now(), sure = this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement;
+      if (!sure && !this.over && now - (this.pageAt || -1e9) < 400) return;
+      if (!sure && e.deltaY > 0 && (this.path?.to || this.view.cam).width > this.pose(this.part ? this.at : Math.max(0, this.whole())).width * (this.over ? 1.12 : .97)) { if (now - (this.zoomedAt || -1e9) < 500) { this.zoomedAt = now; e.preventDefault(); } return; }
+      this.zoomedAt = now; this.root.classList.add('used'); e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1); this.zoomAt(p[0], p[1], Math.exp(Math.max(-.5, Math.min(.5, d * (e.ctrlKey ? .009 : .0016))))); this.draw(); }, { passive: false });
     cv.addEventListener('dblclick', e => { if (!this.view) return; const p = at(e), g = this.view.ground(p[0], p[1], 0); if (g) this.fly({ ...this.view.cam, x: g[0], y: g[1], width: this.clampW(this.view.cam.width * .35) }); });
     cv.addEventListener('keydown', e => { const v = this.view; if (!v) return; const s = v.cam.width * .08, t = this.top, k = { ArrowLeft: () => { if (t) this.pan(s, 0); else v.cam.az += 6; }, ArrowRight: () => { if (t) this.pan(-s, 0); else v.cam.az -= 6; }, ArrowUp: () => { if (t) this.pan(0, s); else v.cam.el = Math.min(89.9, v.cam.el + 5); }, ArrowDown: () => { if (t) this.pan(0, -s); else v.cam.el = Math.max(8, v.cam.el - 5); }, '+': () => this.nudge(.7), '=': () => this.nudge(.7), '-': () => this.nudge(1.4) }[e.key]; if (k) { e.preventDefault(); stop(); k(); this.draw(); } });
   }
@@ -219,7 +225,8 @@ export class Explorer {
     const v = this.view, S = Math.max(v.W, v.H), far = Math.max(0, Math.min(1, (v.cam.width / S - .42) / .30)), aim = this.photo ? far * far * (3 - 2 * far) : 0, want = v.shot ? aim : 0, was = v.mix || 0;
     if (this.photo && !this.path && aim > .5 !== this.lit) this.say(aim > .5);
     v.mix = was + (want - was) * (calm() ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(want - v.mix) < .004) v.mix = want; if (!v.mix && !was) return false;
-    const a = (this.turn = (this.turn ?? 2.2) + (calm() ? 0 : dt * .32)), idle = !this.hand || now - this.handAt > 4000, to = idle ? [v.W * (.5 + .78 * Math.cos(a)), v.H * (.5 + .78 * Math.sin(a * 1.31))] : [v.W / 2 + (this.hand[0] - v.W / 2) * 1.7, v.H / 2 + (this.hand[1] - v.H / 2) * 1.7]; v.lamp ??= [to[0], to[1], S * .56];
+    const a = (this.turn = (this.turn ?? 2.2) + (calm() ? 0 : dt * .32)), idle = !this.hand || now - this.handAt > 4000, e = v.eye || [v.W / 2, v.H / 2, S], m = .56 * S / Math.max(e[2], S * .3), X = v.W / 2 + (v.W / 2 - e[0]) * m, Y = v.H / 2 + (v.H / 2 - e[1]) * m, // from here the lamp shines off the middle of the chip straight into the camera, from any side
+      to = idle ? [X + v.W * .78 * Math.cos(a), Y + v.H * .78 * Math.sin(a * 1.31)] : [X + (this.hand[0] - v.W / 2) * 1.7, Y + (this.hand[1] - v.H / 2) * 1.7]; v.lamp ??= [to[0], to[1], S * .56];
     const k = calm() ? 1 : 1 - Math.exp(-dt * (idle ? 1.6 : 9)); v.lamp = [v.lamp[0] + (to[0] - v.lamp[0]) * k, v.lamp[1] + (to[1] - v.lamp[1]) * k, S * .56]; return !calm() || v.mix !== was;
   }
   draw() { this.dirty = true; }
@@ -234,9 +241,9 @@ export class Explorer {
       if (v.grid && v.gridA !== v.gridOn) { v.gridA = Math.max(0, Math.min(1, v.gridA + Math.sign(v.gridOn - v.gridA) * dt * (calm() ? 99 : 3.2))); go = true; }
       v.lift = this.lift * v.cam.width * Math.min(1, 1.8 * this.cv.clientHeight / Math.max(1, this.cv.clientWidth)) * (this.o.lift ?? .05); v.cam.z = v.lift * levels * .42 + (this.o.z || 0); if (this.live?.(dt, this)) go = true; if (this.o.map) this.upkeep(now); if (this.photo || v.mix) { if (this.lamp(dt, now)) go = true; }
       // while it moves the picture may get coarser to stay smooth; once it rests, draw it sharp again
-      const c = v.cam, eye = [c.x, c.y, c.width, c.az, c.el, c.flat, v.lift].join(), moving = eye !== seen; seen = eye; full = c.flat > .995 ? fine : base; if (v.dpr > full) v.dpr = full; // the top view is a drawing: at rest it is drawn twice as fine
+      const c = v.cam, eye = [c.x, c.y, c.width, c.az, c.el, c.flat, v.lift].join(), moving = eye !== seen; seen = eye; full = c.flat > .995 || v.mix > .995 ? fine : base; if (v.dpr > full) v.dpr = full; // the top view is a drawing: at rest it is drawn twice as fine
       if (!go) { if (v.dpr < full && now - moved > 250) { low = v.dpr; v.dpr = full; v.render(); } return; } if (moving) moved = now;
-      if (v.mix > .995) { if (!this.heavy) v.dpr = full; } else if (moving) { if (low) { v.dpr = low; low = 0; } else if (v.dpr > base) v.dpr = base; } // the photo is one flat picture, cheap to draw fine
+      if (v.mix > .995) { if (!this.heavy) v.dpr = full; } else if (moving) { if (low) { v.dpr = low; low = 0; } else if (v.dpr > base) v.dpr = base; } // the realistic look is one picture on a block, cheap to draw fine
       this.dirty = false; const wait = v.render(); if (wait) this.dirty = true; if (this.held && (!wait || now - this.held > 1500)) this.reveal(); if (!this.ruler.hidden) scaleBar(this.ruler, v);
       if (this.tagList) { // labels shrink a little and then fade as the chip gets small, and one never lies on top of another
         const far = v.cam.width / this.pose(this.at).width, fade = Math.max(0, Math.min(1, (1.75 - far) / .35)), size = Math.max(.8, Math.min(1, 1.15 / far)), W = this.cv.clientWidth, laid = [];

@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=54';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=54';
-import { Life, LifeOnChip } from './live.js?v=54';
-import { spark } from './spark.js?v=54';
-import { Edges, outline } from './edges.js?v=54';
+import { loadChip, hex, smooth } from './chip.js?v=55';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=55';
+import { Life, LifeOnChip } from './live.js?v=55';
+import { spark } from './spark.js?v=55';
+import { Edges, outline } from './edges.js?v=55';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -89,10 +89,13 @@ export class Flight {
     this.onroom?.(this.dark);
     return live;
   }
-  // the circuits in question, with sparks along their edges
+  // the circuits in question. Every few seconds a light sweeps over their metal
   light(dt) {
     if (!this.edges || !this.view.VP) return; const k = this.k, v = this.view, px = z => p => p.map(q => v.project(q[0], q[1], z)), set = (s, on) => on > .004 ? [{ ...s, on, loops: s.loops.map(px(s.z)), inner: s.inner.map(px(s.z)), mark: s.mark.map(px(s.z)) }] : [];
-    this.edges.draw(dt, [...set(this.cell, smooth(2.70, 2.95, k) * (1 - smooth(3.05, 3.35, k))), ...set(this.gate, smooth(4.72, 4.96, k))]);
+    const cell = smooth(2.70, 2.95, k) * (1 - smooth(3.05, 3.35, k)), gate = smooth(4.72, 4.96, k), on = Math.max(cell, gate), [x0, y0, x1, y1, wide] = gate > cell ? [205.45, 574.2, 206.6, 574.8, .34] : [182, 572, 224, 586, 9];
+    this.beat = on > .9 && !calm() ? (this.beat ?? 4.4) + dt : null; const t = this.beat === null ? 1 : this.beat % 5.2 / 1.7, lit = t < 1 ? Math.sin(Math.PI * t) ** .8 * on : 0, e = t * t * (3 - 2 * t);
+    if (lit > 0 || v.shine) { v.shine = lit > 0 ? [x0 + (x1 - x0) * e, y0 + (y1 - y0) * .5, wide, lit * (gate > cell ? .55 : .8)] : null; this.dirty = true; }
+    this.edges.draw([...set(this.cell, cell), ...set(this.gate, gate)], lit);
   }
   label() {
     const v = this.view, w = this.cv.clientWidth, h = this.cv.clientHeight;
