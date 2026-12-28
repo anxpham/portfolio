@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=64';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=64';
-import { Life, LifeOnChip } from './live.js?v=64';
-import { spark } from './spark.js?v=64';
-import { Edges, outline } from './edges.js?v=64';
+import { loadChip, hex, smooth } from './chip.js?v=66';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=66';
+import { Life, LifeOnChip } from './live.js?v=66';
+import { spark } from './spark.js?v=66';
+import { Edges, outline } from './edges.js?v=66';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -23,8 +23,7 @@ export class Flight {
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
     let from = null; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn, e.clientX, performance.now(), 0]; this.spin = 0; this.cv.setPointerCapture(e.pointerId); } });
     this.cv.addEventListener('pointermove', e => { if (!from) return; const t = performance.now(), v = (e.clientX - from[2]) / Math.max(8, t - from[3]) * 1000; from[4] += (v - from[4]) * .5; from[2] = e.clientX; from[3] = t; this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { if (from && !calm() && performance.now() - from[3] < 120) this.spin = Math.max(-600, Math.min(600, from[4])) * -.3; from = null; }); // slide on a little after letting go
-    const b = this.button = root.querySelector('.pause'); this.play = on => { this.playing = on; b.classList.toggle('paused', !on); b.lastElementChild.textContent = on ? 'Pause' : 'Play'; b.setAttribute('aria-label', on ? 'Pause the game' : 'Play the game'); this.dirty = true; }; b.addEventListener('click', () => this.play(!this.playing)); this.play(this.playing);
-    this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; if (g === 'step') { this.play(false); this.life.step(); } else { this.chosen = true; this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g)); this.life.load(g); this.clock = 0; this.play(true); } });
+    this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; this.chosen = this.playing = this.dirty = true; this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g)); this.life.load(g); this.clock = 0; });
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
   }
   async start() {
@@ -55,15 +54,21 @@ export class Flight {
     const y = scrollY - this.top, a = this.anchor, p = this.path; let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
     const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
     // the hint comes in under the buttons as soon as you scroll, or after two seconds at the very top, rides up with them, then stays at its own height until the first text comes in. On a phone the chip passes there, so it leaves for a moment
-    const at = y / innerHeight, under = this.heroEnd - y + (this.low ? 12 : 46), here = innerHeight * (this.low ? .60 : .44), first = this.low && at < .5, seen = (a, b, c, d) => smooth(a, b, at) * (1 - smooth(c, d, at));
+    const at = y / innerHeight, under = this.heroEnd - y + (this.low ? 12 : 34), here = innerHeight * (this.low ? .60 : .44), first = this.low && at < .5, seen = (a, b, c, d) => smooth(a, b, at) * (1 - smooth(c, d, at));
     this.cue.style.top = (first ? under : this.low ? here : Math.max(here, under)).toFixed(1) + 'px'; this.cue.classList.toggle('first', first);
-    this.at = at; this.scrolled = this.low && !first ? seen(.60, .70, .84, .96) : this.low ? seen(.02, .07, .30, .38) : seen(.02, .07, .74, .86); this.hint();
+    this.at = at; this.scrolled = this.low && !first ? seen(.60, .70, .84, .96) : this.low ? seen(.02, .07, .30, .38) : seen(.02, .07, .74, .86); this.hint(); if (this.view?.VP) this.clear();
     this.goal = calm() ? (t < .5 ? k : next) : k + (next - k) * [() => smooth(.02, .96, t), () => smooth(.04, 1, t), () => smooth(.2, .86, t), () => Math.max(0, Math.min(1, (t - .14) / .76))][i]();
   }
   hint() { this.cue.style.opacity = Math.max(this.scrolled, this.rested || 0).toFixed(3); }
+  // the thin line under the hint always ends well above the chip
+  clear() {
+    if (!+this.cue.style.opacity) return; const v = this.view, W = v.W, H = v.H, x = this.cue.offsetLeft, C = [[-7, -7], [W + 7, -7], [W + 7, H + 7], [-7, H + 7]].map(q => v.project(q[0], q[1], 0)); let y = 1e9;
+    C.forEach((a, i) => { const b = C[(i + 1) % 4]; for (let t = 0; t < 1; t += .02) { const px = a[0] + (b[0] - a[0]) * t; if (Math.abs(px - x) < 60) y = Math.min(y, a[1] + (b[1] - a[1]) * t); } });
+    const line = this.cue.lastElementChild; line.style.height = Math.round(Math.max(20, Math.min(84, y - 36 - this.cue.offsetTop - line.offsetTop))) + 'px';
+  }
   rest(dt) { // seconds spent at the very top
     if (this.at >= .07) { this.waited = this.rested = 0; return; } if (this.at < .02) this.waited += dt;
-    if (this.waited > 2 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .7); this.hint(); }
+    if (this.waited > 2 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .7); this.hint(); this.clear(); }
   }
   poses() {
     const W = this.view.W, H = this.view.H, w = this.cv.clientWidth, h = this.cv.clientHeight, asp = w / h, tall = asp < 1;
@@ -122,7 +127,7 @@ export class Flight {
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty || this.spin || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.turned = this.turn; this.dirty = false;
-      this.update(dt); const wait = this.view.render(); if (wait) this.dirty = true; this.label(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
+      this.update(dt); const wait = this.view.render(); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
       if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }

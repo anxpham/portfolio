@@ -22,15 +22,15 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=66">
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=64"></script>
-<link rel="modulepreload" href="js/home.js?v=64">
-<link rel="modulepreload" href="js/chip.js?v=64">
-<link rel="modulepreload" href="js/viewer.js?v=64">
-<link rel="modulepreload" href="js/models.js?v=64">
-<link rel="modulepreload" href="js/live.js?v=64">
-<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=64";document.head.append(l)}</script>
+<script type="module" src="js/app.js?v=66"></script>
+<link rel="modulepreload" href="js/home.js?v=66">
+<link rel="modulepreload" href="js/chip.js?v=66">
+<link rel="modulepreload" href="js/viewer.js?v=66">
+<link rel="modulepreload" href="js/models.js?v=66">
+<link rel="modulepreload" href="js/live.js?v=66">
+<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=66";document.head.append(l)}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 </head>
 <body>
@@ -56,11 +56,8 @@
     <span class="mark" data-k="5" data-at="206.02,574.5,.285"><b>Gate</b>, 0.15 µm wide</span>
     <span class="mark" data-k="5" data-side="left" data-at="205.8,574.28,.06"><b>Silicon</b></span>
     <div class="ruler"><span></span><i></i></div>
-    <div class="play" role="group" aria-label="Game of Life controls">
-      <button class="pause" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i1" d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/><path class="i2" d="M2.5 .8 12.5 7l-10 6.2z"/></svg><span>Pause</span></button>
-      <button class="step" type="button" data-g="step" title="Next step"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 .8 9.5 7l-8 6.2zM10.2 1h2.6v12h-2.6z"/></svg><span>Step</span></button>
-      <i></i>
-      <button type="button" data-g="Random">Random</button><button class="more on" type="button" data-g="Acorn">Acorn</button><button class="more" type="button" data-g="Glider">Glider</button><button class="more" type="button" data-g="Pulsar">Pulsar</button>
+    <div class="play" role="group" aria-label="Starting pattern of the Game of Life">
+      <button type="button" data-g="Random">Random</button><button class="on" type="button" data-g="Acorn">Acorn</button><button class="more" type="button" data-g="Glider">Glider</button><button class="more" type="button" data-g="Pulsar">Pulsar</button>
     </div>
     <p class="cue" aria-hidden="true">Scroll to dive in<i></i></p>
     <a class="jump" href="#projects">Skip to the projects</a>
@@ -168,7 +165,7 @@
   <div class="rows">
     <div><p class="when">Sept 2024 to June 2025</p><div><h3>Tutor and teaching assistant</h3><p>Shoreline Community College, Math and Science Learning Center</p><p>Tutored calculus, linear algebra, physics, statistics and programming, ran study sessions built on class material, and managed the front desk and its appointments.</p></div></div>
     <div><p class="when">Dec 2024 to March 2025</p><div><h3>Supporting officer, Computer Science Club</h3><p>Shoreline Community College</p><p>Helped run events, workshops, company tours and team coding projects.</p></div></div>
-    <div><p class="when">Sept 2020 to Feb 2025</p><div><h3>Lead content producer and team lead</h3><p>Helianthus Photography Club, Ho Chi Minh City, Vietnam</p><p>Led photo and advertising campaigns across Vietnam, and helped the club’s page grow past 31,000 followers.</p></div></div>
+    <div><p class="when">Sept 2020 to Feb 2025</p><div><h3>Lead content producer and team lead for photography campaigns</h3><p>Helianthus Photography Club, Ho Chi Minh City, Vietnam</p><p>Led photo and advertising campaigns across Vietnam, and helped the club’s page grow past 31,000 followers.</p></div></div>
   </div>
 </div></section>
 
@@ -197,6 +194,7 @@
   <div class="head"><h2>Certification</h2></div>
   <ul class="certs">
     <li><h3>Microsoft Office Specialist in Excel</h3><p>Microsoft</p><p>Score 975 out of 1000</p><p>September 2025</p></li>
+    <li><h3>Associate Degree in Computer Science</h3><p>Shoreline Community College</p><p>GPA 3.9 / 4.0</p><p>March 2023</p></li>
   </ul>
 </div></section>
 </div>

@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=64';
+import { ChipView, loadChip } from './chip.js?v=66';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -76,10 +76,10 @@ export class Explorer {
     const w = fit(c.width, c.h), inside = (x, lo, hi, w) => q || w > hi - lo ? x : Math.min(hi - w * .46, Math.max(lo + w * .46, x)); // a close view near the edge does not show empty table
     return { ...over, x: inside(c.x, die[0], die[2], w), y: inside(c.y, die[1], die[3], w / asp), width: w };
   }
-  // 3d, top or photo. The photo is the realistic look: the whole chip in 3D under a lamp, which fades into the drawing as you zoom in
+  // 3d, top or photo. The photo is the realistic look: the whole chip in 3D under a lamp. Zoom in too far and it changes to the 3D drawing
   see(way) {
     const v = this.view, c = this.path?.to || v?.cam, top = way === 'top'; this.photo = way === 'photo';
-    if (this.photo && v && (this.part || this.lift > .02 || c.width < Math.max(v.W, v.H) * .8 || Math.abs(c.x - v.W / 2) > v.W * .3)) { if (this.then) { this.skip(); this.end(); } this.mode(false); this.goto(this.whole()); }
+    if (this.photo && v && (this.part || this.lift > .02 || c.width < Math.max(v.W, v.H) * 1.2 || Math.abs(c.x - v.W / 2) > v.W * .3)) { if (this.then) { this.skip(); this.end(); } this.mode(false); this.goto(this.whole()); }
     else if (this.top === top) this.mode(top); else this.look(top);
     this.draw();
   }
@@ -225,8 +225,8 @@ export class Explorer {
   tags(list) { const box = this.root.querySelector('.tags'); box.innerHTML = ''; this.tagList = list.map(t => { const el = document.createElement('span'); el.innerHTML = t.html; if (t.cls) el.className = t.cls; box.append(el); return { ...t, el }; }); this.draw(); return this.tagList; }
   // the lamp hangs over the pointer. Left alone, it wanders
   lamp(dt, now) {
-    const v = this.view, S = Math.max(v.W, v.H), far = Math.max(0, Math.min(1, (v.cam.width / S - .42) / .30)), aim = this.photo ? far * far * (3 - 2 * far) : 0, want = v.shot ? aim : 0, was = v.mix || 0;
-    if (this.photo && !this.path && aim > .5 !== this.lit) this.say(aim > .5);
+    const v = this.view, S = Math.max(v.W, v.H), far = Math.max(0, Math.min(1, (v.cam.width / S - .85) / .30)), aim = this.photo ? far * far * (3 - 2 * far) : 0, want = v.shot ? aim : 0, was = v.mix || 0;
+    if (this.photo && !this.path && aim < .5) { this.photo = false; this.mode(false); return true; } // too close for a flat picture: go on in 3D
     v.mix = was + (want - was) * (calm() ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(want - v.mix) < .004) v.mix = want; if (!v.mix && !was) return false;
     const a = (this.turn = (this.turn ?? 2.2) + (calm() ? 0 : dt * .32)), idle = !this.hand || now - this.handAt > 4000, e = v.eye || [v.W / 2, v.H / 2, S], m = .56 * S / Math.max(e[2], S * .3), X = v.W / 2 + (v.W / 2 - e[0]) * m, Y = v.H / 2 + (v.H / 2 - e[1]) * m, // from here the lamp shines off the middle of the chip straight into the camera, from any side
       to = idle ? [X + v.W * .78 * Math.cos(a), Y + v.H * .78 * Math.sin(a * 1.31)] : [X + (this.hand[0] - v.W / 2) * 1.7, Y + (this.hand[1] - v.H / 2) * 1.7]; v.lamp ??= [to[0], to[1], S * .56];
