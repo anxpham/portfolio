@@ -1,6 +1,6 @@
-// spark.js: the wire beside the opening scroll. It is not there at the top of the page: it comes in with the dark room, out of the top bar.
+// spark.js: the wire beside the opening scroll. It is not there at the top of the page: it comes in with the dark room, from its first stop to its last.
 // A spark runs along it as you scroll, past one via for each stop, and it stops at the last one, the projects.
-import { calm } from './viewer.js?v=45';
+import { calm } from './viewer.js?v=47';
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = (c, a) => `rgba(${c},${a})`;
 const INK = [23, 23, 23], PALE = [255, 255, 255], RUST = [154, 61, 6], EMBER = [236, 122, 48];
@@ -31,28 +31,28 @@ class Trace {
     this.bits = this.bits.filter(b => (b.t += dt) < b.life); for (const b of this.bits) { const f = Math.exp(-dt * 3); b.u *= f; b.v = b.v * f + 46 * dt; b.x += b.u * dt; b.y += b.v * dt; g.fillStyle = rgb(core, .9 * (1 - b.t / b.life)); g.beginPath(); g.arc(b.x, b.y, 1.15, 0, 6.283); g.fill(); }
   }
 }
-const STOPS = ['The chip', 'The board', 'One cell', 'One flip-flop', 'One transistor', 'Projects'];
+const STOPS = ['The chip', 'One cell', 'One transistor', 'Projects'], N = STOPS.length - 1;
 export function spark(flight) {
   const root = flight.root, stick = root.querySelector('.stick'), next = document.querySelector('#projects'), nav = document.createElement('nav'), made = c => { const cv = document.createElement('canvas'); cv.className = c; cv.setAttribute('aria-hidden', 'true'); return cv; };
-  nav.className = 'wire dark'; nav.setAttribute('aria-label', 'Steps of the opening'); nav.innerHTML = STOPS.map((n, i) => i < 5 ? `<button type="button" data-i="${i + 1}"><span>${n}</span></button>` : `<a href="#projects"><span>${n}</span></a>`).join('');
+  nav.className = 'wire dark'; nav.setAttribute('aria-label', 'Steps of the opening'); nav.innerHTML = STOPS.map((n, i) => i < N ? `<button type="button" data-i="${i + 1}"><span>${n}</span></button>` : `<a href="#projects"><span>${n}</span></a>`).join('');
   const one = new Trace(made('trace')); nav.prepend(one.cv); stick.append(nav); const items = [...nav.querySelectorAll('button,a')];
-  nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) scrollTo({ top: flight.top + flight.anchor[+b.dataset.i], behavior: calm() ? 'auto' : 'smooth' }); });
+  nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) scrollTo({ top: flight.top + flight.stops[+b.dataset.i], behavior: calm() ? 'auto' : 'smooth' }); });
   const shape = () => {
     if (!stick.clientHeight || !next.clientWidth) return; // the front page is hidden behind a project
     const low = innerWidth <= 760, h2 = next.querySelector('h2'), o = next.getBoundingClientRect(), r = h2.getBoundingClientRect(), left = Math.round(r.left - o.left);
     const room = !low && left >= 190, at = low ? 9 : room ? left - 56 : Math.round(left / 2), x = Math.min(at, 75), W = x + (low ? 24 : 75), H = stick.clientHeight, a = low ? 132 : 168, // in the empty margin left of the text; with enough room the names stand beside it
-      b = H - (low ? 150 : 128), y = i => a + (b - a) * i / 5, pts = [[x, low ? 60 : 68], [x, b]];
+      b = H - (low ? 150 : 128), y = i => a + (b - a) * i / N, pts = [[x, a], [x, b]];
     one.shape(W, H, pts, STOPS.map((_, i) => [x, y(i)]));
     nav.style.left = at - x + 'px'; nav.style.width = W + 'px'; nav.style.setProperty('--x', x + 'px'); nav.classList.toggle('named', room); items.forEach((el, i) => { el.style.top = y(i) + 'px'; });
   };
   shape(); const watch = new ResizeObserver(shape); watch.observe(stick); watch.observe(next); document.fonts?.ready.then(shape);
   let last = performance.now(), now = -1; const tick = t => {
     requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000); last = t; if (document.hidden || root.classList.contains('flat')) return;
-    const y = -root.getBoundingClientRect().top, end = root.offsetHeight - innerHeight, A = flight.anchor, away = y > end + innerHeight;
+    const y = -root.getBoundingClientRect().top, end = root.offsetHeight - innerHeight, A = flight.stops, away = y > end + innerHeight; // the light reaches the last stop as the projects come up
     if (!away && root.offsetParent !== null) {
-      let i = 0; while (i < 5 && y > A[i + 1]) i++; const lo = A[i], hi = i < 5 ? A[i + 1] : end, f = Math.max(0, Math.min(1, (y - lo) / Math.max(1, hi - lo))), from = i ? one.vias[i - 1].s : 0, to = i < 5 ? one.vias[i].s : one.all;
+      let i = 0; while (i < N && y > A[i + 1]) i++; const lo = A[i], hi = i < N ? A[i + 1] : end + innerHeight * .4, f = Math.max(0, Math.min(1, (y - lo) / Math.max(1, hi - lo))), from = i ? one.vias[i - 1].s : 0, to = i < N ? one.vias[i].s : one.all;
       one.dark = 1; if (flight.dark) one.draw(dt, from + (to - from) * f); else one.at = one.was = 0;
-      const near = Math.max(0, Math.min(5, Math.round(i + f) - 1)); if (near !== now) { now = near; items.forEach((el, n) => el.classList.toggle('on', n === near)); }
+      const near = Math.max(0, Math.min(N, Math.round(i + f) - 1)); if (near !== now) { now = near; items.forEach((el, n) => el.classList.toggle('on', n === near)); }
     }
   }; requestAnimationFrame(tick);
 }

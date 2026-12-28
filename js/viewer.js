@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=45';
+import { ChipView, loadChip } from './chip.js?v=47';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -28,8 +28,8 @@ const nice = um => um >= 1000 ? +(um / 1000).toPrecision(3) + ' mm' : um >= 1 ? 
 export function scaleBar(el, view) {              // a ruler that always shows a round number
   const per = view.cam.width / view.cv.clientWidth, want = per * 110, p = 10 ** Math.floor(Math.log10(want)), v = [1, 2, 5, 10].map(k => k * p).filter(k => k <= want).pop(); el.firstChild.textContent = nice(v); el.lastChild.style.width = v / per + 'px';
 }
-export function flight(from, to, t) {             // zoom smoothly towards a point
-  const e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, w = from.width * (to.width / from.width) ** e, k = Math.abs(from.width - to.width) < 1e-6 ? 1 - e : (w - to.width) / (from.width - to.width), m = (a, b) => b + (a - b) * k, l = (a, b) => a + (b - a) * e;
+export function flight(from, to, t, ease) {       // zoom smoothly towards a point
+  const e = ease ? ease(t) : t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, w = from.width * (to.width / from.width) ** e, k = Math.abs(from.width - to.width) < 1e-6 ? 1 - e : (w - to.width) / (from.width - to.width), m = (a, b) => b + (a - b) * k, l = (a, b) => a + (b - a) * e;
   return { width: w, x: m(from.x, to.x), y: m(from.y, to.y), z: l(from.z || 0, to.z || 0), az: l(from.az, to.az), el: l(from.el, to.el), flat: l(from.flat || 0, to.flat || 0), sx: l(from.sx || 0, to.sx || 0), sy: l(from.sy || 0, to.sy || 0) };
 }
 

@@ -1,8 +1,8 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=45';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=45';
-import { Life, LifeOnChip } from './live.js?v=45';
-import { spark } from './spark.js?v=45';
+import { loadChip, hex, smooth } from './chip.js?v=47';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=47';
+import { Life, LifeOnChip } from './live.js?v=47';
+import { spark } from './spark.js?v=47';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -45,11 +45,15 @@ export class Flight {
   measure() { const vh = innerHeight; this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
     // a chapter is "on" when its text sits in the middle of a wide screen, or near the bottom of a phone
     this.anchor = this.parts.map((el, i) => { if (!i) return 0; const b = el.firstElementChild, y = el.offsetTop + b.offsetTop - (b.offsetParent === el ? 0 : el.offsetTop); return this.low ? y + b.offsetHeight - vh + 82 : y + b.offsetHeight / 2 - vh / 2; });
+    // where the camera is on the way down, as [scroll, k]. The first text covers two views, the chip and the board coming out of it.
+    // From one cell (3) it goes straight through to one transistor (5).
+    const [, one, two, three] = this.anchor, [up, down] = this.low ? [.24, .05] : [.28, .12];
+    this.path = [[0, 0], [one - up * vh, 1], [one + down * vh, 2], [two, 3], [three, 5]]; this.stops = [0, one + down * vh, two, three];
     const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.follow(); this.dirty = true; }
   follow() {
-    const y = scrollY - this.top, a = this.anchor; let i = 0; while (i < a.length - 2 && y > a[i + 1]) i++;
-    const t = Math.max(0, Math.min(1, (y - a[i]) / (a[i + 1] - a[i]))); const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
-    this.goal = calm() ? Math.round(i + t) : i + smooth(i ? .16 : .02, i ? .84 : .88, t);
+    const y = scrollY - this.top, a = this.anchor, p = this.path; let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
+    const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
+    this.goal = calm() ? (t < .5 ? k : next) : k + (next - k) * [() => smooth(.02, .96, t), () => smooth(.04, 1, t), () => smooth(.2, .86, t), () => Math.max(0, Math.min(1, (t - .14) / .76))][i]();
   }
   poses() {
     const W = this.view.W, H = this.view.H, w = this.cv.clientWidth, h = this.cv.clientHeight, asp = w / h, tall = asp < 1;
@@ -58,16 +62,16 @@ export class Flight {
     if (tall) { const s = .19; return [
       { x: W / 2, y: H / 2, width: 1010, az: -30, el: 30, sy: under(1010, 30) }, { x: W / 2, y: H / 2, width: 1040, az: -38, el: 52, sy: s },
       { x: W / 2, y: H / 2, z: 120, width: 1130, az: -26, el: 27, sy: s - .03 }, { x: 203.2, y: 579.2, width: 40, az: -30, el: 50, sy: s },
-      { x: 203.1, y: 575.3, width: 10.5, az: -26, el: 47, sy: s }, { x: 206.02, y: 574.48, z: .3, width: 1.25, az: -34, el: 36, sy: s }]; }
+      { x: 203.1, y: 575.3, width: 10.5, az: -31, el: 44, sy: s }, { x: 206.02, y: 574.48, z: .3, width: 1.25, az: -34, el: 36, sy: s }]; }
     const s = Math.min(.19, .10 + (asp - 1) * .12), m = Math.max(1, 1.6 / asp);
     return [
       { x: W / 2, y: H / 2, width: 1240 * Math.max(.92, asp / 1.6), az: -27, el: 23, sy: under(1240 * Math.max(.92, asp / 1.6), 23) }, { x: W / 2, y: H * .5, width: 1700 * Math.max(1, asp / 1.6), az: -36, el: 50, sx: s, sy: -.01 },
       { x: W / 2, y: H * .5, z: 130, width: 1720 * Math.max(1, asp / 1.6), az: -24, el: 25, sx: s, sy: -.02 }, { x: 203.2, y: 579.2, width: 72 * m, az: -28, el: 50, sx: s },
-      { x: 203.1, y: 575.3, width: 17 * m, az: -26, el: 46, sx: s }, { x: 206.02, y: 574.48, z: .3, width: 2.3 * m, az: -34, el: 34, sx: s }];
+      { x: 203.1, y: 575.3, width: 17 * m, az: -30, el: 44, sx: s }, { x: 206.02, y: 574.48, z: .3, width: 2.3 * m, az: -34, el: 34, sx: s }];
   }
   update(dt) {
     const v = this.view, k = this.k, i = Math.min(4, Math.floor(k)), P = this.poses(), t = k - i, near = (c, w = .5) => Math.max(0, 1 - Math.abs(k - c) / w);
-    Object.assign(v.cam, flight(P[i], P[i + 1], t));
+    Object.assign(v.cam, flight(P[i], P[i + 1], t, i === 3 ? x => x ** 2.5 : i === 4 ? x => 1 - (1 - x) ** 1.8 : null)); // no stop on the way from the cell to the transistor
     if (this.spin) { const f = Math.exp(-dt / .19); this.turn += this.spin * .19 * (1 - f); this.spin = Math.abs(this.spin) < 2 ? 0 : this.spin * f; }
     this.sway = this.sway.map((s, n) => s + (this.swayTo[n] - s) * Math.min(1, dt * 4)); if (i || t > .5) this.turn *= Math.exp(-dt * 3);
     v.cam.az += this.sway[0] * -7 + this.turn; v.cam.el = Math.max(10, v.cam.el + this.sway[1] * 5);
