@@ -512,13 +512,21 @@ export class ChipView {
     return { vao, b, n: e.n, range: e.range, parts: e.parts, used: this.frame };
   }
   tileOf(kind, t) {
-    const m = this[kind], all = this.budget > 1e8; let e = m.get(t); // all: every block at once, for the picture of the whole chip. Those are sorted into squares later, when you come near
-    if (!e || e.plain && !all) {
-      if (!all && this.made && performance.now() - this.began > 7) this.budget = 0; if (this.budget <= 0) { if (e) e.used = this.frame; return e || null; }
-      this.budget--; this.made = true; const box = this.L.expand(t, kind, l => !this.topSet.has(l)); if (e) { this.gl.deleteBuffer(e.b); this.gl.deleteVertexArray(e.vao); }
-      e = this.upload(all ? box : this.squares(box, this.L.tile, 5)); e.plain = all; if (!m.has(t)) this.fresh = true; m.set(t, e);
-    }
+    const m = this[kind], all = this.budget > 1e8; let e = m.get(t); // all: every block at once, for the picture of the whole chip. Those are sorted into squares later, in a quiet moment
+    if (!e) { if (!all && this.made && performance.now() - this.began > 7) this.budget = 0; if (this.budget <= 0) return null; this.budget--; this.made = true; e = this.make(kind, t, all); this.fresh = true; }
     e.used = this.frame; return e;
+  }
+  make(kind, t, plain) {
+    const m = this[kind], old = m.get(t), box = this.L.expand(t, kind, l => !this.topSet.has(l)), e = this.upload(plain ? box : this.squares(box, this.L.tile, 5)); e.plain = plain; e.used = old ? old.used : this.frame;
+    if (old) { this.gl.deleteBuffer(old.b); this.gl.deleteVertexArray(old.vao); } m.set(t, e); return e;
+  }
+  // while nothing moves: sort one of the blocks in the picture. It looks the same, but is quicker to draw from then on
+  tidy() { if (this.lost || !this.shown) return; for (const [kind, list] of this.shown) for (const [t, e] of list) if (e.plain && this[kind].get(t) === e) { this.make(kind, t, false); return; } }
+  // get the blocks around a place ready, nearest first, whenever the browser has nothing to do. wide: how far for the wires, close: how far for the gates, in um
+  warm(x, y, wide, close) {
+    const T = this.L.tile * this.L.unit, n = this.L.nt, jobs = []; for (let t = 0; t < n * n; t++) { const X = (t % n) * T, Y = Math.floor(t / n) * T, d = Math.hypot(Math.max(X - x, 0, x - X - T), Math.max(Y - y, 0, y - Y - T)); if (d < close) jobs.push([d, 'gates', t]); if (d < wide) jobs.push([d + 1, 'wires', t]); }
+    jobs.sort((a, b) => a[0] - b[0]); const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 5 }), 50));
+    const go = d => { while (jobs.length && d.timeRemaining() > 4) { const [, kind, t] = jobs.shift(), e = this[kind].get(t); if (this.lost) return; if (!e || e.plain) this.make(kind, t, false); } if (jobs.length) idle(go); }; idle(go);
   }
   trim(kind, max) { const m = this[kind]; if (m.size <= max) return; const a = [...m].sort((p, q) => p[1].used - q[1].used); for (const [t, e] of a.slice(0, m.size - max)) if (e.used !== this.frame) { this.gl.deleteBuffer(e.b); this.gl.deleteVertexArray(e.vao); m.delete(t); } }
   bindRange(e, start) { const gl = this.gl; gl.bindVertexArray(e.vao); gl.bindBuffer(gl.ARRAY_BUFFER, e.b); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, start * 20); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, start * 20 + 16); }
@@ -719,7 +727,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     const thick = Math.max(...tops.map(z => z[1] - z[0])), lean = Math.cos(clamp(c.el, 3, 89.9) * Math.PI / 180), sides = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0, d = Math.hypot(this.eye[0] - clamp(this.eye[0], x, x + u0 + 9), this.eye[1] - clamp(this.eye[1], y, y + u0 + 9), this.eye[2]); return thick * lean * this.pxum * this.dist / Math.max(d, 1e-3) < .5 ? 4 : 16; };
     for (const t of tiles) { const e = this.tileOf('wires', t); if (e) wires.push([t, e]); }
     if (showGates) for (const t of tiles) { const e = this.tileOf('gates', t); if (e) gates.push([t, e]); }
-    this.pending = this.budget <= 0; this.trim('gates', this.o.keepGates || 90);
+    this.shown = [['wires', wires], ['gates', gates]]; this.pending = this.budget <= 0; this.trim('gates', this.o.keepGates || 90);
     this.bakeGlow(); this.updateCov();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
     if (this.edge > .001) { const { p, u } = this.prog.back ??= this.build(VS_BACK, FS_BACK); gl.useProgram(p); gl.bindVertexArray(this.empty); gl.disable(gl.DEPTH_TEST); gl.uniform3f(u.uBg, ...bg); gl.uniform1f(u.uEdge, this.edge); gl.uniform2f(u.uAt, .5 + (c.sx || 0), .5); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); }

@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=107';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=107';
-import { Life, LifeOnChip } from './live.js?v=107';
-import { spark } from './spark.js?v=107';
-import { Edges, outline } from './edges.js?v=107';
+import { loadChip, hex, smooth } from './chip.js?v=109';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=109';
+import { Life, LifeOnChip } from './live.js?v=109';
+import { spark } from './spark.js?v=109';
+import { Edges, outline } from './edges.js?v=109';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -41,7 +41,7 @@ export class Flight {
       for (let g = 0; g < 18; g++) this.life.step();
       await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 22 + '%'; }); await spread(v.bakeMap(small() ? 2048 : 4096, PHOTO), p => { bar.style.width = 82 + p * 18 + '%'; });
       this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) await new Promise(requestAnimationFrame); // finish the first picture before showing it
-      this.root.classList.add('ready'); this.loop(); spark(this);
+      this.root.classList.add('ready'); this.loop(); spark(this); v.warm(203, 579, 200, 95); // get the blocks around the chosen cell ready before anyone scrolls there
     } catch (e) { console.warn('3D view unavailable:', e.message); this.still(); }
   }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
@@ -115,23 +115,23 @@ export class Flight {
   light(dt) {
     if (!this.edges || !this.view.VP) return; const k = this.k, v = this.view, px = z => p => p.map(q => v.project(q[0], q[1], z)), set = (s, on) => on > .004 ? [{ ...s, on, raw: s.loops, loops: s.loops.map(px(s.z)), tops: s.loops.map(px(s.z + s.tall * (.6 + .4 * on))), high: s.loops.map(px(s.z + s.tall * 1.35 * (.6 + .4 * on))) }] : [];
     const cell = smooth(2.70, 2.95, k) * (1 - smooth(3.05, 3.35, k)), gate = smooth(4.72, 4.96, k);
-    this.edges.draw([...set(this.cell, cell), ...set(this.gate, gate)], calm() ? 8 : (this.time = ((this.time || 8) + dt) % 3600));
+    this.edges.draw([...set(this.cell, cell), ...set(this.gate, gate)], calm() ? 8 : (this.time = ((this.time || 8) + dt) % 3600), this.sway);
   }
   label() {
     const v = this.view, w = this.cv.clientWidth, h = this.cv.clientHeight;
     for (const m of this.marks) { const show = Math.abs(this.k - m.k) < .16 && this.root.classList.contains('ready'); m.el.classList.toggle('show', show); if (show) { const p = v.project(...m.at); m.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translateY(-50%)`; const text = this.low ? 0 : this.parts[m.k === 3 ? 2 : 3].querySelector('p').getBoundingClientRect().right, left = (m.el.dataset.side === 'left' && p[0] - 60 - m.el.offsetWidth > Math.max(130, text)) || p[0] > w - 170; m.el.classList.toggle('left', left); if (left) m.el.style.transform += ' translateX(-100%)'; if (p[1] < 0 || p[1] > h) m.el.classList.remove('show'); } }
   }
   loop() {
-    let last = performance.now(), slow = 0, moved = 0, low = 0, late = 0; const full = this.view.dpr;
+    let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr;
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused) return;
-      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.light(dt); this.rest(gone); const rays = this.edges.rays; if (rays?.live) { late = late * .96 + (gone > .026 ? .04 : 0); if (late > .6 && rays.fine > .5) { rays.fine *= .8; late = 0; } } // the light gets softer on a slow computer
+      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.rest(gone);
       if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
-      if (!(gap || moving || sway || this.dirty || this.spin || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }
+      if (!(gap || moving || sway || this.dirty || this.spin || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.turned = this.turn; this.dirty = false;
-      this.update(dt); const wait = this.view.render(); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
-      if (!wait) slow = slow * .92 + (dt > .026 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
+      this.update(dt); const wait = this.view.render(); this.light(dt); if (wait) this.dirty = true; this.label(); // the light comes after the chip, so both have the same camera this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
+      if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }
 }
