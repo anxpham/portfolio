@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=52';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=52';
-import { Life, LifeOnChip } from './live.js?v=52';
-import { spark } from './spark.js?v=52';
-import { Edges } from './edges.js?v=52';
+import { loadChip, hex, smooth } from './chip.js?v=53';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=53';
+import { Life, LifeOnChip } from './live.js?v=53';
+import { spark } from './spark.js?v=53';
+import { Edges, outline } from './edges.js?v=53';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -12,7 +12,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 const CUTS = [
   [/met5|via4/, 2.50, 2.88, [203.2, 577], [166, 548, 240, 600]], [/met4|via3/, 2.55, 2.92, [203.2, 577], [173, 554, 233, 595.5]], [/met3|via2/, 2.60, 2.95, [203.2, 577], [178.5, 559, 227.5, 592]],
   [/met2|^via$/, 2.66, 2.98, [203.2, 577], [183, 564.5, 223, 589.3]], [/met1|mcon/, 3.20, 3.66, [203.1, 575], [197.6, 570.8, 208.4, 577.6]], [/li1|licon/, 4.20, 4.70, [206, 574.4], [204.4, 572.8, 206.95, 575.25]]];
-const WHITE = [255, 250, 242], MINT = [96, 255, 190], GOLD = [255, 205, 100];
+const MINT = [120, 255, 205];
 
 export class Flight {
   constructor(root) {
@@ -33,8 +33,8 @@ export class Flight {
       const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
       const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, onLost: () => this.still() });
       this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
-      const f = places.one, frame = (r, z, color, dim) => ({ c: [[r[0], r[1], z], [r[0] + r[2], r[1], z], [r[0] + r[2], r[1] + r[3], z], [r[0], r[1] + r[3], z]], color, dim });
-      this.edges = new Edges(this.stick, this.cv); this.cell = [...f.gates.map(q => frame(q.slice(1), 1.5, WHITE, .66)), frame(f.flop, 1.5, MINT, .66)]; this.gate = [frame([205.945, 574.155, .15, .65], .285, GOLD, .24)]; // the 17 circuits of one cell, and the gate of one transistor
+      const f = places.one, box = r => [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]], gate = [205.945, 574.155, .15, .65];
+      this.edges = new Edges(this.stick, this.cv); this.cell = { ...outline([...f.gates.map(q => q.slice(1)), f.flop]), mark: [box(f.flop)], tint: MINT, z: 1.5, dim: .62 }; this.gate = { loops: [box(gate)], inner: [], mark: [], z: .285, dim: .24 }; // the 17 circuits of one cell, and the gate of one transistor
       this.cuts = layout.layers.map(([n]) => CUTS.findIndex(c => c[0].test(n)));
       for (let g = 0; g < 18; g++) this.life.step();
       await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 40 + '%'; });
@@ -91,7 +91,7 @@ export class Flight {
   }
   // the circuits in question, with sparks along their edges
   light(dt) {
-    if (!this.edges || !this.view.VP) return; const k = this.k, v = this.view, set = (list, on) => on > .004 ? list.map(f => ({ ...f, on, p: f.c.map(q => v.project(...q)) })) : [];
+    if (!this.edges || !this.view.VP) return; const k = this.k, v = this.view, px = z => p => p.map(q => v.project(q[0], q[1], z)), set = (s, on) => on > .004 ? [{ ...s, on, loops: s.loops.map(px(s.z)), inner: s.inner.map(px(s.z)), mark: s.mark.map(px(s.z)) }] : [];
     this.edges.draw(dt, [...set(this.cell, smooth(2.70, 2.95, k) * (1 - smooth(3.05, 3.35, k))), ...set(this.gate, smooth(4.72, 4.96, k))]);
   }
   label() {
