@@ -150,7 +150,7 @@ button,input,select{font:inherit;color:inherit}
 .end a{color:inherit}.end a:hover{color:var(--accent)}
 .end .mail{display:inline-block;margin-top:20px;font-size:clamp(19px,1.7vw,24px);letter-spacing:-.02em;overflow-wrap:anywhere}
 .end ul{display:flex;flex-wrap:wrap;gap:8px 30px;list-style:none;margin:14px 0 0;padding:0}.end ul a{display:inline-block;padding:8px 0}
-.end .foot{display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between;margin-top:clamp(40px,4.4vw,64px);padding-top:22px;border-top:1px solid var(--line);font-size:14.5px;color:var(--soft)}.end .foot p{max-width:70ch}.end .foot p+p{margin-top:6px}
+.end .foot{display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between;margin-top:clamp(40px,4.4vw,64px);padding-top:22px;border-top:1px solid var(--line);font-size:14.5px;color:var(--soft)}.end .foot p{max-width:70ch}.end .foot p+p{margin-top:6px}@media(min-width:1001px){.end .foot{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(40px,5vw,90px)}}
 
 /* a project page */
 .page{padding-top:68px}
@@ -369,6 +369,7 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .certs{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:3px}
 .certs li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 34px;padding:24px clamp(18px,2vw,28px)}.certs li+li{border-top:1px solid var(--line)}
 .certs h3{font-size:19px;letter-spacing:-.015em;margin-right:auto}.certs p{font-size:15.5px;color:var(--soft)}.certs p:last-child{color:var(--ink)}
+@media(min-width:561px){.certs li{display:grid;grid-template-columns:225px 172px minmax(0,1fr);gap:6px clamp(14px,2vw,34px)}.certs h3{grid-column:1/-1}.certs p{white-space:nowrap}}@media(min-width:1001px){.certs li{grid-template-columns:minmax(0,1fr) 225px 172px 132px}.certs h3{grid-column:auto}}
 @media(max-width:760px){.certs li{gap:4px 18px}.certs h3{flex:1 0 100%;margin-bottom:4px}}
 .end{background:var(--wash)}
 /* the chip window: a card with a little room on both sides, sized so that the picture and its buttons fit on the screen together */
@@ -462,3 +463,9 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 @media(min-width:761px) and (max-width:870px){.top nav{gap:14px}.top .wrap{gap:6px 16px}}
 @media(max-width:760px){.viewer.lit .where.note:not([hidden])~.hint{display:none}}
 @media(max-width:760px){.viewer .where.note{max-width:calc(100% - 28px)}.viewer .where.note span{max-width:none}}
+.viewer .tour{position:absolute;left:0;right:0;bottom:20px;z-index:3;display:flex;justify-content:center;pointer-events:none}.viewer .tour>*{pointer-events:auto}.viewer:not(.ready) .tour,.viewer.flat .tour{display:none}
+.viewer .tour button{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 18px;border:0;border-radius:3px;background:#000000;color:#ffffff;font:inherit;font-size:15.5px;font-weight:500;cursor:pointer}.viewer .tour button:hover{background:var(--accent)}.viewer .tour svg{fill:currentColor}
+.viewer .told{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 24px;width:min(620px,100% - 40px);padding:16px 18px 14px 20px;background:#ffffff;border:1px solid #d2d2d0;border-radius:3px;box-shadow:0 10px 34px #0000001f}.viewer .told[hidden]{display:none}.viewer .told p{margin:0;font-size:17px;line-height:1.45;color:var(--ink);text-wrap:pretty}
+.viewer .told .bar{grid-column:1/-1;display:flex;gap:5px}.viewer .told .bar i{flex:1;height:3px;background:#e2e2e0}.viewer .told .bar b{display:block;width:0;height:100%;background:var(--accent)}
+.viewer.touring [data-t=play],.viewer.touring .where,.viewer.touring .hint{display:none}@media(max-width:1240px){.viewer.touring .tour{bottom:74px}}
+@media(max-width:760px){.viewer .tour{bottom:62px;justify-content:flex-start;padding:0 14px}.viewer .tour button{min-height:40px;padding:0 15px;font-size:14.5px}.viewer.touring .tour{bottom:60px}.viewer .told{width:100%;gap:10px 14px;padding:12px 12px 11px 14px}.viewer .told p{font-size:15px}.viewer.real.guided .where{bottom:114px}}

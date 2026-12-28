@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=72';
+import { ChipView, loadChip } from './chip.js?v=74';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -45,14 +45,14 @@ export class Explorer {
   constructor(root, o) {
     this.root = root; this.o = o; this.live = null; this.lift = 0; this.at = 0; this.top = this.photo = this.real = false; root.className = o.size ? 'viewer real' : 'viewer';
     root.innerHTML = `<div class="stage"><img class="poster" src="${o.poster}" alt="${o.label}" loading="lazy"><canvas tabindex="0" role="img" aria-label="${o.label} Drag to turn it."></canvas><canvas class="veil" aria-hidden="true" hidden></canvas><div class="tags"></div><p class="where" hidden></p>
-      <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div>${o.size ? `<p class="whole"><b>${o.size[0]}</b> ${o.size[1]}</p>` : ''}<p class="hint"></p>
+      <p class="tip" hidden></p><p class="load"><span>Loading the 3D view</span><i></i></p><div class="ruler" hidden><span></span><i></i></div>${o.size ? `<p class="whole"><b>${o.size[0]}</b> ${o.size[1]}</p>` : ''}<p class="hint"></p>${o.tour ? `<div class="tour"><button type="button" data-t="play"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0 12 7 0 14z"/></svg>Play tour</button><div class="told" hidden><p aria-live="polite"></p><button type="button" data-t="stop">Stop</button><div class="bar" aria-hidden="true">${o.tour.map(() => '<i><b></b></i>').join('')}</div></div></div>` : ''}
       <div class="views"><div class="look" role="group" aria-label="How to look"><button type="button" data-v="3d">3D</button><button type="button" data-v="top">Top view</button>${o.photo ? '<button type="button" data-v="photo">Realistic look</button>' : ''}</div><div class="spots" role="group" aria-label="Where to look">${sets(o).map(q => `<div class="set">${q.map(i => `<button type="button" data-s="${i}"${i ? '' : ' class="on"'}>${o.spots[i].name}</button>`).join('')}</div>`).join('')}</div></div>
       <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="full" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1h5M11 1h5v5M16 11v5h-5M6 16H1v-5"/></svg></button></div></div>
       <div class="tools"><div class="layers" role="group" aria-label="Show or hide layers">${o.layers.map(([n, , c], i) => `<button type="button" aria-pressed="true" data-l="${i}"><i${c === 'via' || c === 'grid' ? ` class="${c}"` : ` style="background:${c[0] === '#' ? c : PALETTE[c][0]}"`}></i>${n}</button>`).join('')}</div>
       <label class="lift">Space between layers <input type="range" min="0" max="1" step=".01" value="0"></label></div>`;
     const $ = q => root.querySelector(q); this.cv = $('canvas'); this.tip = $('.tip'); this.ruler = $('.ruler'); this.bar = $('.load'); this.slide = $('.lift input'); if (o.lift === 0) $('.lift').hidden = true;
-    this.click = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.s) this.goto(+d.s); else if (d.v) this.see(d.v); else if (d.l) this.toggle(+d.l, b); else if (d.z === 'full') this.full(); else if (d.z) this.nudge(d.z === 'in' ? .55 : 1 / .55); };
-    root.addEventListener('click', this.click); this.mode(false); this.slide.addEventListener('input', () => { const l = +this.slide.value; if (this.photo) this.see('3d'); if (this.top) this.look(false); if (this.then) { this.skip(); this.end(); } this.lift = this.slide.value = l; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
+    this.click = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.t) { d.t === 'play' ? this.show(0) : this.halt(true); return; } this.halt(); if (d.s) this.goto(+d.s); else if (d.v) this.see(d.v); else if (d.l) this.toggle(+d.l, b); else if (d.z === 'full') this.full(); else if (d.z) this.nudge(d.z === 'in' ? .55 : 1 / .55); };
+    root.addEventListener('click', this.click); root.classList.toggle('guided', !!o.tour); this.mode(false); this.slide.addEventListener('input', () => { const l = +this.slide.value; if (this.photo) this.see('3d'); if (this.top) this.look(false); if (this.then) { this.skip(); this.end(); } this.lift = this.slide.value = l; if (this.path) this.path.l1 = this.path.l0 = this.lift; this.draw(); });
     const views = $('.views'), tools = $('.tools'), room = () => { this.head = views.offsetHeight + 30; root.style.setProperty('--views', views.offsetHeight + 'px'); root.style.setProperty('--tools', tools.offsetHeight + 'px'); };
     this.fits = new ResizeObserver(room); this.fits.observe(tools); this.fits.observe(views); room(); // the picture takes the room the layers leave, and the chip the room under the buttons
     this.controls(); this.wake = () => this.draw(); document.addEventListener('fullscreenchange', this.wake);
@@ -72,8 +72,8 @@ export class Explorer {
   close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.fits.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); removeEventListener('scroll', this.rolled); this.view?.free(); }
   // where the camera stands for a part: its own angle in 3D, or straight above it, north up, the way layout tools show a chip
   pose(i) {
-    const s = this.o.spots[i], c = s.cam, H = Math.max(1, this.cv.clientHeight), bar = Math.min(.3, this.head / H), asp = this.cv.clientWidth / H / (1 - bar), fit = (w, h) => Math.max(w, h * asp); // both the width and the height must fit, under the row of buttons
-    if (!this.top) return { sx: 0, flat: 0, ...c, sy: (c.sy || 0) * (1 - bar) - bar / 2, width: fit(c.width, c.h) };
+    const s = this.o.spots[i], c = s.cam, H = Math.max(1, this.cv.clientHeight), bar = Math.min(.3, this.head / H), told = this.tour && this.root.querySelector('.told'), low = told ? Math.min(.36, (told.offsetHeight + parseFloat(getComputedStyle(told.parentNode).bottom) + 8) / H) : 0, asp = this.cv.clientWidth / H / (1 - bar - low), fit = (w, h) => Math.max(w, h * asp); // both the width and the height must fit, under the row of buttons and above what the tour says
+    if (!this.top) return { sx: 0, flat: 0, ...c, sy: (c.sy || 0) * (1 - bar) - bar / 2 + low / 2, width: fit(c.width, c.h) };
     const v = this.view, q = s.cut, part = q && (q[2] - q[0]) / c.width, die = v.o.die || [0, 0, v.W, v.H], b = part > .3 && part < 1.4 ? q : !q && c.width > v.W * .9 ? die : null, over = { sx: 0, sy: -bar / 2, az: 0, el: 90, flat: 1 };
     if (b) return { ...over, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, width: fit((b[2] - b[0]) * 1.06, (b[3] - b[1]) * (s.tags?.length ? 1.2 : 1.055)) };
     const w = fit(c.width, c.h), inside = (x, lo, hi, w) => q || w > hi - lo ? x : Math.min(hi - w * .46, Math.max(lo + w * .46, x)); // a close view near the edge does not show empty table
@@ -185,7 +185,7 @@ export class Explorer {
     this.cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // no auto-scroll when the wheel is pressed
     this.cv.addEventListener('auxclick', e => e.preventDefault());
     let trail = [];                                 // the last moments of a drag, to know how fast it was let go
-    const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { this.glide = null; trail = []; if (this.then) { this.skip(); this.end(); this.slide.value = this.lift; } if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } if (this.view.cam.flat !== +this.top) Object.assign(this.view.cam, this.top ? { az: 0, el: 90, flat: 1 } : { el: Math.min(72, this.view.cam.el), flat: 0 }); };
+    const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { this.halt(); this.glide = null; trail = []; if (this.then) { this.skip(); this.end(); this.slide.value = this.lift; } if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } if (this.view.cam.flat !== +this.top) Object.assign(this.view.cam, this.top ? { az: 0, el: 90, flat: 1 } : { el: Math.min(72, this.view.cam.el), flat: 0 }); };
     cv.addEventListener('pointerdown', e => { if (!this.view) return; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
     cv.addEventListener('pointermove', e => {
       const v = this.view, o = this.seenAt; this.seenAt = [e.clientX, e.clientY]; if (o && Math.hypot(e.clientX - o[0], e.clientY - o[1]) > 2) this.over = true; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (this.photo && e.pointerType === 'mouse') { this.hand = v.ground(p[0], p[1], 0); this.handAt = performance.now(); this.draw(); } if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
@@ -242,12 +242,26 @@ export class Explorer {
       to = idle ? [X + v.W * .78 * Math.cos(a), Y + v.H * .78 * Math.sin(a * 1.31)] : [X + (this.hand[0] - v.W / 2) * 1.7, Y + (this.hand[1] - v.H / 2) * 1.7]; v.lamp ??= [to[0], to[1], S * .56];
     const k = calm() ? 1 : 1 - Math.exp(-dt * (idle ? 1.6 : 9)); v.lamp = [v.lamp[0] + (to[0] - v.lamp[0]) * k, v.lamp[1] + (to[1] - v.lamp[1]) * k, S * .56]; return !calm() || v.mix !== was;
   }
+  // the tour: fly from view to view, say what it shows, turn slowly while it is read, and go on. o.tour: [[view, what to say, 'photo' for the realistic look]]
+  show(i) {
+    const [name, say, look] = this.o.tour[i], box = this.root.querySelector('.told'); if (!this.view) return; this.tour = { i, t: 0, ms: 1100 + say.length * 37 };
+    if (!i) { const r = this.root.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) this.root.scrollIntoView({ block: r.height > innerHeight - 70 ? 'end' : 'center', behavior: calm() ? 'auto' : 'smooth' }); }
+    this.root.classList.add('touring'); box.hidden = false; box.firstElementChild.textContent = say; box.querySelectorAll('b').forEach((b, k) => { b.style.width = k < i ? '100%' : 0; });
+    if (look && this.o.photo) { this.see('photo'); this.goto(this.whole()); } else { if (this.top || this.photo || this.real) this.see('3d'); this.goto(this.o.spots.findIndex(s => s.name === name)); } this.draw();
+  }
+  guide(dt) {
+    const T = this.tour; if (this.path || this.then || this.held || this.photo && this.view.mix < .95) return; if (!calm()) this.view.cam.az += dt * 2.4; T.t += dt * 1000;
+    this.root.querySelectorAll('.told b')[T.i].style.width = Math.min(100, T.t / T.ms * 100) + '%'; if (T.t > T.ms) { if (this.o.tour[T.i + 1]) this.show(T.i + 1); else this.halt(true); } this.draw();
+  }
+  halt(home) { // home: go back to the first view, else stay where it is
+    if (!this.tour) return; this.tour = null; this.root.classList.remove('touring'); this.root.querySelector('.told').hidden = true; if (home) { if (this.photo || this.real) this.see('3d'); this.goto(0); }
+  }
   draw() { this.dirty = true; }
   loop() {
     let last = performance.now(), slow = 0, moved = 0, low = 0; const base = this.view.dpr, fine = small() ? base : Math.max(base, Math.min(2, base * 2)); let full = base, seen = ''; const levels = this.o.lift === 0 ? 0 : 6;
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), v = this.view; last = now; if (!this.seen || document.hidden) return;
-      let go = this.dirty;
+      if (this.tour) this.guide(dt); let go = this.dirty;
       if (this.path) this.glide = null; else if (this.glide) { this.coast(dt); go = true; }
       if (this.path && !(this.path.wait && this.held)) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t * p.t * (3 - 2 * p.t); this.slide.value = this.lift; if (p.t >= 1) { this.path = null; this.finish(); } go = true; }
       if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
