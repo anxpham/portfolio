@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=111';
-import { ChipView, loadChip } from './chip.js?v=111';
+import { Pointer } from './point.js?v=112';
+import { ChipView, loadChip } from './chip.js?v=112';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -280,7 +280,10 @@ export class Explorer {
   loop() {
     let last = performance.now(), slow = 0, moved = 0, low = 0; const base = this.view.dpr, fine = small() ? base : Math.max(base, Math.min(2, base * 2)); let full = base, seen = ''; const levels = this.o.lift === 0 ? 0 : 6;
     const tick = now => {
-      this.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), v = this.view; last = now; if (!this.seen || document.hidden) return;
+      this.raf = requestAnimationFrame(tick); const v = this.view; if (!this.seen || document.hidden) { last = now; return; }
+      // 30 pictures a second are plenty while only lights or the lamp move by themselves. A hand on the chip, a flight or a tour gets every picture the screen can show
+      const calmly = !(this.dirty || this.path || this.glide || this.zoom || this.tour || this.held || this.busy || this._goal?.some((g, i) => g !== v.alpha[i]) || v.grid && v.gridA !== v.gridOn || v.mix > 0 && v.mix < 1 || now - (this.handAt || 0) < 1500); if (calmly && now - last < 30) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (this.tour) this.guide(dt); let go = this.dirty;
       if (this.path) this.glide = this.zoom = null; else { if (this.glide) { this.coast(dt); go = true; } if (this.zoom) { this.ease(dt); go = true; } }
       if (this.path && !(this.path.wait && this.held)) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t * p.t * (3 - 2 * p.t); this.slide.value = this.lift; if (p.t >= 1) { this.path = null; this.finish(); } go = true; }
@@ -304,7 +307,7 @@ export class Explorer {
           t.el.style.opacity = show; t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${side ? '14px,-50%' : '-50%,-100%'}) scale(${size.toFixed(3)})`;
         }
       }
-      if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; if (v.mix > .995 && !this.busy) this.heavy = true; }
+      if (!wait && !calmly) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; if (v.mix > .995 && !this.busy) this.heavy = true; }
     }; this.raf = requestAnimationFrame(tick); this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv);
   }
 }

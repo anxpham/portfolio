@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=111';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=111';
-import { Life, LifeOnChip } from './live.js?v=111';
-import { spark } from './spark.js?v=111';
-import { Edges, outline } from './edges.js?v=111';
+import { loadChip, hex, smooth } from './chip.js?v=112';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=112';
+import { Life, LifeOnChip } from './live.js?v=112';
+import { spark } from './spark.js?v=112';
+import { Edges, outline } from './edges.js?v=112';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -12,6 +12,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 const CUTS = [
   [/met5|via4/, 2.50, 2.88, [203.2, 577], [166, 548, 240, 600]], [/met4|via3/, 2.55, 2.92, [203.2, 577], [173, 554, 233, 595.5]], [/met3|via2/, 2.60, 2.95, [203.2, 577], [178.5, 559, 227.5, 592]],
   [/met2|^via$/, 2.66, 2.98, [203.2, 577], [183, 564.5, 223, 589.3]], [/met1|mcon/, 3.20, 3.66, [203.1, 575], [197.6, 570.8, 208.4, 577.6]], [/li1|licon/, 4.20, 4.70, [206, 574.4], [204.4, 572.8, 206.95, 575.25]]];
+
+// the still pictures of the first view: size in px, how many px make 1 um, and where the corner lies from the middle of the window
+const STILL = { wide: { src: 'img/first-wide.webp?v=2', w: 1902, h: 960, scale: 1.56611, x: -876.0, y: -352.9 }, tall: { src: 'img/first-tall.webp?v=2', w: 1014, h: 834, scale: 1.00396, x: -507.0, y: -341.2 } };
 
 export class Flight {
   constructor(root) {
@@ -65,14 +68,14 @@ export class Flight {
     // From one cell (3) it goes straight through to one transistor (5).
     const [, one, two, three] = this.anchor, [up, down] = this.low ? [.24, .05] : [.28, Math.max(.04, Math.min(.12, (vh - 480) / 3300))]; // in a low window the text stays clear of the top bar
     this.path = [[0, 0], [one - up * vh, 1], [one + down * vh, 2], [two, 3], [three, 5]]; this.stops = [0, one + down * vh, two, three];
-    const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.follow(); this.dirty = true; }
+    const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.stand(); this.follow(); this.dirty = true; }
   follow() {
     const y = scrollY - this.top, a = this.anchor, p = this.path; let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
     const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
     // the hint comes in under the buttons as soon as you scroll, or after two seconds at the very top, rides up with them, then stays at its own height until the first text comes in. On a phone the chip passes there, so it leaves for a moment
     const at = y / innerHeight, under = this.heroEnd - y + (this.low ? 12 : 34), here = innerHeight * (this.low ? .60 : .44), first = this.low && at < .5, seen = (a, b, c, d) => smooth(a, b, at) * (1 - smooth(c, d, at));
     this.cue.style.top = (first ? under : this.low ? here : Math.max(here, under)).toFixed(1) + 'px'; this.cue.classList.toggle('first', first);
-    this.at = at; const clear = this.low ? 1 : smooth(16, 16 + innerHeight * .1, this.parts[1].firstElementChild.getBoundingClientRect().top - this.cue.offsetTop - this.cue.offsetHeight); // gone before the text comes up to it
+    this.root.classList.toggle('scrolled', at > .45); this.at = at; const clear = this.low ? 1 : smooth(16, 16 + innerHeight * .1, this.parts[1].firstElementChild.getBoundingClientRect().top - this.cue.offsetTop - this.cue.offsetHeight); // gone before the text comes up to it
     this.scrolled = clear * (this.low && !first ? seen(.60, .70, .84, .96) : this.low ? seen(.02, .07, .30, .38) : seen(.02, .07, .74, .86)); this.hint(); if (this.view?.VP) this.clear();
     this.goal = calm() ? (t < .5 ? k : next) : k + (next - k) * [() => smooth(.02, .96, t), () => smooth(.04, 1, t), () => smooth(.2, .86, t), () => Math.max(0, Math.min(1, (t - .14) / .76))][i]();
   }
@@ -87,17 +90,26 @@ export class Flight {
     if (this.at >= .07) { if (this.rested) { this.rested = 0; this.hint(); } this.waited = 0; return; } if (this.at < .02) this.waited += dt;
     if (this.waited > 2 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .7); this.hint(); this.clear(); }
   }
+  // how the chip lies on the first screen: just below the buttons, however tall the window is
+  first(w = this.stick.clientWidth, h = this.stick.clientHeight) {
+    const asp = w / h, tall = asp < 1, width = tall ? 1010 : 1240 * Math.max(.92, asp / 1.6), el = tall ? 30 : 23;
+    return { width, az: tall ? -30 : -27, el, sy: .5 - Math.max(.765, Math.min(1.1, (this.heroEnd + .409 * 957 * Math.sin(el * Math.PI / 180) * w / width + (tall ? 36 : 16)) / h)) };
+  }
+  // a still picture of that first view, in the very same place, until the real chip has loaded over it
+  stand() {
+    const w = this.stick.clientWidth, h = this.stick.clientHeight; if (!w || this.root.classList.contains('ready')) return; if (!this.pic) { this.pic = new Image(); this.pic.className = 'instant'; this.pic.alt = ''; this.stick.prepend(this.pic); }
+    const img = this.pic, f = this.first(w, h), tall = w < h, P = tall ? STILL.tall : STILL.wide, k = w / f.width / P.scale; if (this.picOf !== P) { this.picOf = P; img.src = P.src; }
+    img.style.width = P.w * k + 'px'; img.style.transform = `translate(${w / 2 + P.x * k}px, ${h / 2 + P.y * k - f.sy * h}px)`;
+  }
   poses() {
-    const W = this.view.W, H = this.view.H, w = this.cv.clientWidth, h = this.cv.clientHeight, asp = w / h, tall = asp < 1;
-    // on the first screen the chip lies just below the buttons, however tall the window is
-    const under = (width, el) => .5 - Math.max(.765, Math.min(1.1, (this.heroEnd + .409 * 957 * Math.sin(el * Math.PI / 180) * w / width + (tall ? 36 : 16)) / h));
+    const W = this.view.W, H = this.view.H, w = this.cv.clientWidth, h = this.cv.clientHeight, asp = w / h, tall = asp < 1, one = { x: W / 2, y: H / 2, ...this.first(w, h) };
     if (tall) { const s = .19; return [
-      { x: W / 2, y: H / 2, width: 1010, az: -30, el: 30, sy: under(1010, 30) }, { x: W / 2, y: H / 2, width: 1040, az: -38, el: 52, sy: s },
+      one, { x: W / 2, y: H / 2, width: 1040, az: -38, el: 52, sy: s },
       { x: W / 2, y: H / 2, z: 120, width: 1130, az: -26, el: 27, sy: s - .03 }, { x: 203.2, y: 579.2, width: 40, az: -30, el: 50, sy: s },
       { x: 203.1, y: 575.3, width: 10.5, az: -31, el: 44, sy: s }, { x: 206.02, y: 574.48, z: .3, width: 1.25, az: -34, el: 36, sy: s }]; }
     const s = Math.min(.19, .10 + (asp - 1) * .12), m = Math.max(1, 1.6 / asp);
     return [
-      { x: W / 2, y: H / 2, width: 1240 * Math.max(.92, asp / 1.6), az: -27, el: 23, sy: under(1240 * Math.max(.92, asp / 1.6), 23) }, { x: W / 2, y: H * .5, width: 1700 * Math.max(1, asp / 1.6), az: -36, el: 50, sx: s, sy: -.01 },
+      one, { x: W / 2, y: H * .5, width: 1700 * Math.max(1, asp / 1.6), az: -36, el: 50, sx: s, sy: -.01 },
       { x: W / 2, y: H * .5, z: 130, width: 1720 * Math.max(1, asp / 1.6), az: -24, el: 25, sx: s, sy: -.02 }, { x: 203.2, y: 579.2, width: 72 * m, az: -28, el: 50, sx: s },
       { x: 203.1, y: 575.3, width: 17 * m, az: -30, el: 44, sx: s }, { x: 206.02, y: 574.48, z: .3, width: 2.3 * m, az: -34, el: 34, sx: s }];
   }
@@ -136,15 +148,19 @@ export class Flight {
   loop() {
     let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr;
     const tick = now => {
-      this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused || this.asleep) return;
+      this.raf = requestAnimationFrame(tick); if (!this.seen || document.hidden || this.paused || this.asleep) { last = now; return; }
+      // 30 pictures a second are plenty while only the game plays, and about 70 while the view only leans with the mouse. A scroll gets every picture the screen can show
+      const zooms = Math.abs(this.goal - this.k) > .0008, leans = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002, calmly = !zooms && !leans && !this.dirty; if (now - last < (calmly ? 30 : zooms ? 0 : 12)) return;
+      const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now;
       const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.rest(gone);
-      if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
-      const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
+      const shows = this.k < 2.92; if (this.playing && shows) { // closer in, no light of the game is in the picture any more, so nothing has to be drawn again
+        this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
+      const moving = shows && this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.dirty = false;
       // the light comes after the chip, so both have the same camera
       this.update(dt); const wait = this.view.render(); this.light(dt); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
-      if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
+      if (!wait && !calmly) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }
 }

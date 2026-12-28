@@ -23,15 +23,15 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=111">
+<link rel="stylesheet" href="style.css?v=112">
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=111"></script>
-<link rel="modulepreload" href="js/home.js?v=111">
-<link rel="modulepreload" href="js/chip.js?v=111">
-<link rel="modulepreload" href="js/viewer.js?v=111">
-<link rel="modulepreload" href="js/models.js?v=111">
-<link rel="modulepreload" href="js/live.js?v=111">
-<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=111";document.head.append(l)}</script>
+<script type="module" src="js/app.js?v=112"></script>
+<link rel="modulepreload" href="js/home.js?v=112">
+<link rel="modulepreload" href="js/chip.js?v=112">
+<link rel="modulepreload" href="js/viewer.js?v=112">
+<link rel="modulepreload" href="js/models.js?v=112">
+<link rel="modulepreload" href="js/live.js?v=112">
+<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=112";document.head.append(l)}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 </head>
 <body>
@@ -45,7 +45,7 @@
 <main id="main">
 <div id="home">
 
-<section class="flight" id="top" aria-label="Introduction"><script>/* leave room for the scroll through the chip before anything is drawn */if(window.WebGL2RenderingContext&&"DecompressionStream"in window){document.currentScript.parentNode.classList.add("live");if(!document.documentElement.classList.contains("deep"))document.querySelector(".top").classList.add("over")}</script>
+<section class="flight" id="top" aria-label="Introduction"><script>/* leave room for the scroll through the chip before anything is drawn */if(window.WebGL2RenderingContext&&"DecompressionStream"in window){document.currentScript.parentNode.classList.add("live");if(!document.documentElement.classList.contains("deep")){document.querySelector(".top").classList.add("over");new Image().src="img/first-"+(innerWidth<innerHeight?"tall":"wide")+".webp?v=2"}}</script>
   <div class="stick">
     <canvas role="img" aria-label="A 3D view of the Game of Life chip. Lights move across it as the game runs."></canvas>
     <img class="still" src="img/life.webp" loading="lazy" alt="Metal wires of the Game of Life chip, with live cells glowing underneath" width="1680" height="1050">
@@ -67,7 +67,7 @@
     <div class="hero"><div class="wrap">
       <div class="intro">
         <h1>An Pham</h1>
-        <p class="lead">I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle, focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished layout.</p>
+        <p class="lead">I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle, focused on digital VLSI. I led a team of two that took a <span class="nb">1,024-cell</span> Game of Life chip from the first line of Verilog to a finished layout that meets timing at 100 MHz.</p>
         <p class="go"><a class="btn main" href="#projects">See the projects</a><a class="btn ghost" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a><span><a href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener">LinkedIn</a></span></p>
       </div>
       <figure class="portrait"><img src="img/an-pham-wide.jpg?v=37" srcset="img/an-pham-small.webp?v=37 650w, img/an-pham-wide.jpg?v=37 1300w" sizes="(max-width: 760px) 184px, 531px" width="1300" height="1660" alt="An Pham, smiling, in a white shirt and glasses"></figure>
@@ -100,13 +100,13 @@
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A program usually works through the Game of Life one cell at a time. This chip gives every cell its own small circuit, so the whole board updates at once. I led a team of two, from the Verilog to the finished layout.</p>
       <p class="uses"><b>Tools</b>Verilog, VCS, Genus, Innovus, Hammer, Magic, Netgen</p>
-      <dl class="nums"><div><dt>frames per second compared with a Python script, by calculation</dt><dd>3,727×</dd></div><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div></dl><span class="open">Open project</span></div>
+      <dl class="nums"><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>the speed of a Python script, by calculation</dt><dd>3,727×</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#register-file">
       <figure><img src="img/rf.webp?v=37" srcset="img/rf-small.webp?v=37 840w, img/rf.webp?v=37 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the register file: orange and silver wires crossing over gold and green ones"></figure>
       <div><h3>45 nm register file</h3>
       <p class="kind">Full-custom layout, FreePDK45, Cadence Virtuoso</p>
-      <p>A small, fast memory drawn by hand, transistor by transistor. I led a team of three and built the storage array.</p>
+      <p>A small, fast memory drawn by hand, transistor by transistor. I led a team of three and designed the <span class="nb">208-bit</span> storage array.</p>
       <p class="uses"><b>Tools</b>Cadence Virtuoso, Calibre DRC/LVS/xRC, HSPICE</p>
       <dl class="nums"><div><dt>transistors</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>read errors, once I fixed the clock</dt><dd>238 to 0</dd></div></dl><span class="open">Open project</span></div>
     </a>
@@ -116,13 +116,13 @@
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A <span class="nb">32-bit</span> circuit that finds the greatest common divisor of two numbers, connected through an on-chip router and an <span class="nb">8-bit</span> link.</p>
       <p class="uses"><b>Tools</b>Verilog, VCS, Verdi, Genus, Innovus, Tempus, Conformal, Hammer, Netgen</p>
-      <dl class="nums"><div><dt>the throughput of a RISC-V core, estimated</dt><dd>23.6×</dd></div><div><dt>less area than that core</dt><dd>98.4%</dd></div><div><dt>less power, estimated</dt><dd>89.7%</dd></div></dl><span class="open">Open project</span></div>
+      <dl class="nums"><div><dt>the throughput of a RISC-V core on five test pairs, estimated</dt><dd>23.6×</dd></div><div><dt>less area, GCD unit against that core</dt><dd>98.4%</dd></div><div><dt>less power, estimated</dt><dd>89.7%</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#pipelined-cpu">
       <figure><img src="img/rtl.webp" srcset="img/rtl-small.webp 840w, img/rtl.webp 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Part of the processor’s datapath, with the wires in use lit in one color per instruction"></figure>
       <div><h3>Pipelined processor</h3>
       <p class="kind">RTL design, SystemVerilog</p>
-      <p>A <span class="nb">64-bit</span> ARM-style processor built from gates and flip-flops. It works on five instructions at once and passes results straight to the ones that need them.</p>
+      <p>A <span class="nb">64-bit</span> processor built from gates and flip-flops. It runs ten ARM LEGv8 instructions, works on five at once and passes results straight to the ones that need them.</p>
       <p class="uses"><b>Tools</b>SystemVerilog, ModelSim</p>
       <dl class="nums"><div><dt>stages</dt><dd>5</dd></div><div><dt>test programs correct</dt><dd>9 of 9</dd></div><div><dt>clock cycles per instruction (CPI), sorting</dt><dd>1.19</dd></div></dl><span class="open">Open project</span></div>
     </a>
@@ -151,7 +151,7 @@
       <dl class="nums"><div><dt>water readings a second</dt><dd>50</dd></div><div><dt>tasks on two cores</dt><dd>7</dd></div><div><dt>ways to connect</dt><dd>3</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job wide" href="#amplifier">
-      <figure><img src="img/ota.webp?v=111" srcset="img/ota-small.webp?v=111 840w, img/ota.webp?v=111 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with red resistor strips behind them"></figure>
+      <figure><img src="img/ota.webp?v=112" srcset="img/ota-small.webp?v=112 840w, img/ota.webp?v=112 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with red resistor strips behind them"></figure>
       <div><h3>Five-transistor amplifier</h3>
       <p class="kind">Analog design, 45 nm</p>
       <p>An analog circuit in a 45 nm process, sized with a partner to turn a 250 mV signal into one of nearly 1 V at 100 MHz. The layout in the picture was not drawn by hand. It is a sketch, generated later from the real sizes.</p>
@@ -189,12 +189,12 @@
     <div><dt>Coursework</dt><dd class="one"><span>Digital VLSI series, Computer Architecture series, Digital Circuits and Systems, Embedded Systems, Analog&nbsp;IC</span></dd></div>
     <div><dt>GPA</dt><dd>3.62 / 4.00</dd></div>
     <div><dt>Honors</dt><dd>Dean’s List Scholar. Clayton E. and Helen N. Danner Endowed Scholarship, September&nbsp;2025</dd></div>
+    <div><dt>Associate degree</dt><dd>Computer Science, Shoreline Community College, March&nbsp;2025. GPA 3.9 out of 4.0</dd></div>
   </dl>
 </div></section>
 <section class="band" id="certification"><div class="wrap">
   <div class="head"><h2>Certification</h2></div>
   <ul class="certs">
-    <li><h3>Associate Degree in Computer Science</h3><p>Shoreline Community College</p><p>GPA 3.9 out of 4.0</p><p>March 2025</p></li>
     <li><h3>Microsoft Office Specialist in Excel</h3><p>Microsoft</p><p>Score 975 out of 1000</p><p>September 2025</p></li>
   </ul>
 </div></section>
@@ -205,7 +205,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>Game of Life accelerator</h1>
     <p class="lede">A chip that gives every cell of Conway’s Game of Life its own small circuit, so that all 1,024 update on the same clock tick.</p>
-    <dl class="nums lead"><div><dt>frames per second compared with a Python script, by calculation</dt><dd>3,727×</dd></div><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div></dl>
+    <dl class="nums lead"><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>the speed of a Python script, by calculation</dt><dd>3,727×</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Hammer, Magic, Netgen</dd></div><div><dt>Skills</dt><dd>RTL design, verification, logic synthesis, place and route, static timing analysis, power estimation, DRC/LVS</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
   <figure class="shot whole"><img src="img/life-top.webp?v=105" width="1000" height="1000" loading="lazy" alt="The whole Game of Life chip, seen from straight above. It is 725 by 725 µm."></figure></div>
 </div>
@@ -213,7 +213,7 @@
 <div id="game-of-life-layout" class="anchor card"><div data-view="life"></div>
 <div class="panel" data-demo="life"></div></div>
 <div class="wrap">
-<section class="part" id="game-of-life-specs"><div class="sh"><h2>Specs</h2></div><div class="specs"><section><h3>Chip</h3><dl><div><dt>Process</dt><dd>SkyWater SKY130, 130 nm</dd></div><div><dt>Size</dt><dd>725 by 725 µm</dd></div><div><dt>Standard cells</dt><dd>29,479</dd></div><div><dt>Clocks</dt><dd>100 MHz core, 55.6 MHz link</dd></div><div><dt>Power</dt><dd>40.6 mW, estimated after routing</dd></div></dl></section><section><h3>Accelerator</h3><dl><div><dt>Board</dt><dd>32 by 32 cells, dead border</dd></div><div><dt>Speed</dt><dd>One generation per clock tick</dd></div><div><dt>Input</dt><dd>17 packets: the board and the number of generations</dd></div><div><dt>Output</dt><dd>16 packets of 64 bits</dd></div><div><dt>Throughput</dt><dd>15.2 million frames per second, by calculation</dd></div></dl></section></div></section>
+<section class="part" id="game-of-life-specs"><div class="sh"><h2>Specs</h2></div><div class="specs"><section><h3>Chip</h3><dl><div><dt>Process</dt><dd>SkyWater SKY130, 130 nm</dd></div><div><dt>Size</dt><dd>725 by 725 µm</dd></div><div><dt>Standard cells</dt><dd>29,479</dd></div><div><dt>Clocks</dt><dd>100 MHz core, 55.6 MHz link</dd></div><div><dt>Power</dt><dd>40.6 mW, estimated after routing</dd></div></dl></section><section><h3>Accelerator</h3><dl><div><dt>Board</dt><dd>32 by 32 cells, dead border</dd></div><div><dt>Speed</dt><dd>One generation per clock tick</dd></div><div><dt>Input</dt><dd>17 packets: the board and the number of generations</dd></div><div><dt>Output</dt><dd>16 packets of 64 bits</dd></div><div><dt>Throughput</dt><dd>15.2 million generations per second, by calculation</dd></div></dl></section></div></section>
 <section class="part" id="game-of-life-design"><div class="sh"><h2>Architecture</h2><p>An input channel gathers the board, a controller counts the generations, and an output channel sends the result back. The cell array in the middle does all the work.</p></div><figure class="dia"><div class="scroll"><svg viewBox="0 0 1200 500" role="img" aria-label="Block diagram: packets arrive over a link, an input channel collects the board, 1,024 cells update together under a controller, and an output channel sends the board back"><rect class="grp " x="196" y="24" width="984" height="226" rx="4"/><text class="gt" x="210" y="48">Chip</text><rect class="b out" x="20" y="118" width="130" height="84" rx="3"/><text class="t" x="85.0" y="156.5">Host</text><text class="s" x="85.0" y="176.5">off the chip</text><rect class="b lib" x="226" y="100" width="150" height="120" rx="3"/><text class="t" x="301.0" y="137.5">Link</text><text class="s" x="301.0" y="157.5">8 bits wide</text><text class="s" x="301.0" y="176.5">both clock edges</text><text class="s" x="301.0" y="195.5">55.6 MHz</text><rect class="b own" x="450" y="118" width="170" height="84" rx="3"/><text class="t" x="535.0" y="156.5">Input channel</text><text class="s" x="535.0" y="176.5">collects 17 packets</text><rect class="b own hot" x="720" y="100" width="190" height="120" rx="3"/><text class="t" x="815.0" y="137.5">Cell array</text><text class="s" x="815.0" y="157.5">32 by 32</text><text class="s" x="815.0" y="176.5">one circuit per cell</text><text class="s" x="815.0" y="195.5">100 MHz</text><rect class="b own" x="1000" y="118" width="156" height="84" rx="3"/><text class="t" x="1078.0" y="156.5">Output channel</text><text class="s" x="1078.0" y="176.5">sends 16 packets</text><rect class="b own" x="720" y="38" width="190" height="40" rx="3"/><text class="t" x="815.0" y="64">Controller</text><path class="w " d="M150 145L226 145"/><path class="a " d="M226 145L217 149.6L217 140.4Z"/><path class="w " d="M226 178L150 178"/><path class="a " d="M150 178L159 173.4L159 182.6Z"/><path class="w " d="M376 160L450 160"/><path class="a " d="M450 160L441 164.6L441 155.4Z"/><path class="w " d="M620 160L720 160"/><path class="a " d="M720 160L711 164.6L711 155.4Z"/><path class="w " d="M910 160L1000 160"/><path class="a " d="M1000 160L991 164.6L991 155.4Z"/><path class="w " d="M815 78L815 100"/><path class="a " d="M815 100L819.6 91L810.4 91Z"/><path class="w " d="M910 58L1078 58L1078 118"/><path class="a " d="M1078 118L1082.6 109L1073.4 109Z"/><path class="w " d="M535 118L535 58L720 58"/><path class="a " d="M720 58L711 62.6L711 53.4Z"/><path class="w " d="M1078 202L1078 236L301 236L301 220"/><path class="a " d="M301 220L296.4 229L305.6 229Z"/><path class="zoom" d="M720 220L196 286M910 220L1180 286"/><rect class="grp own" x="196" y="286" width="984" height="190" rx="4"/><text class="gt" x="210" y="310">One cell</text><rect class="b out" x="226" y="346" width="170" height="84" rx="3"/><text class="t" x="311.0" y="384.5">8 neighbors</text><text class="s" x="311.0" y="404.5">their current values</text><rect class="b own" x="470" y="346" width="170" height="84" rx="3"/><text class="t" x="555.0" y="384.5">Adders</text><text class="s" x="555.0" y="404.5">count the live ones</text><rect class="b own" x="714" y="346" width="190" height="84" rx="3"/><text class="t" x="809.0" y="375">Rule</text><text class="s" x="809.0" y="395">3 live: alive</text><text class="s" x="809.0" y="414">2 live: stay the same</text><rect class="b own hot" x="984" y="346" width="166" height="84" rx="3"/><text class="t" x="1067.0" y="384.5">Flip-flop</text><text class="s" x="1067.0" y="404.5">alive or dead</text><path class="w " d="M396 388L470 388"/><path class="a " d="M470 388L461 392.6L461 383.4Z"/><path class="w " d="M640 388L714 388"/><path class="a " d="M714 388L705 392.6L705 383.4Z"/><path class="w " d="M904 388L984 388"/><path class="a " d="M984 388L975 392.6L975 383.4Z"/><path class="w " d="M1067 430L1067 458L809 458L809 430"/><path class="a " d="M809 430L804.4 439L813.6 439Z"/><text class="l " x="413" y="151" text-anchor="middle">64 bits</text><text class="l " x="670" y="151" text-anchor="middle">1,024 bits</text><text class="l " x="955" y="151" text-anchor="middle">1,024 bits</text><text class="l " x="826" y="94" text-anchor="start">load, run</text><text class="l " x="994" y="50" text-anchor="middle">done</text><text class="l " x="628" y="50" text-anchor="middle">generations</text><text class="l " x="540" y="229" text-anchor="middle">64 bits</text><text class="l " x="433" y="379" text-anchor="middle">8 bits</text><text class="l " x="677" y="379" text-anchor="middle">count</text><text class="l " x="944" y="379" text-anchor="middle">next</text><text class="l " x="938" y="452" text-anchor="middle">current value</text></svg></div><figcaption><span class="own">Designed by our team</span><span class="lib">Open-source BaseJump library</span></figcaption></figure></section>
 <section class="part" id="game-of-life-how"><div class="sh"><h2>How it works</h2><p>Software usually visits the cells one at a time. Here there is nothing to visit, because every cell works on its own.</p></div><ol class="steps n3"><li><h3>Load</h3><p>The board and the number of generations arrive in 17 packets. When the last one is in, all 1,024 cells load at once.</p></li><li><h3>Run</h3><p>On every clock tick each cell adds up its eight neighbors and decides whether it lives. A counter ticks down the generations.</p></li><li><h3>Send</h3><p>When the counter runs out, the controller stops the array and the finished board leaves in 16 packets.</p></li></ol></section>
 <section class="part two" id="game-of-life-fold"><h2>Where the board ended up</h2><div>
@@ -226,14 +226,14 @@
   <p>The slowest path was not in the game either. It was the counter that loads the board: one output drives 1,088 flip-flops, and the signal needs about 6 ns to reach them all.</p></div></section>
 <section class="part two" id="game-of-life-results"><h2>Results</h2><div>
     <p>We tried six pairs of clock speeds. The first row is the version shown here, because it is the one that went through DRC and LVS. Slack is the time left over on the slowest path, so the last two, below zero, ask too much of the core clock. Only 7 paths are late at 167 MHz, but 3,063 at 200 MHz.</p>
-    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Core and link clock</th><th scope="col" class="r">Setup slack</th><th scope="col" class="r">Power</th><th scope="col" class="r">Frames per second</th><th scope="col" class="r">Against Python</th><th scope="col" class="r">Energy per frame</th></tr></thead><tbody>
-      <tr class="hit"><td>100 and 55.6 MHz</td><td class="r" data-l="Setup slack">+0.074 ns</td><td class="r" data-l="Power">40.6 mW</td><td class="r" data-l="Frames per second">15.2 million</td><td class="r" data-l="Against Python">3,727×</td><td class="r" data-l="Energy per frame">2.67 nJ</td></tr>
-      <tr><td>143 and 55.6 MHz</td><td class="r" data-l="Setup slack">+0.123 ns</td><td class="r" data-l="Power">58.9 mW</td><td class="r" data-l="Frames per second">16.0 million</td><td class="r" data-l="Against Python">3,905×</td><td class="r" data-l="Energy per frame">3.69 nJ</td></tr>
-      <tr><td>100 and 58.8 MHz</td><td class="r" data-l="Setup slack">+0.037 ns</td><td class="r" data-l="Power">40.8 mW</td><td class="r" data-l="Frames per second">16.0 million</td><td class="r" data-l="Against Python">3,911×</td><td class="r" data-l="Energy per frame">2.55 nJ</td></tr>
-      <tr><td>143 and 58.8 MHz</td><td class="r" data-l="Setup slack">+0.069 ns</td><td class="r" data-l="Power">58.6 mW</td><td class="r" data-l="Frames per second">16.8 million</td><td class="r" data-l="Against Python">4,108×</td><td class="r" data-l="Energy per frame">3.49 nJ</td></tr>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Core and link clock</th><th scope="col" class="r">Setup slack</th><th scope="col" class="r">Power</th><th scope="col" class="r">Generations per second</th><th scope="col" class="r">Against Python</th><th scope="col" class="r">Energy per generation</th></tr></thead><tbody>
+      <tr class="hit"><td>100 and 55.6 MHz</td><td class="r" data-l="Setup slack">+0.074 ns</td><td class="r" data-l="Power">40.6 mW</td><td class="r" data-l="Generations per second">15.2 million</td><td class="r" data-l="Against Python">3,727×</td><td class="r" data-l="Energy per generation">2.67 nJ</td></tr>
+      <tr><td>143 and 55.6 MHz</td><td class="r" data-l="Setup slack">+0.123 ns</td><td class="r" data-l="Power">58.9 mW</td><td class="r" data-l="Generations per second">16.0 million</td><td class="r" data-l="Against Python">3,905×</td><td class="r" data-l="Energy per generation">3.69 nJ</td></tr>
+      <tr><td>100 and 58.8 MHz</td><td class="r" data-l="Setup slack">+0.037 ns</td><td class="r" data-l="Power">40.8 mW</td><td class="r" data-l="Generations per second">16.0 million</td><td class="r" data-l="Against Python">3,911×</td><td class="r" data-l="Energy per generation">2.55 nJ</td></tr>
+      <tr><td>143 and 58.8 MHz</td><td class="r" data-l="Setup slack">+0.069 ns</td><td class="r" data-l="Power">58.6 mW</td><td class="r" data-l="Generations per second">16.8 million</td><td class="r" data-l="Against Python">4,108×</td><td class="r" data-l="Energy per generation">3.49 nJ</td></tr>
       <tr><td>167 and 55.6 MHz</td><td class="r late" data-l="Setup slack">−0.053 ns</td><td colspan="4"></td></tr>
       <tr><td>200 and 55.6 MHz</td><td class="r late" data-l="Setup slack">−12.588 ns</td><td colspan="4"></td></tr></tbody></table></div>
-    <p class="note">Frame rates are calculated from the clock speeds and packet counts for a run of 160 generations over three games. The Python script supplied with the project manages 4,085 frames per second. Power is the tool’s estimate after routing.</p>
+    <p class="note">The speeds are calculated from the clock speeds and packet counts for a run of 160 generations over three games. The chip sends back only the last board of each game. The Python script supplied with the project manages 4,085 generations per second. Power is the tool’s estimate after routing.</p>
   </div></section>
 <section class="part" id="game-of-life-checks"><div class="sh"><h2>Checks</h2></div><div class="scroll"><table class="checks stack"><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">How</th></tr></thead><tbody><tr><td><b>Simulation</b>, after routing</td><td data-l="Result"><span class="ok">336 of 336 pass</span></td><td data-l="How">Our own 32 by 32 test suite, in VCS</td></tr><tr><td><b>Setup slack</b>, slowest path</td><td data-l="Result"><span class="ok">+0.074 ns</span></td><td data-l="How">Static timing in Innovus, after routing</td></tr><tr><td><b>Hold slack</b>, fastest path</td><td data-l="Result"><span class="ok">+0.100 ns</span></td><td data-l="How">Static timing in Innovus, after routing</td></tr><tr><td><b>DRC</b>, design rules</td><td data-l="Result"><span class="ok">0 errors</span></td><td data-l="How">Magic</td></tr><tr><td><b>LVS</b>, layout against circuit</td><td data-l="Result"><span class="ok">Match</span></td><td data-l="How">Netgen</td></tr></tbody></table></div><p class="note">Slack is the time to spare on the tightest path. Above zero, every signal arrives in time.</p></section>
 <section class="part two" id="game-of-life-next"><h2>What I would try next</h2><div><ul>
@@ -249,8 +249,8 @@
 <div class="wrap">
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>45 nm register file</h1>
-    <p class="lede">The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. Every transistor is drawn by hand.</p>
-    <dl class="nums lead"><div><dt>transistors, drawn by hand</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>wrong reads, once I fixed the clock</dt><dd>238 to 0</dd></div><div><dt>of the area we were allowed</dt><dd>39%</dd></div></dl>
+    <p class="lede">The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. I led a team of three and designed the <span class="nb">208-bit</span> storage array. Every transistor is drawn by hand.</p>
+    <dl class="nums lead"><div><dt>transistors, layout matched by LVS</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>wrong reads, once I fixed the clock</dt><dd>238 to 0</dd></div><div><dt>of the area we were allowed</dt><dd>39%</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso, Calibre DRC/LVS/xRC, HSPICE</dd></div><div><dt>Skills</dt><dd>Schematic and full-custom layout, DRC/LVS, parasitic extraction, post-layout simulation, clock driver design</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
   <figure class="shot whole"><img src="img/rf-top.webp?v=105" width="1000" height="587" loading="lazy" alt="The whole register file, seen from straight above. It is 97 by 56 µm."></figure></div>
 </div>
@@ -283,7 +283,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>GCD accelerator</h1>
     <p class="lede">A circuit with one job: find the greatest common divisor of two 32-bit numbers. It gives 23.6 times as many answers per second as a RISC-V core, in 1.6% of the area.</p>
-    <dl class="nums lead"><div><dt>the throughput of a RISC-V core, estimated</dt><dd>23.6×</dd></div><div><dt>less area than that core</dt><dd>98.4%</dd></div><div><dt>less power than that core, estimated</dt><dd>89.7%</dd></div><div><dt>fastest clock for the GCD unit, estimated</dt><dd>225 MHz</dd></div></dl>
+    <dl class="nums lead"><div><dt>the throughput of a RISC-V core on five test pairs, estimated</dt><dd>23.6×</dd></div><div><dt>less area, GCD unit against that core</dt><dd>98.4%</dd></div><div><dt>less power than that core, estimated</dt><dd>89.7%</dd></div><div><dt>fastest clock for the GCD unit, estimated</dt><dd>225 MHz</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Oct to Nov 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Verdi, Genus, Innovus, Tempus, Conformal, Hammer, Netgen</dd></div><div><dt>Skills</dt><dd>RTL design, verification, logic synthesis, floorplanning, place and route, static timing analysis, signal integrity, equivalence checking (LEC), DRC/LVS</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
   <figure class="shot whole"><img src="img/gcd-top.webp?v=105" width="1000" height="1000" loading="lazy" alt="The whole GCD chip, with the GCD unit lit, seen from straight above. It is 500 by 500 µm."></figure></div>
 </div>
