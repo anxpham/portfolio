@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=91';
-import { ChipView, loadChip } from './chip.js?v=91';
+import { Pointer } from './point.js?v=93';
+import { ChipView, loadChip } from './chip.js?v=93';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -73,7 +73,7 @@ export class Explorer {
   close() { this.gone = true; cancelAnimationFrame(this.raf); this.root.removeEventListener('click', this.click); this.io.disconnect(); this.fits.disconnect(); this.ro?.disconnect(); document.removeEventListener('fullscreenchange', this.wake); document.removeEventListener('pointerdown', this.away); removeEventListener('scroll', this.rolled); this.view?.free(); }
   // where the camera stands for a part: its own angle in 3D, or straight above it, north up, the way layout tools show a chip
   pose(i, cam) {
-    const s = this.o.spots[i], c = cam || s.cam, H = Math.max(1, this.cv.clientHeight), bar = Math.min(.3, this.head / H), told = this.tour && this.root.querySelector('.told'), low = told ? Math.min(.36, (told.offsetHeight + parseFloat(getComputedStyle(told.parentNode).bottom) + 8) / H) : 0, asp = this.cv.clientWidth / H / (1 - bar - low), fit = (w, h) => Math.max(w, h * asp); // both the width and the height must fit, under the row of buttons and above what the tour says
+    const s = this.o.spots[i], c = cam || (this.tour?.cam && i === this.at ? { ...s.cam, ...this.tour.cam } : s.cam), H = Math.max(1, this.cv.clientHeight), bar = Math.min(.3, this.head / H), told = this.tour && this.root.querySelector('.told'), low = told ? Math.min(.36, (told.offsetHeight + parseFloat(getComputedStyle(told.parentNode).bottom) + 8) / H) : 0, asp = this.cv.clientWidth / H / (1 - bar - low), fit = (w, h) => Math.max(w, h * asp); // both the width and the height must fit, under the row of buttons and above what the tour says
     if (!this.top) return { sx: 0, flat: 0, ...c, sy: (c.sy || 0) * (1 - bar) - bar / 2 + low / 2, width: fit(c.width, c.h) };
     const v = this.view, q = s.cut, part = q && (q[2] - q[0]) / c.width, die = v.o.die || [0, 0, v.W, v.H], b = part > .3 && part < 1.4 ? q : !q && c.width > v.W * .9 ? die : null, over = { sx: 0, sy: -bar / 2, az: 0, el: 90, flat: 1 };
     if (b) return { ...over, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, width: fit((b[2] - b[0]) * 1.06, (b[3] - b[1]) * (s.tags?.length ? 1.2 : 1.055)) };
@@ -91,7 +91,7 @@ export class Explorer {
   // chip. If you chose the realistic look it turns to 3D when the wires would look flat, and back when you zoom out again. The two
   // points lie apart, so it never flickers between them. this.real: what you chose. this.photo: what is on screen
   auto() {
-    if (this.path || this.then) return; const v = this.view, w = v.cam.width, was = this.was ?? w; this.was = w; if (this.hold) { this.hold = false; return; }
+    if (this.path || this.then) return; const v = this.view, w = v.cam.width; if (this.tour) { this.was = w; this.hold = false; return; } const was = this.was ?? w; this.was = w; if (this.hold) { this.hold = false; return; }
     if (this.top || this.part || this.lift > .02) { this.soon = false; return; } const S = Math.max(v.W, v.H), home = this.pose(Math.max(0, this.whole())).width, far = this.real ? S * 1.2 : home * 1.25;
     this.soon = !this.photo && w > home * 1.05; if (this.photo ? w < (this.real ? S : home * 1.08) : was <= far && w > far) { const used = this.root.classList.contains('used'); this.photo = !this.photo; this.mode(false); this.root.classList.toggle('used', used); this.draw(); }
   }
@@ -156,7 +156,7 @@ export class Explorer {
     const v = this.view, h = this.veil ??= this.root.querySelector('.veil'); clearTimeout(this.veilEnd); v.render(); h.width = this.cv.width; h.height = this.cv.height; h.getContext('2d').drawImage(this.cv, 0, 0); h.className = 'veil'; h.hidden = false; this.held = performance.now();
   }
   reveal() { this.held = 0; this.veil.classList.toggle('slow', this.slow === true); this.veil.classList.toggle('mid', this.slow === 'mid'); this.veil.classList.add('gone'); this.veilEnd = setTimeout(() => { this.veil.hidden = true; }, this.slow ? 750 : 400); }
-  namesOf(cut) { this.tags(this.o.layers.filter(q => q[2] !== 'via' && q[1][0] !== 'power').map(([n, ids, c]) => ({ at: () => { const z = this.view.z(this.view.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
+  namesOf(cut) { const v = this.view, T = () => v.thick(), low = { nwell: () => T() * -.13, base: () => T() * -.63 }; this.tags([...this.o.layers.filter(q => q[2] !== 'via' && q[1][0] !== 'power'), ['Silicon substrate', ['base'], v.o.silicon || '#4a4a4a']].map(([n, ids, c]) => ({ at: () => { const d = low[ids[0]]; if (d) return [cut[2], cut[1], d()]; const z = v.z(v.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
   hideAll(list) { this.o.layers.forEach((q, i) => {  const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
   toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; const off = [...this.root.querySelectorAll('[data-l][aria-pressed=false]')].flatMap(q => this.o.layers[q.dataset.l][1]); this.view.L.layers.forEach(([n], l) => { this.goal[l] = off.includes(n) ? 0 : 1; }); this.view.gridOn = off.includes('power') ? 0 : 1; this.draw(); /* a via needs both the metal above it and the vias button */ }
   // Two flat pictures of the whole chip: the wires for the far view, and what each spot does to light for the photo.
@@ -255,8 +255,15 @@ export class Explorer {
     const s = this.o.tour[i], last = this.tour && this.o.tour[this.tour.i], box = this.root.querySelector('.told'); if (!this.view) return; this.tour = { i, t: 0, ms: 1500 + s.say.length * 42 }; this.pointer.clear(); this.root.classList.remove('pointing');
     if (!last) { const r = this.root.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) this.root.scrollIntoView({ block: r.height > innerHeight - 70 ? 'end' : 'center', behavior: calm() ? 'auto' : 'smooth' }); }
     this.root.classList.add('touring'); box.hidden = false; box.firstElementChild.textContent = s.say; box.querySelectorAll('.bar b').forEach((b, k) => { b.style.width = k < i ? '100%' : 0; }); box.querySelector('[data-t=back]').disabled = !i; box.querySelector('[data-t=next]').textContent = this.o.tour[i + 1] ? 'Next' : 'Done';
-    const here = last && last.view === s.view && !last.look === !s.look, at = this.o.spots.findIndex(q => q.name === s.view);
-    if (s.look && this.o.photo) { this.see('photo'); this.goto(this.whole()); } else if (here && s.cam) this.fly(this.pose(at, s.cam)); else if (!here || last.cam) { if (this.top || this.photo || this.real) this.see('3d'); this.goto(at); } this.draw();
+    const here = last && last.view === s.view && !last.look === !s.look, at = this.o.spots.findIndex(q => q.name === s.view); this.tour.cam = this.near(s, this.o.spots[at].cam);
+    if (s.look && this.o.photo) { this.see('photo'); this.goto(this.whole()); } else if (here) { this.at = at; this.fly(this.pose(at)); } else { if (this.top || this.photo || this.real) this.see('3d'); this.goto(at); } this.draw();
+  }
+  // on a tour the camera stands closer than usual, and closer still to a part that is pointed at
+  near(s, c) {
+    const wide = { width: c.width * .9, h: c.h * .9 }, m = !s.cam && !s.wide && s.marks?.(); if (s.cam) return s.cam; if (!m) return wide;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const { box: b, ring: r } of m) { const q = b || [r[0] - r[2], r[1] - r[2], r[0] + r[2], r[1] + r[2]]; x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[2]); y1 = Math.max(y1, q[3]); }
+    const w = x1 - x0, h = y1 - y0, a = Math.abs(Math.cos(c.az * Math.PI / 180)), b = Math.abs(Math.sin(c.az * Math.PI / 180)), width = Math.max(c.width * .22, Math.min(wide.width, (w * a + h * b) / .60)), tall = Math.max(c.h * .22, Math.min(wide.h, (w * b + h * a) * Math.sin(c.el * Math.PI / 180) / .72)), k = Math.min(1, 2.2 * (1 - Math.min(width / c.width, tall / c.h)));
+    return { width, h: tall, x: c.x + ((x0 + x1) / 2 - c.x) * k, y: c.y + ((y0 + y1) / 2 - c.y) * k, sy: (c.sy || 0) * (1 - k) };
   }
   turnTo(d) { const n = this.tour.i + d; if (n < 0) return; if (this.o.tour[n]) this.show(n); else this.halt(true); }
   guide(dt) {
@@ -286,10 +293,10 @@ export class Explorer {
       if (v.mix > .995) { if (!this.heavy) v.dpr = full; } else if (moving) { if (low) { v.dpr = low; low = 0; } else if (v.dpr > base) v.dpr = base; } // the realistic look is one picture on a block, cheap to draw fine
       this.dirty = false; const wait = v.render(); if (wait) this.dirty = true; if (this.held && (!wait || now - this.held > 1500)) this.reveal(); if (!this.ruler.hidden) scaleBar(this.ruler, v); if (this.tour) this.pointer.draw(v, this.head, this.foot());
       if (this.tagList) { // labels shrink a little and then fade as the chip gets small, and one never lies on top of another
-        const far = v.cam.width / this.pose(this.at).width, fade = Math.max(0, Math.min(1, (1.75 - far) / .35)), size = Math.max(.8, Math.min(1, 1.15 / far)), W = this.cv.clientWidth, laid = [];
+        const far = v.cam.width / this.pose(this.at).width, fade = Math.max(0, Math.min(1, (1.75 - far) / .35)), size = Math.max(.8, Math.min(1, 1.15 / far)), W = this.cv.clientWidth, laid = []; let last = -1e9;
         for (const t of this.tagList) {
           const p = v.project(...(typeof t.at === 'function' ? t.at() : t.at)), side = t.cls === 'side', w = (t.w ??= t.el.offsetWidth) * size, h = (t.h ??= t.el.offsetHeight) * size; let show = fade;
-          if (side) { show *= Math.max(0, Math.min(1, (this.lift - .45) / .35)); p[0] = Math.min(p[0], W - t.w - 24); }
+          if (side) { show *= Math.max(0, Math.min(1, (this.lift - .45) / .35)); p[0] = Math.min(p[0], W - t.w - 24); last = p[1] = Math.max(p[1], last + h * 1.12); }
           else {
             if (p[0] > 0 && p[1] > 0 && p[0] < W) { p[0] = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, p[0])); p[1] = Math.max(h + this.head - 8, p[1]); } // a label never runs over the edge or the buttons
             const box = [p[0] - w / 2, p[1] - h, p[0] + w / 2, p[1]]; if (laid.some(b => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3])) show = 0; else laid.push(box);

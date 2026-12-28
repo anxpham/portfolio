@@ -1,5 +1,5 @@
 // edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Light rises from the edge of the circuits, like a low curtain, and fades out above them. There is no drawn outline. The rays in that light move by themselves, see rays.js.
-import { Rays } from './rays.js?v=91';
+import { Rays } from './rays.js?v=93';
 const rgb = (c, a) => `rgba(${c},${a})`, SPILL = [[74, 232, 150], [52, 206, 236], [128, 118, 255]]; // green, blue, violet
 // how the rising light thins out with height: on the far side, on the near side, where it must not hide the circuits, and the bright foot that sets the circuits apart
 const FAR = [[0, 1], [.13, .84], [.30, .46], [.58, .17], [1, 0]], NEAR = [[0, 1], [.12, .70], [.26, .30], [.52, .10], [1, 0]], FOOT = [[0, 1], [.08, .8], [.20, 0]];
@@ -65,7 +65,7 @@ export class Edges {
       walls(FAR, NEAR);
       // softened, so the light has no hard sides or corners
       o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, h); o.globalAlpha = .62; o.drawImage(u.canvas, 0, 0); o.globalAlpha = 1; o.shadowColor = '#ffffff'; o.shadowBlur = 5 + 9 * size; o.drawImage(u.canvas, -w * 2, 0); o.shadowColor = 'transparent';
-      o.globalCompositeOperation = 'source-in'; o.fillStyle = c; o.fillRect(0, 0, w, h); g.globalAlpha = .50 * s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
+      o.globalCompositeOperation = 'source-in'; o.fillStyle = c; o.fillRect(0, 0, w, h); g.globalAlpha = .32 * s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
       walls(FOOT, FOOT); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, h); o.shadowColor = '#ffffff'; o.shadowBlur = 3 + 3 * size; o.drawImage(u.canvas, -w * 2, 0); o.shadowColor = 'transparent';
       o.globalCompositeOperation = 'source-in'; o.fillStyle = '#e4fffb'; o.fillRect(0, 0, w, h); g.globalAlpha = .72 * s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
     }

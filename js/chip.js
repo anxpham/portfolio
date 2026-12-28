@@ -590,7 +590,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
   setLayers(u, flat, only) {                     // only: draw just the layers fading at this strength
     const n = 17, Z = new Float32Array(n * 4), C = new Float32Array(n * 4), plan = flat ? +!!this.paintPlan : this.cam.flat || 0, ink = this.o.ink || {}, tint = (name, c) => { const a = srgb(c), b = ink[name]; return b && plan ? srgb(b).map((v, i) => a[i] + (v - a[i]) * plan) : a; };
     this.L.layers.forEach((a, l) => { const [z0, z1] = flat ? [a[1], a[2]] : this.z(l), [c, m] = this.o.palette[a[0]] || ['#888888', 0], via = !flat && plan > .5 && VIA.test(a[0]), k = via ? -2 : plan > .5 ? this.outlined.indexOf(l) : this.slices.indexOf(l); const show = (flat && this.mapVis ? this.mapVis : this.vis)[l] && (flat || (only === undefined ? this.alpha[l] >= .999 : Math.abs(this.alpha[l] - only) < .001)); Z.set([z0, via ? this.z(l + 1)[1] + .015 : z1, show ? 1 : 0, k], l * 4); C.set([...tint(a[0], c), m], l * 4); }); // in the top view a via lies on the wire it joins, where layout tools draw it
-    Z.set([-this.thick(), -.05, this.o.slab && only === undefined ? 1 : 0, -1], 64); C.set([...tint('die', this.o.silicon || '#4a4a4a'), .35], 64);
+    if (this.deep() && !flat) Z[this.L.index.nwell * 4] = -this.deep(); Z.set([-this.thick(), -.05, this.o.slab && only === undefined ? 1 : 0, -1], 64); C.set([...tint('die', this.o.silicon || '#4a4a4a'), .35], 64);
     this.cutTo(u, flat); this.gl.uniform4fv(u.uZ, Z); if (u.uCol) this.gl.uniform4fv(u.uCol, C);
   }
   setLight(u) {
@@ -651,6 +651,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     if (this.L.only === only) return; this.L.only = only; const gl = this.gl;
     for (const m of [this.wires, this.gates]) { for (const e of m.values()) { gl.deleteBuffer(e.b); gl.deleteVertexArray(e.vao); } m.clear(); } this.win = null; this.fresh = true; this.loads = (this.loads || 0) + 1;
   }
+  deep() { return this.cut && this.L.index.nwell !== undefined ? this.thick() * .26 * Math.min(1, this.lift * 4) : 0; } // a well reaches down into the silicon: with the layers apart you see it on the cut side
   thick() { return this.cut ? Math.min(this.cut[2] - this.cut[0], this.cut[3] - this.cut[1]) * .13 : this.o.slab ?? 0; }
   drawShadow(vp) {
     const gl = this.gl, { p, u } = this.prog.plane, d = this.cut || this.o.die || [0, 0, this.W, this.H], h = this.thick(), m = Math.max(d[2] - d[0], d[3] - d[1]) * .9; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); this.setLight(u); gl.bindVertexArray(this.empty);
@@ -677,7 +678,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     if (this.o.slab && this.room > .01 && !(this.cam.flat > .995)) this.drawShadow(vp);
     // wires and gates
     const { p, u } = this.prog.box; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uUnit, L.unit); this.setLayers(u); this.setLight(u); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uNear, 1 - smooth(20, 90, c.width));
-    if (this.o.slab) { gl.uniform2f(u.uTile, 0, 0); this.slab ??= this.upload({ data: new Float32Array([...(this.o.die || [0, 0, this.W, this.H]).map(v => v / L.unit), 16]), n: 1, range: [[0, 1]] }); this.cutTo(u, false, true); this.bindRange(this.slab, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 16, 1); this.cutTo(u); }
+    if (this.o.slab) { gl.uniform2f(u.uTile, 0, 0); this.slab ??= this.upload({ data: new Float32Array([...(this.o.die || [0, 0, this.W, this.H]).map(v => v / L.unit), 16]), n: 1, range: [[0, 1]] }); this.cutTo(u, false, true); if (this.deep()) { const c = this.cut, e = (c[2] - c[0]) * .0012; gl.uniform4f(u.uCut, c[0] + e, c[1] + e, c[2] - e, c[3] - e); } this.bindRange(this.slab, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 16, 1); this.cutTo(u); }
     if (this.top && !L.only && !real) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16, u); }
     const area = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0; return [x - 1, y - 1, x + u0 + 10, y + u0 + 10]; }, lowest = c.width > (this.o.fineBelow || 1e9) ? L.index[this.o.fineFrom] : 0;
     for (const [t, e] of wires) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, 0, nl - 1, 16, gl.TRIANGLE_STRIP, area(t)); }

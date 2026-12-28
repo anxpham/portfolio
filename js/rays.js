@@ -1,5 +1,5 @@
 // rays.js: the living part of the light in the opening. The light on the edge of the circuits is made of fine, straight rays that slowly
-// change their height and brightness in place, like light that comes through slits. Nothing drifts or flickers, and the rays belong to
+// change their height and brightness, like light that comes through slits, with a fine grain in it. Nothing flickers, and the rays belong to
 // the edge, so they stay with the chip while you scroll. A small WebGL canvas of its own, so the chip does not have to be drawn again.
 const VS = `#version 300 es
 in vec2 aAt; in vec3 aWall; uniform vec2 uView; out vec3 vWall;
@@ -10,20 +10,23 @@ float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32)
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 // a wall of light: x runs along the edge, y goes up from 0 to 1, z is 1 on the side nearest to you
 void main() {
-  float x = vWall.x, y = vWall.y, t = uTime, wide = noise(vec2(x * .8, t * .11)), mid = noise(vec2(x * 4.3 + 17., t * .15)), fine = noise(vec2(x * 15. + 5., t * .19));
-  float ray = smoothstep(.16, .84, .46 * wide + .32 * mid + .22 * fine), reach = .52 + .48 * smoothstep(.15, .85, .65 * wide + .35 * mid);
-  float a = exp(-2.7 * y / reach) * (.10 + .90 * ray) * (1. - smoothstep(.60, 1., y)); a *= mix(1., mix(.95, .38, smoothstep(0., .34, y)), vWall.z);
+  float x = vWall.x, y = vWall.y, t = uTime, wide = noise(vec2(x * .8 - t * .10, t * .24)), mid = noise(vec2(x * 4.3 + 17. - t * .16, t * .36)), fine = noise(vec2(x * 15. + 5., t * .50));
+  float ray = smoothstep(.20, .78, .46 * wide + .32 * mid + .22 * fine), reach = .40 + .60 * smoothstep(.18, .80, .60 * wide + .40 * mid), rise = noise(vec2(x * 5.5 + 3., y * 3.4 - t * .62));
+  float a = exp(-2.7 * y / reach) * (.10 + .90 * ray) * (.74 + .52 * rise) * (1. - smoothstep(.60, 1., y)); a *= mix(1., mix(.95, .38, smoothstep(0., .34, y)), vWall.z);
   o = vec4(a * .8); }`;
 const VS_FULL = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0, 1); }`;
 // softened a little, and coloured from one end to the other
 const FS_LIGHT = `#version 300 es
-precision highp float; uniform sampler2D uWalls; uniform vec2 uSize; uniform vec4 uSpan; uniform float uOn; uniform vec3 uA, uB, uC; out vec4 o;
+precision highp float; uniform sampler2D uWalls; uniform vec2 uSize; uniform vec4 uSpan; uniform float uOn, uTime, uGrain; uniform vec3 uA, uB, uC; out vec4 o;
+float hash(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
 void main() {
   vec2 q = gl_FragCoord.xy / uSize, e = 1.1 / vec2(textureSize(uWalls, 0)); float a = 0.;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) a += texture(uWalls, q + vec2(i, j) * e).r * float((2 - abs(i)) * (2 - abs(j))) / 16.;
   vec2 d = uSpan.zw - uSpan.xy; float f = clamp(dot(q - uSpan.xy, d) / dot(d, d), 0., 1.); vec3 c = f < .5 ? mix(uA, uB, f * 2.) : mix(uB, uC, f * 2. - 1.); c = mix(c, vec3(.90, 1., .98), .22);
-  a = (1. - exp(-1.2 * a)) * .46; o = vec4(c * a, a * .6) * uOn; }`;
+  // a fine grain, like film. Each grain fades into the next one, so it shimmers and never flickers
+  vec2 g = floor(gl_FragCoord.xy / uGrain); float n = uTime * 6., k = smoothstep(0., 1., fract(n)), grain = mix(hash(vec3(g, floor(n))), hash(vec3(g, floor(n) + 1.)), k) - .5;
+  a = (1. - exp(-1.2 * a)) * .60 * (1. + .62 * grain); o = vec4(c * a, a * .6) * uOn; }`;
 
 export class Rays {
   constructor(after, colors) {
@@ -44,6 +47,6 @@ export class Rays {
     const box = (w, h) => gl.scissor(Math.floor(x0 * w), Math.floor(y0 * h), Math.ceil((x1 - x0) * w), Math.ceil((y1 - y0) * h));
     const a = this.walls, b = this.light; gl.disable(gl.SCISSOR_TEST); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferData(gl.ARRAY_BUFFER, F, gl.DYNAMIC_DRAW);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.viewport(0, 0, hw, hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST); box(hw, hh); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(a.p); gl.uniform2f(a.u('uView'), W, H); gl.uniform1f(a.u('uTime'), time); gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, walls.length * 6);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST); box(w, h); gl.disable(gl.BLEND); gl.useProgram(b.p); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform2f(b.u('uSize'), w, h); gl.uniform4f(b.u('uSpan'), span[0] / W, 1 - span[1] / H, span[2] / W, 1 - span[3] / H); gl.uniform1f(b.u('uOn'), on); ['uA', 'uB', 'uC'].forEach((k, i) => gl.uniform3f(b.u(k), ...this.colors[i])); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST); box(w, h); gl.disable(gl.BLEND); gl.useProgram(b.p); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform2f(b.u('uSize'), w, h); gl.uniform4f(b.u('uSpan'), span[0] / W, 1 - span[1] / H, span[2] / W, 1 - span[3] / H); gl.uniform1f(b.u('uOn'), on); gl.uniform1f(b.u('uTime'), time); gl.uniform1f(b.u('uGrain'), Math.max(1, d * 1.15)); ['uA', 'uB', 'uC'].forEach((k, i) => gl.uniform3f(b.u(k), ...this.colors[i])); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
   }
 }
