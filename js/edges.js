@@ -1,28 +1,32 @@
-// edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Circuits that touch share one thin outline, and light spills from under its edge.
-const rgb = (c, a) => `rgba(${c},${a})`, HOT = [255, 250, 244], SPILL = [[74, 232, 150], [52, 206, 236], [128, 118, 255]]; // green, blue, violet
+// edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Light rises from the edge of the circuits, like a low curtain, and fades out above them. There is no drawn outline.
+const rgb = (c, a) => `rgba(${c},${a})`, SPILL = [[74, 232, 150], [52, 206, 236], [128, 118, 255]]; // green, blue, violet
+// how the rising light thins out with height: on the far side, on the near side, where it must not hide the circuits, and the bright foot that sets the circuits apart
+const FAR = [[0, 1], [.13, .84], [.30, .46], [.58, .17], [1, 0]], NEAR = [[0, 1], [.12, .70], [.26, .30], [.52, .10], [1, 0]], FOOT = [[0, 1], [.08, .8], [.20, 0]];
 
-// the outer edge of a set of rectangles [x, y, w, h] that touch, as closed loops of corners, and the edges between them
+const area = l => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+
+// the outer edge of a set of rectangles [x, y, w, h] that touch, as closed loops of corners
 export function outline(rects) {
   const near = v => { const o = []; for (const x of v.sort((a, b) => a - b)) if (!o.length || x - o.at(-1) > .06) o.push(x); return o; }, X = near(rects.flatMap(r => [r[0], r[0] + r[2]])), Y = near(rects.flatMap(r => [r[1], r[1] + r[3]])), at = (V, v) => V.findIndex(x => Math.abs(x - v) <= .06);
   const id = Array.from({ length: Y.length + 1 }, () => Array(X.length + 1).fill(-1)), who = (i, j) => id[j + 1][i + 1]; // which rectangle fills each square of the grid
   rects.forEach((r, n) => { for (let j = at(Y, r[1]); j < at(Y, r[1] + r[3]); j++) for (let i = at(X, r[0]); i < at(X, r[0] + r[2]); i++) id[j + 1][i + 1] = n; });
-  const next = new Map(), inner = [], add = (a, b) => { const k = a.join(); (next.get(k) || next.set(k, []).get(k)).push(b); };
+  const next = new Map(), add = (a, b) => { const k = a.join(); (next.get(k) || next.set(k, []).get(k)).push(b); };
   for (let j = 0; j <= Y.length - 1; j++) for (let i = 0; i <= X.length - 1; i++) {
-    if (i < X.length - 1) { const up = who(i, j), down = who(i, j - 1); if (up >= 0 && down < 0) add([i, j], [i + 1, j]); else if (up < 0 && down >= 0) add([i + 1, j], [i, j]); else if (up !== down) inner.push([[X[i], Y[j]], [X[i + 1], Y[j]]]); }
-    if (j < Y.length - 1) { const right = who(i, j), left = who(i - 1, j); if (right >= 0 && left < 0) add([i, j + 1], [i, j]); else if (right < 0 && left >= 0) add([i, j], [i, j + 1]); else if (right !== left) inner.push([[X[i], Y[j]], [X[i], Y[j + 1]]]); }
+    if (i < X.length - 1) { const up = who(i, j), down = who(i, j - 1); if (up >= 0 && down < 0) add([i, j], [i + 1, j]); else if (up < 0 && down >= 0) add([i + 1, j], [i, j]); }
+    if (j < Y.length - 1) { const right = who(i, j), left = who(i - 1, j); if (right >= 0 && left < 0) add([i, j + 1], [i, j]); else if (right < 0 && left >= 0) add([i, j], [i, j + 1]); }
   }
   const loops = []; for (const [k, list] of next) while (list.length) {
     const start = k.split(',').map(Number), loop = [start]; let from = start, p = list.pop();
     while (p.join() !== k) { loop.push(p); const go = next.get(p.join()), d = [p[0] - from[0], p[1] - from[1]]; let n = 0; if (go.length > 1) n = go.findIndex(q => d[0] * (q[1] - p[1]) - d[1] * (q[0] - p[0]) < 0); from = p; p = go.splice(Math.max(0, n), 1)[0]; }
     loops.push(loop.filter((q, i) => { const a = loop.at(i - 1), b = loop[(i + 1) % loop.length]; return (q[0] - a[0]) * (b[1] - q[1]) !== (q[1] - a[1]) * (b[0] - q[0]); }).map(([i, j]) => [X[i], Y[j]])); // corners only
   }
-  const area = l => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), big = Math.sign(loops.reduce((s, l) => Math.abs(area(l)) > Math.abs(s) ? area(l) : s, 0));
-  return { loops: loops.filter(l => Math.sign(area(l)) === big), inner }; // a small gap inside a group is not outlined
+  const big = Math.sign(loops.reduce((s, l) => Math.abs(area(l)) > Math.abs(s) ? area(l) : s, 0));
+  return loops.filter(l => Math.sign(area(l)) === big); // a small gap inside a group is not outlined
 }
 
 export class Edges {
   constructor(stick, after) { this.cv = document.createElement('canvas'); this.cv.className = 'edges'; this.cv.setAttribute('aria-hidden', 'true'); after.after(this.cv); this.stick = stick; this.g = this.cv.getContext('2d'); }
-  // sets: [{ loops, inner, mark: outlines in px, tint: colour of mark, on: 0 to 1, dim }]. shine: 0 to 1, how bright the glow is right now
+  // sets: [{ loops: outlines in px, tops: the same corners where the light ends, on: 0 to 1, dim }]. shine: 0 to 1, how bright the glow is right now
   draw(sets, shine) {
     sets = sets.filter(s => s.on > .004); const g = this.g;
     if (!sets.length) { if (this.live) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); this.live = false; } return; }
@@ -40,9 +44,23 @@ export class Edges {
       for (const blur of [34 * size, 13 * size + 2]) { o.shadowBlur = blur; o.beginPath(); for (const p of s.loops) { p.forEach((q, i) => i ? o.lineTo(q[0] / 2 - w * 2, q[1] / 2) : o.moveTo(q[0] / 2 - w * 2, q[1] / 2)); o.closePath(); } o.fill(); o.stroke(); }
       const c = o.createLinearGradient(l / 2, Math.max(...y) / 2, r / 2, Math.min(...y) / 2); SPILL.forEach((q, i) => c.addColorStop(i / 2, rgb(q, 1))); o.shadowColor = 'transparent'; o.globalCompositeOperation = 'source-in'; o.fillStyle = c; o.fillRect(0, 0, w, h);
       g.save(); around(s); g.clip('evenodd'); g.globalAlpha = s.on * (.62 + .38 * shine); g.drawImage(o.canvas, 0, 0, W, H); g.restore();
-      if (s.inner.length) { g.strokeStyle = rgb(HOT, .5 * s.on); g.lineWidth = small ? .8 : 1; g.beginPath(); for (const [p, q] of s.inner) { g.moveTo(...p); g.lineTo(...q); } g.stroke(); }
-      if (s.mark.length) { g.strokeStyle = rgb(s.tint, .95 * s.on); g.lineWidth = small ? 1.3 : 1.7; g.beginPath(); s.mark.forEach(trace); g.stroke(); }
-      g.strokeStyle = rgb(HOT, (.86 + .14 * shine) * s.on); g.lineWidth = small ? 1.3 : 1.8; g.beginPath(); s.loops.forEach(trace); g.stroke();
+      // the rising light: every edge carries a wall that is bright at the bottom and gone at the top. Walls on the near side thin out sooner, so the circuits stay clear behind them
+      const u = this.wall ??= document.createElement('canvas').getContext('2d'); if (u.canvas.width !== w || u.canvas.height !== h) { u.canvas.width = w; u.canvas.height = h; }
+      const lit = .86 + .14 * shine, walls = (far, close) => {
+        u.clearRect(0, 0, w, h); u.globalCompositeOperation = 'lighter';
+        s.loops.forEach((loop, k) => { const turn = Math.sign(area(loop)); loop.forEach((p, i) => {
+          const m = (i + 1) % loop.length, q = loop[m], P = s.tops[k][i], Q = s.tops[k][m], len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (len < .5) return;
+          const n = [(q[1] - p[1]) / len, (p[0] - q[0]) / len], rise = (P[0] - p[0]) * n[0] + (P[1] - p[1]) * n[1]; if (Math.abs(rise) < .4) return;
+          const f = u.createLinearGradient(p[0] / 2, p[1] / 2, (p[0] + n[0] * rise) / 2, (p[1] + n[1] * rise) / 2); (turn * rise < 0 ? close : far).forEach(([at, v]) => f.addColorStop(at, `rgba(255,255,255,${v * lit})`));
+          u.fillStyle = f; u.beginPath(); [p, q, Q, P].forEach((c, i) => i ? u.lineTo(c[0] / 2, c[1] / 2) : u.moveTo(c[0] / 2, c[1] / 2)); u.fill();
+        }); });
+      };
+      walls(FAR, NEAR);
+      // softened, so the light has no hard sides or corners
+      o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, h); o.globalAlpha = .62; o.drawImage(u.canvas, 0, 0); o.globalAlpha = 1; o.shadowColor = '#ffffff'; o.shadowBlur = 5 + 9 * size; o.drawImage(u.canvas, -w * 2, 0); o.shadowColor = 'transparent';
+      o.globalCompositeOperation = 'source-in'; o.fillStyle = c; o.fillRect(0, 0, w, h); g.globalAlpha = s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
+      walls(FOOT, FOOT); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, h); o.shadowColor = '#ffffff'; o.shadowBlur = 3 + 3 * size; o.drawImage(u.canvas, -w * 2, 0); o.shadowColor = 'transparent';
+      o.globalCompositeOperation = 'source-in'; o.fillStyle = '#e4fffb'; o.fillRect(0, 0, w, h); g.globalAlpha = .8 * s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
     }
   }
 }
