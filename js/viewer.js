@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=106';
-import { ChipView, loadChip } from './chip.js?v=106';
+import { Pointer } from './point.js?v=107';
+import { ChipView, loadChip } from './chip.js?v=107';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -304,7 +304,7 @@ export class Explorer {
           t.el.style.opacity = show; t.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(${side ? '14px,-50%' : '-50%,-100%'}) scale(${size.toFixed(3)})`;
         }
       }
-      if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; if (v.mix > .995 && !this.busy) this.heavy = true; }
+      if (!wait) slow = slow * .92 + (dt > .026 ? .08 : 0); if (slow > .6 && v.dpr > .9) { v.dpr *= .82; slow = 0; this.dirty = true; if (v.mix > .995 && !this.busy) this.heavy = true; }
     }; this.raf = requestAnimationFrame(tick); this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv);
   }
 }

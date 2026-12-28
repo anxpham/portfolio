@@ -35,7 +35,7 @@ void main() {
 
 export class Rays {
   constructor(after, colors) {
-    const cv = this.cv = document.createElement('canvas'); cv.className = 'edges'; cv.setAttribute('aria-hidden', 'true'); const gl = this.gl = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'low-power' }); if (!gl) return; after.after(cv);
+    this.fine = 1; const cv = this.cv = document.createElement('canvas'); cv.className = 'edges'; cv.setAttribute('aria-hidden', 'true'); const gl = this.gl = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'low-power' }); if (!gl) return; after.after(cv);
     const make = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.bindAttribLocation(p, 0, 'aAt'); gl.bindAttribLocation(p, 1, 'aWall'); gl.linkProgram(p); return { p, u: n => gl.getUniformLocation(p, n) }; };
     this.walls = make(VS, FS_WALL); this.light = make(VS_FULL, FS_LIGHT); this.colors = colors.map(c => c.map(v => v / 255));
     this.vao = gl.createVertexArray(); this.b = gl.createBuffer(); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8); gl.bindVertexArray(null); this.none = gl.createVertexArray();
@@ -44,7 +44,7 @@ export class Rays {
   // walls: [{ p, q, Q, P: corners in px, bottom then top, from, to: how far along the edge, near }], span: where the colours start and end, in px, rise: how tall the light is, in px
   draw(walls, span, W, H, time, on, rise) {
     const gl = this.gl; if (!gl) return; if (!on) { if (this.live) { gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.live = false; } return; } this.live = true;
-    const d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(W * d), h = Math.round(H * d), hw = w >> 1, hh = h >> 1;
+    const d = Math.min(1.5, devicePixelRatio || 1) * this.fine, w = Math.round(W * d), h = Math.round(H * d), hw = w >> 1, hh = h >> 1;
     if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, hw, hh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tex, 0); }
     const F = new Float32Array(walls.length * 30); let n = 0; for (const { p, q, Q, P, from, to, near } of walls) for (const [c, x, y] of [[p, from, 0], [q, to, 0], [Q, to, 1], [p, from, 0], [Q, to, 1], [P, from, 1]]) { F.set([c[0], c[1], x, y, near], n); n += 5; }
     // only the part of the screen that has light in it is worked out

@@ -444,7 +444,7 @@ export class ChipView {
     this.covN = opts.covSize || 1024; this.makeCov();
     this.glowTex = this.tex(256, 256, gl.RGBA8, gl.RGBA); this.glowFbo = this.fbo(this.glowTex);
     this.white = this.tex(1, 1, gl.RGBA8, gl.RGBA);
-    if (opts.top) { const all = this.merge(t => layout.expand(t, 'wires', l => this.topSet.has(l))), [grid, rest] = opts.power ? this.split(all, this.isPower(all.data, opts.power)) : [null, all]; this.top = this.upload(rest); this.grid = grid?.n ? this.upload(grid) : null; }
+    if (opts.top) { const all = this.merge(t => layout.expand(t, 'wires', l => this.topSet.has(l))), [grid, rest] = opts.power ? this.split(all, this.isPower(all.data, opts.power)) : [null, all]; this.top = this.upload(this.squares(rest, layout.tile * layout.nt, 16)); this.grid = grid?.n ? this.upload(this.squares(grid, layout.tile * layout.nt, 16)) : null; }
     this.gridOn = 1; this.gridA = 1;         // the power lines: wanted, and how much of them is there now
     this.quads = {}; this.lines = {};
     this.dpr = Math.min(devicePixelRatio || 1, opts.maxDpr || 2);
@@ -493,14 +493,31 @@ export class ChipView {
       return { data, n: at, range }; });
   }
   tops(on, lo, hi, verts, u) { const all = [-20, -20, this.W + 20, this.H + 20], M = this.gl.TRIANGLE_STRIP; for (const e of [this.top, on && this.grid]) if (e) u ? this.carve(u, e, lo, hi, verts, M, all) : this.drawLayers(e, lo, hi, verts, M); }
+  // Sort the boxes of every layer into small squares, so that later only the squares in the picture are drawn. Long wires get a group of their own
+  squares(e, size, n) {
+    const u = this.L.unit, step = size / n, D = e.data, out = new Float32Array(D.length), parts = [], count = new Uint32Array(n * n + 1), at = new Uint32Array(n * n + 1), where = new Uint16Array(e.n);
+    for (const [s, c] of e.range) {
+      const list = []; count.fill(0);
+      for (let i = s, q = s * 5; i < s + c; i++, q += 5) { const w = D[q + 2] - D[q], h = D[q + 3] - D[q + 1], a = clamp((D[q] + D[q + 2]) / 2 / step | 0, 0, n - 1), b = clamp((D[q + 1] + D[q + 3]) / 2 / step | 0, 0, n - 1); count[where[i] = Math.max(w, h) > step * 1.5 ? n * n : b * n + a]++; }
+      for (let k = 0, sum = s; k <= n * n; k++) { at[k] = sum; if (count[k]) list.push([sum, count[k], 1e9, 1e9, -1e9, -1e9]); sum += count[k]; }
+      for (let i = s, q = s * 5; i < s + c; i++, q += 5) { const o = at[where[i]]++ * 5; for (let k = 0; k < 5; k++) out[o + k] = D[q + k]; }
+      for (const r of list) { for (let o = r[0] * 5, z = (r[0] + r[1]) * 5; o < z; o += 5) { if (out[o] < r[2]) r[2] = out[o]; if (out[o + 1] < r[3]) r[3] = out[o + 1]; if (out[o + 2] > r[4]) r[4] = out[o + 2]; if (out[o + 3] > r[5]) r[5] = out[o + 3]; } for (let k = 2; k < 6; k++) r[k] *= u; }
+      parts.push(list);
+    }
+    e.data = out; e.parts = parts; return e;
+  }
   upload(e) {
     const gl = this.gl, vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, e.data, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.vertexAttribDivisor(0, 1); gl.vertexAttribDivisor(1, 1); gl.bindVertexArray(null);
-    return { vao, b, n: e.n, range: e.range, used: this.frame };
+    return { vao, b, n: e.n, range: e.range, parts: e.parts, used: this.frame };
   }
   tileOf(kind, t) {
-    const m = this[kind]; let e = m.get(t);
-    if (!e) { if (this.budget <= 0) return null; this.budget--; e = this.upload(this.L.expand(t, kind, l => !this.topSet.has(l))); m.set(t, e); this.fresh = true; }
+    const m = this[kind], all = this.budget > 1e8; let e = m.get(t); // all: every block at once, for the picture of the whole chip. Those are sorted into squares later, when you come near
+    if (!e || e.plain && !all) {
+      if (!all && this.made && performance.now() - this.began > 7) this.budget = 0; if (this.budget <= 0) { if (e) e.used = this.frame; return e || null; }
+      this.budget--; this.made = true; const box = this.L.expand(t, kind, l => !this.topSet.has(l)); if (e) { this.gl.deleteBuffer(e.b); this.gl.deleteVertexArray(e.vao); }
+      e = this.upload(all ? box : this.squares(box, this.L.tile, 5)); e.plain = all; if (!m.has(t)) this.fresh = true; m.set(t, e);
+    }
     e.used = this.frame; return e;
   }
   trim(kind, max) { const m = this[kind]; if (m.size <= max) return; const a = [...m].sort((p, q) => p[1].used - q[1].used); for (const [t, e] of a.slice(0, m.size - max)) if (e.used !== this.frame) { this.gl.deleteBuffer(e.b); this.gl.deleteVertexArray(e.vao); m.delete(t); } }
@@ -576,7 +593,34 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
   }
   // Draws boxes with an opening cut into some of the layers. The plane around a rectangle is four strips, so a box that
   // reaches across the opening is drawn once for each strip it is in, and every cut end gets its own wall.
-  carve(u, e, lo, hi, verts, mode, area) {
+  carve(u, e, lo, hi, verts, mode, area, x = 0, y = 0) {
+    const H = this.holes, C = this.cut; if (!e.parts) { this.carveAll(u, e, lo, hi, verts, mode, area); return; }
+    const runs = [], cross = new Map(); let end = -1, over = false; // over: what was passed since the last run lies outside the picture, so it may be drawn along to save a call
+    for (let l = hi; l >= lo; l--) {
+      if (!(this.vis[l] && this.alpha[l] >= .999)) { over = false; end = -1; continue; } const h = H?.[l], [z0, z1] = this.z(l);
+      for (const r of e.parts[l]) {
+        const a = r[2] + x, b = r[3] + y, c = r[4] + x, d = r[5] + y;
+        if (h && a > h[0] && c < h[2] && b > h[1] && d < h[3]) { end = -1; continue; }
+        if (C && !this.L.only && (a > C[2] || c < C[0] || b > C[3] || d < C[1]) || !this.sees(a, b, z0, c, d, z1)) continue;
+        if (h && !(a > h[2] || c < h[0] || b > h[3] || d < h[1])) { if (!cross.has(h)) cross.set(h, []); cross.get(h).push([r[0], r[1], a, b, c, d]); end = -1; continue; }
+        if (end >= 0 && r[0] - end < 160) runs[runs.length - 1][1] = r[0] + r[1] - runs[runs.length - 1][0]; else runs.push([r[0], r[1]]); end = r[0] + r[1];
+      }
+    }
+    const gl = this.gl, draw = (s, n) => { this.bindRange(e, s); gl.drawArraysInstanced(mode, 0, verts, n); }; for (const [s, n] of runs) draw(s, n);
+    if (!cross.size) return; const far = 1e5;
+    for (const [h, list] of cross) for (const s of [[-far, -far, h[0], far], [h[2], -far, far, far], [h[0], -far, h[2], h[1]], [h[0], h[3], h[2], far]]) {
+      let from = -1, to = -1, set = false; const flush = () => { if (from < 0) return; if (!set) { gl.uniform4f(u.uCut, ...s); set = true; } draw(from, to - from); from = -1; };
+      for (const [q, n, a, b, c, d] of list) { if (s[0] > c || s[2] < a || s[1] > d || s[3] < b) continue; if (q !== to) { flush(); from = q; } else if (from < 0) from = q; to = q + n; } flush();
+    }
+    this.cutTo(u);
+  }
+  // is any of this block inside the picture?
+  sees(x0, y0, z0, x1, y1, z1) {
+    const m = this.VP; let l = 0, r = 0, b = 0, t = 0, n = 0;
+    for (let i = 0; i < 8; i++) { const x = i & 1 ? x1 : x0, y = i & 2 ? y1 : y0, z = i & 4 ? z1 : z0, w = m[3] * x + m[7] * y + m[11] * z + m[15], X = m[0] * x + m[4] * y + m[8] * z + m[12], Y = m[1] * x + m[5] * y + m[9] * z + m[13]; l += X < -w; r += X > w; b += Y < -w; t += Y > w; n += w <= 0; }
+    return l < 8 && r < 8 && b < 8 && t < 8 && n < 8;
+  }
+  carveAll(u, e, lo, hi, verts, mode, area) {
     const H = this.holes; if (!H) { this.drawLayers(e, lo, hi, verts, mode); return; }
     for (let l = hi, end = hi; l >= lo; l--) {
       if (l > lo && H[l - 1] === H[end]) continue; const h = H[end], from = l, to = end; end = l - 1;
@@ -659,7 +703,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     gl.uniform4f(u.uRect, d[0] - m, d[1] - m, d[2] + m, d[3] + m); gl.uniform1f(u.uPz, -h); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); gl.disable(gl.BLEND);
   }
   render() {
-    if (this.lost) return; const gl = this.gl, L = this.L, nl = L.layers.length; this.frame++; this.budget = this.o.budget || 5; this.resize();
+    if (this.lost) return; const gl = this.gl, L = this.L, nl = L.layers.length; this.frame++; this.budget = this.o.budget || 5; this.began = performance.now(); this.made = false; this.resize(); // new blocks: a few in each picture, and no more once 7 ms are gone
     const vp = this.matrices(), c = this.cam, bg = this.bg, far = this.usesMap(), u0 = L.tile * L.unit;
     const real = this.shot && this.mix > .995; // the realistic look hides every single wire, so only the block of silicon is drawn under it
     // tiles in view, nearest first
@@ -668,7 +712,11 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     const box = [Math.min(...xs, c.x - c.width * .5), Math.min(...ys, c.y - c.width * .5), Math.max(...xs, c.x + c.width * .5), Math.max(...ys, c.y + c.width * .5)];
     const near = t => Math.hypot(((t % L.nt) + .5) * u0 - this.eye[0], (Math.floor(t / L.nt) + .5) * u0 - this.eye[1]);
     const geo = !real && (!this.map || this.alone || c.width < this.o.mapFrom * 1.02), showGates = this.alone || c.width < (this.o.gatesFrom || 1e9);
-    const tiles = geo ? this.tilesIn(...box).sort((a, b) => near(a) - near(b)) : [], wires = [], gates = [];
+    const tops = L.layers.map((_, l) => this.z(l)), roof = Math.max(...tops.map(z => z[1])) + 1;
+    const inView = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0; return this.sees(x - 1, y - 1, -1, x + u0 + 10, y + u0 + 10, roof); };
+    const tiles = geo ? this.tilesIn(...box).filter(inView).sort((a, b) => near(a) - near(b)) : [], wires = [], gates = [];
+    // far away, where the side of a wire is thinner than half a pixel, only its top is drawn
+    const thick = Math.max(...tops.map(z => z[1] - z[0])), lean = Math.cos(clamp(c.el, 3, 89.9) * Math.PI / 180), sides = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0, d = Math.hypot(this.eye[0] - clamp(this.eye[0], x, x + u0 + 9), this.eye[1] - clamp(this.eye[1], y, y + u0 + 9), this.eye[2]); return thick * lean * this.pxum * this.dist / Math.max(d, 1e-3) < .5 ? 4 : 16; };
     for (const t of tiles) { const e = this.tileOf('wires', t); if (e) wires.push([t, e]); }
     if (showGates) for (const t of tiles) { const e = this.tileOf('gates', t); if (e) gates.push([t, e]); }
     this.pending = this.budget <= 0; this.trim('gates', this.o.keepGates || 90);
@@ -681,8 +729,8 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     if (this.o.slab) { gl.uniform2f(u.uTile, 0, 0); this.slab ??= this.upload({ data: new Float32Array([...(this.o.die || [0, 0, this.W, this.H]).map(v => v / L.unit), 16]), n: 1, range: [[0, 1]] }); this.cutTo(u, false, true); if (this.deep()) { const c = this.cut, e = (c[2] - c[0]) * .0012; gl.uniform4f(u.uCut, c[0] + e, c[1] + e, c[2] - e, c[3] - e); } this.bindRange(this.slab, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 16, 1); this.cutTo(u); }
     if (this.top && !L.only && !real) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16, u); }
     const area = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0; return [x - 1, y - 1, x + u0 + 10, y + u0 + 10]; }, lowest = c.width > (this.o.fineBelow || 1e9) ? L.index[this.o.fineFrom] : 0;
-    for (const [t, e] of wires) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, 0, nl - 1, 16, gl.TRIANGLE_STRIP, area(t)); }
-    for (const [t, e] of gates) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, lowest, nl - 1, 16, gl.TRIANGLE_STRIP, area(t)); }
+    for (const [t, e] of wires) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, 0, nl - 1, sides(t), gl.TRIANGLE_STRIP, area(t), (t % L.nt) * u0, Math.floor(t / L.nt) * u0); }
+    for (const [t, e] of gates) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, lowest, nl - 1, sides(t), gl.TRIANGLE_STRIP, area(t), (t % L.nt) * u0, Math.floor(t / L.nt) * u0); }
     this.fading = () => { const some = [...new Set(this.alpha.filter((a, l) => this.vis[l] && a > .01 && a < .999))], half = this.grid && !L.only && this.gridA > .01 && this.gridA < .999; if (!some.length && !half) return;
       const { p, u } = this.prog.box; gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.setLight(u);
       for (const a of some) { this.setLayers(u, false, a); gl.uniform1f(u.uFade, a); if (this.top && !L.only) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16); }

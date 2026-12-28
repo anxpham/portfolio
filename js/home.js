@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=106';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=106';
-import { Life, LifeOnChip } from './live.js?v=106';
-import { spark } from './spark.js?v=106';
-import { Edges, outline } from './edges.js?v=106';
+import { loadChip, hex, smooth } from './chip.js?v=107';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=107';
+import { Life, LifeOnChip } from './live.js?v=107';
+import { spark } from './spark.js?v=107';
+import { Edges, outline } from './edges.js?v=107';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -24,7 +24,7 @@ export class Flight {
     this.cv.addEventListener('pointermove', e => { if (!from) { if (e.pointerType === 'mouse') this.point(e); return; } far = Math.max(far, Math.hypot(e.clientX - from[0], e.clientY - from[5])); const t = performance.now(), v = (e.clientX - from[2]) / Math.max(8, t - from[3]) * 1000; from[4] += (v - from[4]) * .5; from[2] = e.clientX; from[3] = t; this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { if (from && !calm() && performance.now() - from[3] < 120) this.spin = Math.max(-600, Math.min(600, from[4])) * -.3; from = null; }); // slide on a little after letting go
     this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; this.chosen = this.playing = this.dirty = true; this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g && g !== 'Clear')); this.life.load(g); this.clock = 0; });
     // a click on the flat board adds a cell or takes one away. The game waits two seconds after the last click, so there is time to draw
-    this.cv.addEventListener('click', e => { const i = far < 5 ? this.point(e) : -1; if (i < 0) return; this.life.flip(i >> 5, i & 31); this.chosen = this.playing = this.dirty = true; this.clock = -2; }); this.cv.addEventListener('pointerleave', () => this.point(null));
+    this.cv.addEventListener('click', e => { const i = far < 5 ? this.point(e) : -1; if (i < 0) return; this.life.flip(i >> 5, i & 31); this.chosen = this.playing = this.dirty = true; this.clock = -.5; }); this.cv.addEventListener('pointerleave', () => this.point(null));
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
   }
   // the cell under the mouse, while the board is out
@@ -122,16 +122,16 @@ export class Flight {
     for (const m of this.marks) { const show = Math.abs(this.k - m.k) < .16 && this.root.classList.contains('ready'); m.el.classList.toggle('show', show); if (show) { const p = v.project(...m.at); m.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translateY(-50%)`; const text = this.low ? 0 : this.parts[m.k === 3 ? 2 : 3].querySelector('p').getBoundingClientRect().right, left = (m.el.dataset.side === 'left' && p[0] - 60 - m.el.offsetWidth > Math.max(130, text)) || p[0] > w - 170; m.el.classList.toggle('left', left); if (left) m.el.style.transform += ' translateX(-100%)'; if (p[1] < 0 || p[1] > h) m.el.classList.remove('show'); } }
   }
   loop() {
-    let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr;
+    let last = performance.now(), slow = 0, moved = 0, low = 0, late = 0; const full = this.view.dpr;
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused) return;
-      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.light(dt); this.rest(gone);
+      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.light(dt); this.rest(gone); const rays = this.edges.rays; if (rays?.live) { late = late * .96 + (gone > .026 ? .04 : 0); if (late > .6 && rays.fine > .5) { rays.fine *= .8; late = 0; } } // the light gets softer on a slow computer
       if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty || this.spin || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.turned = this.turn; this.dirty = false;
       this.update(dt); const wait = this.view.render(); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
-      if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
+      if (!wait) slow = slow * .92 + (dt > .026 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }
 }
