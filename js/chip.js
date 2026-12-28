@@ -83,7 +83,6 @@ uniform float uDim;
 uniform float uPlan;      // 1: the top view, a flat drawing with outlines instead of light and shadow
 uniform float uLine;      // screen pixels in one line width
 uniform vec3 uDieCol;
-uniform vec4 uShine;      // a band of light that sweeps over the metal now and then: where its middle is, how wide, how strong
 ${LIGHT}
 out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
@@ -136,11 +135,6 @@ void main(){
   vec3 c = mix(dull, metal, max(mat.a, 0.));
   vec3 gl = texture(uGlow, (vP.xy - uGlowWin.xy) * uGlowWin.zw).rgb * uGlowAmt;
   c += (mat.rgb * .9 + .06) * gl * mix(.6, 1., ao);
-  if (uShine.w > .001) {                          // the metal answers with its own colour, white in the middle, green on the side it comes from and violet on the far side
-    vec2 q = (vP.xy - uShine.xy) / uShine.z; float t = dot(q, vec2(.94, .34)), s = dot(q, vec2(-.34, .94)) / 1.7, far = exp(-s * s), b = exp(-t * t * 2.2) * far, core = exp(-t * t * 14.) * far;
-    vec3 tint = mix(vec3(.30, 1., .62), vec3(.58, .50, 1.), smoothstep(-.8, .8, t));
-    c += uShine.w * (.30 + .70 * max(n.z, 0.)) * mix(.45, 1., ao) * (mat.rgb * (1.5 * b + 2.2 * core) + tint * .16 * b + .42 * core);
-  }
   c *= uDim;
   o = vec4(mix(finish(c, vP), drawn, uPlan), uFade);
 }`;
@@ -597,7 +591,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     this.slices.forEach((l, k) => { const [a, b] = this.z(l); S.set([a, b, this.usesMap() && !this.topSet.has(l) ? 0 : this.vis[l] * this.alpha[l]], k * 4); });
     const O = new Float32Array(32); this.slices.concat(this.outlined.slice(this.slices.length)).slice(0, 8).forEach((l, k) => { const h = this.holes?.[l]; O.set(h ? [(h[0] + h[2]) / 2, (h[1] + h[3]) / 2, (h[2] - h[0]) / 2, (h[3] - h[1]) / 2] : [1e5, 1e5, 0, 0], k * 4); }); gl.uniform4fv(u.uHole, O);
     gl.uniform4fv(u.uSlice, S); gl.uniform4f(u.uWin, w.x, w.y, 1 / w.S, 1 / w.S); gl.uniform1f(u.uTexel, w.texel); gl.uniform3fv(u.uEye, this.eye); gl.uniform3fv(u.uSun, norm([-.55, .42, 1.05]));
-    const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.glowAmt); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uShine) gl.uniform4f(u.uShine, ...(this.shine || [0, 0, 1, 0])); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#1f1f1f'));
+    const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.glowAmt); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#1f1f1f'));
     gl.uniform4f(u.uFog, ...this.bg, .22 / this.dist); gl.uniform1f(u.uRoom, this.room); gl.uniform1f(u.uDim, this.dim);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.cov); gl.uniform1i(u.uCov, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.glowTex); gl.uniform1i(u.uGlow, 1); gl.activeTexture(gl.TEXTURE0);
   }
@@ -693,10 +687,11 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     if (this.map && !this.alone && !real) { const f = smooth(this.o.mapFrom * .55, this.o.mapFrom, c.width) * this.mapFade; if (f > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.u.uMapOn, 1); gl.uniform1f(P.u.uFade, f); gl.uniform4f(P.u.uRect, ...this.mapRect); gl.uniform1f(P.u.uPz, this.z(L.index[this.o.mapAt])[1] + (this.cam.flat > .5 ? 0 : .03)); if (f < 1 && !(this.cam.flat > .5)) gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); } }
     if (!real) this.fading();
     // lights and lines
+    const shot = this.shot && this.mix > .003; if (shot && this.o.lightsOver) this.drawShot(vp);
     gl.enable(gl.BLEND); gl.depthMask(false); const view = [this.cv.width, this.cv.height];
     if (!this.alone) for (const q of Object.values(this.lines)) if (q.n && !q.hidden) { const { p, u } = this.prog.line; gl.useProgram(p); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform2f(u.uView, ...view); gl.uniform1f(u.uPx, q.px * this.dpr); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.bindVertexArray(q.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.n); }
     for (const [k, q] of Object.entries(this.quads)) if (!q.hidden) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (q.through) gl.disable(gl.DEPTH_TEST); this.drawQuads(q, vp, view, this.pxum, q.mode ? .1 : (q.pad ?? 1.5), q.mode ? 0 : (q.minPx ?? 1.6) * this.dpr); gl.enable(gl.DEPTH_TEST); }
-    gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); if (this.shot && this.mix > .003) this.drawShot(vp);
+    gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); if (shot && !this.o.lightsOver) this.drawShot(vp);
     return this.pending;
   }
 }

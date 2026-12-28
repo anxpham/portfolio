@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=55';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=55';
-import { Life, LifeOnChip } from './live.js?v=55';
-import { spark } from './spark.js?v=55';
-import { Edges, outline } from './edges.js?v=55';
+import { loadChip, hex, smooth } from './chip.js?v=57';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=57';
+import { Life, LifeOnChip } from './live.js?v=57';
+import { spark } from './spark.js?v=57';
+import { Edges, outline } from './edges.js?v=57';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -31,13 +31,13 @@ export class Flight {
     const bar = this.root.querySelector('.load i');
     try {
       const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
-      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, onLost: () => this.still() });
+      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, lightsOver: true, onLost: () => this.still() });
       this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
       const f = places.one, box = r => [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]], gate = [205.945, 574.155, .15, .65];
       this.edges = new Edges(this.stick, this.cv); this.cell = { ...outline([...f.gates.map(q => q.slice(1)), f.flop]), mark: [box(f.flop)], tint: MINT, z: 1.5, dim: .62 }; this.gate = { loops: [box(gate)], inner: [], mark: [], z: .285, dim: .24 }; // the 17 circuits of one cell, and the gate of one transistor
       this.cuts = layout.layers.map(([n]) => CUTS.findIndex(c => c[0].test(n)));
       for (let g = 0; g < 18; g++) this.life.step();
-      await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 40 + '%'; });
+      await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 22 + '%'; }); await spread(v.bakeMap(small() ? 2048 : 4096, PHOTO), p => { bar.style.width = 82 + p * 18 + '%'; });
       this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) await new Promise(requestAnimationFrame); // finish the first picture before showing it
       this.root.classList.add('ready'); this.loop(); spark(this);
     } catch (e) { console.warn('3D view unavailable:', e.message); this.still(); }
@@ -82,6 +82,11 @@ export class Flight {
     v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum; v.edge = d; this.dark = d > .5 || lum < .5;
     const open = CUTS.map(([, from, to, c, r]) => { const s = smooth(from, to, k); return s > 0 ? r.map((q, n) => mix(c[n & 1], q, s)) : null; }); v.holes = k > 2.4 ? this.cuts.map(g => open[g] || null) : null;
     v.dim = 1;
+    // on the first screen the chip looks the way real silicon does. Its colours come out as you scroll in
+    v.mix = 1 - smooth(.08, .50, k); if (v.mix > 0) {
+      const S = Math.max(v.W, v.H), e = v.eye || [v.W / 2, -S, S], m = .56 * S / Math.max(e[2], S * .3), a = calm() ? 2.2 : performance.now() / 5200; // the lamp drifts, and leans with the mouse
+      v.lamp = [v.W / 2 + (v.W / 2 - e[0]) * m + S * (.42 * Math.cos(a) + this.sway[0] * .9), v.H / 2 + (v.H / 2 - e[1]) * m + S * (.42 * Math.sin(a * 1.31) - this.sway[1] * .9), S * .56];
+    }
     const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9;
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const live = this.life.now[22 * 32 + 23];
@@ -89,12 +94,11 @@ export class Flight {
     this.onroom?.(this.dark);
     return live;
   }
-  // the circuits in question. Every few seconds a light sweeps over their metal
+  // the circuits in question. Every few seconds the glow round them gets a little brighter, in place
   light(dt) {
     if (!this.edges || !this.view.VP) return; const k = this.k, v = this.view, px = z => p => p.map(q => v.project(q[0], q[1], z)), set = (s, on) => on > .004 ? [{ ...s, on, loops: s.loops.map(px(s.z)), inner: s.inner.map(px(s.z)), mark: s.mark.map(px(s.z)) }] : [];
-    const cell = smooth(2.70, 2.95, k) * (1 - smooth(3.05, 3.35, k)), gate = smooth(4.72, 4.96, k), on = Math.max(cell, gate), [x0, y0, x1, y1, wide] = gate > cell ? [205.45, 574.2, 206.6, 574.8, .34] : [182, 572, 224, 586, 9];
-    this.beat = on > .9 && !calm() ? (this.beat ?? 4.4) + dt : null; const t = this.beat === null ? 1 : this.beat % 5.2 / 1.7, lit = t < 1 ? Math.sin(Math.PI * t) ** .8 * on : 0, e = t * t * (3 - 2 * t);
-    if (lit > 0 || v.shine) { v.shine = lit > 0 ? [x0 + (x1 - x0) * e, y0 + (y1 - y0) * .5, wide, lit * (gate > cell ? .55 : .8)] : null; this.dirty = true; }
+    const cell = smooth(2.70, 2.95, k) * (1 - smooth(3.05, 3.35, k)), gate = smooth(4.72, 4.96, k);
+    this.beat = Math.max(cell, gate) > .9 && !calm() ? (this.beat || 0) + dt : 0; const t = this.beat % 5.5 / 3, lit = t < 1 ? Math.sin(Math.PI * t) ** 2 : 0;
     this.edges.draw([...set(this.cell, cell), ...set(this.gate, gate)], lit);
   }
   label() {

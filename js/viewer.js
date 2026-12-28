@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=55';
+import { ChipView, loadChip } from './chip.js?v=57';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -13,6 +13,8 @@ const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 
   liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
 const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], outlined: ['ndiff', 'pdiff'], bg: BG, slab: 4, covSize: 2048,
   liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
+// how each metal layer sends light back in the realistic look: straight back, then split by lines along x (wide and fine spacing) and by lines along y
+export const PHOTO = { met5: [1, 0, 0, 0], via4: [.9, 0, 0, 0], met4: [.92, 0, 0, .12], via3: [.7, 0, 0, 0], met3: [.70, 1, 0, 0], via2: [.5, 0, 0, 0], met2: [.52, 0, .3, 1], via: [.4, 0, 0, 0], met1: [.42, 0, .6, .5], li1: [.26, 0, .6, 1] };
 export const small = () => matchMedia('(max-width: 760px)').matches;
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function makeView(canvas, layout, over = {}) {

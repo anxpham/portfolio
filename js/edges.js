@@ -22,7 +22,7 @@ export function outline(rects) {
 
 export class Edges {
   constructor(stick, after) { this.cv = document.createElement('canvas'); this.cv.className = 'edges'; this.cv.setAttribute('aria-hidden', 'true'); after.after(this.cv); this.stick = stick; this.g = this.cv.getContext('2d'); }
-  // sets: [{ loops, inner, mark: outlines in px, tint: colour of mark, on: 0 to 1, dim }]. shine: 0 to 1, how much light is on the metal right now
+  // sets: [{ loops, inner, mark: outlines in px, tint: colour of mark, on: 0 to 1, dim }]. shine: 0 to 1, how bright the glow is right now
   draw(sets, shine) {
     sets = sets.filter(s => s.on > .004); const g = this.g;
     if (!sets.length) { if (this.live) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); this.live = false; } return; }
