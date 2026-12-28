@@ -1,8 +1,8 @@
 // plant.js: the hands-on part of the plant monitor. A bottle you can empty, the monitor's screen, light and buzzer, and the program behind them.
-import { Plant, schedule, CORE, LOW } from './plant-core.js?v=90';
+import { Plant, schedule, CORE, LOW } from './plant-core.js?v=91';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], now = () => performance.now(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const WATER = '#1f6fb5', AIR = '#0b7a5c', PRESS = '#9a3d06', SEND = '#6f3fae';
+const WATER = '#1f6fb5', AIR = '#0b7a5c', PRESS = '#4b2e83', SEND = '#94731a';
 
 export function plant(demo, bye, calm) {
   demo.innerHTML = `<div class="wrap gamebar"><button type="button" class="main" data-a="dry">Empty it</button><button type="button" data-a="fill">Fill it up</button><div class="speeds" role="group" aria-label="Water scale"><button type="button" data-s="1">First scale</button><button type="button" data-s="0">My scale</button></div><button type="button" data-a="sound" aria-pressed="false">Sound</button><p data-say aria-live="polite"></p></div>

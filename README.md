@@ -27,6 +27,7 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 - The layouts are the finished GDS files, packed into small compressed files in `data/`. `js/chip.js` unpacks them and draws every wire and transistor with WebGL 2.
 - “Realistic look” works out how the wires would reflect a lamp. Lines this fine and this evenly spaced split light into its colors, like the back of a CD, so the rainbow follows the spacing and direction of the wires in the layout. It is a drawing, not a photo: the chips were not manufactured.
 - `js/home.js` is the opening zoom. Each metal layer is cut open around the next stop, a little less than the one above it, so the cut edges stand like steps. `js/spark.js` draws the wire beside the text, with a stop for each step. `js/edges.js` darkens everything around the circuits in question and lets light rise from their edges. `js/rays.js` makes that light out of fine rays that slowly change, in a small shader of its own.
+- `js/point.js` is the pointer of the tours: it dims everything but one part, draws a line around it on the layout and names it.
 - `js/rtl.js` draws the processor's datapath and lights it with signal values recorded from a simulation of the design.
 - `js/live.js` runs the Game of Life, the GCD steps, the register file and the ring oscillator in the browser.
 - `js/rhythm-core.js` is the rhythm game, clock cycle for clock cycle. Six scripted games gave the same result in the Verilog and in the browser, over 4 billion cycles. `js/rhythm.js` draws it.
