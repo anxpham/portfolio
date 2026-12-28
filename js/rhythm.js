@@ -1,5 +1,5 @@
 // rhythm.js: the hands-on part of the rhythm game. Draws the LED board, reads the keys, and shows the circuit while it plays.
-import { Rhythm, CLOCK, MOVE, LEVELS, IDLE, PLAY, WIN, LOSE } from './rhythm-core.js?v=113';
+import { Rhythm, CLOCK, MOVE, LEVELS, IDLE, PLAY, WIN, LOSE } from './rhythm-core.js?v=114';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], STATE = ['IDLE', 'PLAY', 'WIN', 'LOSE'], b4 = v => v.toString(2).padStart(4, '0'), sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
 const KEYS = { KeyD: 3, KeyF: 2, KeyJ: 1, KeyK: 0, ArrowLeft: 3, ArrowDown: 2, ArrowUp: 1, ArrowRight: 0 }, LETTER = ['K', 'J', 'F', 'D'], SLOW = 300, ROW = 2 ** 14; // clk_div[13] moves the LED driver to its next row
@@ -48,8 +48,9 @@ export function rhythm(demo, bye, calm) {
     play.textContent = !mine ? 'Play' : g.state >= WIN ? 'Play again' : 'Stop'; $$('[data-l]', demo).forEach((b, i) => { b.classList.toggle('on', i === g.level); b.setAttribute('aria-pressed', i === g.level); });
     slowly.classList.toggle('on', slow); slowly.setAttribute('aria-pressed', slow); $('.slowly', demo).hidden = !slow; const k = g.state + '/' + g.shown; if (k !== shown) { shown = k; hex.innerHTML = digits(g.shown); hex.setAttribute('aria-label', `Score ${g.shown}`); st.textContent = STATE[g.state]; st.dataset.s = g.state; }
   };
+  let drew = 0; // when the last picture was made: about 70 a second while you play, 30 while it plays itself
   function frame(t) {
-    raf = 0; if (!seen || document.hidden) return; t = now(); if (!mine && !calm()) auto(t); catchUp(t); if (near) { paint(); leds.draw(g, slow ? Math.floor((g.n + ROW / 2) / ROW) % 16 : -1); sch.draw(g, t); } raf = requestAnimationFrame(frame);
+    raf = 0; if (!seen || document.hidden) return; t = now(); if (t - drew < (mine ? 12 : 30)) { raf = requestAnimationFrame(frame); return; } drew = t; if (!mine && !calm()) auto(t); catchUp(t); if (near) { paint(); leds.draw(g, slow ? Math.floor((g.n + ROW / 2) / ROW) % 16 : -1); sch.draw(g, t); } raf = requestAnimationFrame(frame);
   }
   const wake = () => { last = now(); if (!raf && seen && !document.hidden) raf = requestAnimationFrame(frame); };
 

@@ -1,5 +1,5 @@
 // plant.js: the hands-on part of the plant monitor. A bottle you can empty, the monitor's screen, light and buzzer, and the program behind them.
-import { Plant, schedule, CORE, LOW } from './plant-core.js?v=113';
+import { Plant, schedule, CORE, LOW } from './plant-core.js?v=114';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], now = () => performance.now(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const WATER = '#1f6fb5', AIR = '#0b7a5c', PRESS = '#9a3d06', SEND = '#6f3fae';
@@ -24,7 +24,7 @@ export function plant(demo, bye, calm) {
     told.innerHTML = `The pin chatters for 4 ms when the contacts touch. The program looks at it every 31 ms, at the dots. The press only counts after three equal looks in a row, <b>${Math.round(ok.t - t0)}&nbsp;ms</b> after your finger.${draw ? ` The new page is on the screen after <b>${Math.round(draw.t + 8 - t0)}&nbsp;ms</b>.` : ''}`;
   }
   function frame() {
-    raf = 0; if (!seen || document.hidden) return; const t = now(), d = Math.min(100, t - last); last = t;
+    raf = 0; if (!seen || document.hidden) return; const t = now(); if (t - last < (mine ? 12 : 30)) { raf = requestAnimationFrame(frame); return; } const d = Math.min(100, t - last); last = t; // about 70 pictures a second while you use it, 30 while it runs by itself
     if (!mine && !calm()) { phase += d; const s = phase % 26000; p.level = s < 13000 ? .74 - .62 * s / 13000 : s < 19500 ? .12 : s < 21000 ? .12 + .62 * (s - 19500) / 1500 : .74; if (Math.floor((phase - d) / 6500) !== Math.floor(phase / 6500)) { press(); lift(); } }
     else if (target !== null) { p.level += Math.sign(target - p.level) * Math.min(Math.abs(target - p.level), d * (target ? .0011 : .00016)); if (p.level === target) target = null; }
     p.run(d); if (cap && p.t > cap.t + 335) { trace = { t: cap.t, log: p.log.slice(), pin: Object.assign(Object.create(Object.getPrototypeOf(p)), { edge: cap.t, held: true }), up: p.edge > cap.t ? p.edge : 1e9 }; cap = null; tell(); }

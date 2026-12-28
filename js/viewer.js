@@ -1,15 +1,15 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=113';
-import { ChipView, loadChip } from './chip.js?v=113';
+import { Pointer } from './point.js?v=114';
+import { ChipView, loadChip } from './chip.js?v=114';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
-  met1: ['#2a8fb5', 1], via: ['#c4cccd', 1], met2: ['#27b088', 1], via2: ['#c4cccd', 1], met3: ['#d6a02c', 1], via3: ['#c4cccd', 1], met4: ['#dc6a30', 1], via4: ['#c4cccd', 1], met5: ['#8c989b', 1],
-  ndiff: ['#4fa884', 0], pdiff: ['#c9963a', 0], cont: ['#b7c1c3', 1], m1: ['#2a8fb5', 1], via1: ['#c4cccd', 1], m2: ['#27b088', 1], m3: ['#d6a02c', 1], m4: ['#dc6a30', 1], m5: ['#a3afb1', 1],
+  met1: ['#2a8fb5', 1], via: ['#c4cccd', 1], met2: ['#b52e6c', 1], via2: ['#c4cccd', 1], met3: ['#3aa655', 1], via3: ['#c4cccd', 1], met4: ['#dc6a30', 1], via4: ['#c4cccd', 1], met5: ['#8c989b', 1],
+  ndiff: ['#4fa884', 0], pdiff: ['#c9963a', 0], cont: ['#b7c1c3', 1], m1: ['#2a8fb5', 1], via1: ['#c4cccd', 1], m2: ['#b52e6c', 1], m3: ['#3aa655', 1], m4: ['#dc6a30', 1], m5: ['#a3afb1', 1],
 };
 export const BG = '#f2f2f1';
 // the same layers on a charcoal die, for the top view: a dark ground like a layout tool, neutral, with light vias
-const via = '#f2f2f0', INK = { die: '#1f1f1f', nwell: '#302e28', pwell: '#1f1f1f', licon: via, mcon: via, cont: via, via, via1: via, via2: via, via3: via, via4: via, poly: '#ea353b', met1: '#3aa7d0', m1: '#3aa7d0', met5: '#a7b1b4', m5: '#a7b1b4' };
+const via = '#f2f2f0', INK = { die: '#1f1f1f', nwell: '#302e28', pwell: '#1f1f1f', licon: via, mcon: via, cont: via, via, via1: via, via2: via, via3: via, via4: via, poly: '#ea353b', met1: '#3aa7d0', m1: '#3aa7d0', met2: '#e0529a', m2: '#e0529a', met5: '#a7b1b4', m5: '#a7b1b4' };
 const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], power: { met4: [3.1, 25.8, 7.01, 11.21], met5: [4.8, 32, 7.3, 16.9] }, bg: BG, outlined: ['diff'], mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
   liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
 const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], outlined: ['ndiff', 'pdiff'], bg: BG, slab: 4, covSize: 2048,
@@ -165,7 +165,7 @@ export class Explorer {
   async paint(photo, onStep) {
     const v = this.view, key = this.goal.join('') + (photo ? v.gridOn : +this.top); this.busy = true; v.mapVis = this.goal.slice(); v.paintPlan = this.top;
     v.swap = () => { if (v.mix > .5) { this.still(); this.slow = 'mid'; } }; // a new photo fades in over the old one
-    if (await spread(v.bakeMap(small() ? 2048 : 4096, photo && this.o.photo), onStep)) this[photo ? 'shotKey' : 'mapKey'] = key;
+    if (await spread(v.bakeMap(small() ? 2048 : photo ? Math.max(2048, Math.min(4096, Math.ceil(v.cv.clientWidth * Math.min(2, Math.max(1, v.dpr) * 2) / .85 / 1024) * 1024)) : 4096, photo && this.o.photo), onStep)) this[photo ? 'shotKey' : 'mapKey'] = key;
     this.busy = false; this.draw();
   }
   upkeep(now) {
