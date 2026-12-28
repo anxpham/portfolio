@@ -523,6 +523,8 @@ export class ChipView {
   }
   // while nothing moves: sort one of the blocks in the picture. It looks the same, but is quicker to draw from then on
   tidy() { if (this.lost || !this.shown) return; for (const [kind, list] of this.shown) for (const [t, e] of list) if (e.plain && this[kind].get(t) === e) { this.make(kind, t, false); return; } }
+  // give back everything big: the pictures of the chip and all its blocks. bakeMap makes them again
+  letGo() { const gl = this.gl; this.loads = (this.loads || 0) + 1; for (const t of [this.map, this.shot, this.near?.map]) if (t) gl.deleteTexture(t); this.map = this.shot = this.near = null; this.drop(0, 0, -1); this.shown = null; this.win = null; }
   // the picture of the whole chip is painted: let go of the blocks that are far from this place. They are made again if they are ever needed
   drop(x, y, wide) {
     const T = this.L.tile * this.L.unit, n = this.L.nt; for (const kind of ['wires', 'gates']) for (const [t, e] of [...this[kind]]) { const X = (t % n) * T, Y = Math.floor(t / n) * T; if (Math.hypot(Math.max(X - x, 0, x - X - T), Math.max(Y - y, 0, y - Y - T)) < wide) continue; this.gl.deleteBuffer(e.b); this.gl.deleteVertexArray(e.vao); this[kind].delete(t); }
@@ -530,8 +532,8 @@ export class ChipView {
   // get the blocks around a place ready, nearest first, whenever the browser has nothing to do. wide: how far for the wires, close: how far for the gates, in um
   warm(x, y, wide, close) {
     const T = this.L.tile * this.L.unit, n = this.L.nt, jobs = []; for (let t = 0; t < n * n; t++) { const X = (t % n) * T, Y = Math.floor(t / n) * T, d = Math.hypot(Math.max(X - x, 0, x - X - T), Math.max(Y - y, 0, y - Y - T)); if (d < close) jobs.push([d, 'gates', t]); if (d < wide) jobs.push([d + 1, 'wires', t]); }
-    jobs.sort((a, b) => a[0] - b[0]); const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 5 }), 50));
-    const go = d => { while (jobs.length && d.timeRemaining() > 4) { const [, kind, t] = jobs.shift(), e = this[kind].get(t); if (this.lost) return; if (!e || e.plain) this.make(kind, t, false); } if (jobs.length) idle(go); }; idle(go);
+    jobs.sort((a, b) => a[0] - b[0]); const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 5 }), 50)); const loads = this.loads;
+    const go = d => { while (jobs.length && d.timeRemaining() > 4) { const [, kind, t] = jobs.shift(), e = this[kind].get(t); if (this.lost || this.loads !== loads) return; if (!e || e.plain) this.make(kind, t, false); } if (jobs.length) idle(go); }; idle(go);
   }
   trim(kind, max) { const m = this[kind]; if (m.size <= max) return; const a = [...m].sort((p, q) => p[1].used - q[1].used); for (const [t, e] of a.slice(0, m.size - max)) if (e.used !== this.frame) { this.gl.deleteBuffer(e.b); this.gl.deleteVertexArray(e.vao); m.delete(t); } }
   bindRange(e, start) { const gl = this.gl; gl.bindVertexArray(e.vao); gl.bindBuffer(gl.ARRAY_BUFFER, e.b); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, start * 20); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, start * 20 + 16); }

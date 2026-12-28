@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=110';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=110';
-import { Life, LifeOnChip } from './live.js?v=110';
-import { spark } from './spark.js?v=110';
-import { Edges, outline } from './edges.js?v=110';
+import { loadChip, hex, smooth } from './chip.js?v=111';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=111';
+import { Life, LifeOnChip } from './live.js?v=111';
+import { spark } from './spark.js?v=111';
+import { Edges, outline } from './edges.js?v=111';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -16,15 +16,14 @@ const CUTS = [
 export class Flight {
   constructor(root) {
     this.root = root; this.cv = root.querySelector('canvas'); this.parts = [...root.querySelectorAll('.story > *')]; this.marks = [...root.querySelectorAll('.mark')].map(el => ({ el, k: +el.dataset.k, at: el.dataset.at.split(',').map(Number) }));
-    this.jump = root.querySelector('.jump'); this.cue = root.querySelector('.cue'); this.stick = root.querySelector('.stick'); this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.turn = 0; this.playing = !calm(); this.clock = 0; this.waited = this.rested = 0;
+    this.jump = root.querySelector('.jump'); this.cue = root.querySelector('.cue'); this.stick = root.querySelector('.stick'); this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.playing = !calm(); this.clock = 0; this.waited = this.rested = 0;
     root.classList.add('live'); this.measure();
     addEventListener('resize', () => this.measure()); addEventListener('scroll', () => this.follow(), { passive: true });
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
-    let from = null, far = 0; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn, e.clientX, performance.now(), 0, e.clientY]; far = 0; this.spin = 0; this.cv.setPointerCapture(e.pointerId); } });
-    this.cv.addEventListener('pointermove', e => { if (!from) { if (e.pointerType === 'mouse') this.point(e); return; } far = Math.max(far, Math.hypot(e.clientX - from[0], e.clientY - from[5])); const t = performance.now(), v = (e.clientX - from[2]) / Math.max(8, t - from[3]) * 1000; from[4] += (v - from[4]) * .5; from[2] = e.clientX; from[3] = t; this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { if (from && !calm() && performance.now() - from[3] < 120) this.spin = Math.max(-600, Math.min(600, from[4])) * -.3; from = null; }); // slide on a little after letting go
+    this.cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') this.point(e); });
     this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; this.chosen = this.playing = this.dirty = true; this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g && g !== 'Clear')); this.life.load(g); this.clock = 0; });
-    // a click on the flat board adds a cell or takes one away. The game waits two seconds after the last click, so there is time to draw
-    this.cv.addEventListener('click', e => { const i = far < 5 ? this.point(e) : -1; if (i < 0) return; this.life.flip(i >> 5, i & 31); this.chosen = this.playing = this.dirty = true; this.clock = -.5; }); this.cv.addEventListener('pointerleave', () => this.point(null));
+    // a click on the flat board adds a cell or takes one away. The game waits half a second after the last click, so there is time for the next one
+    this.cv.addEventListener('click', e => { const i = this.point(e); if (i < 0) return; this.life.flip(i >> 5, i & 31); this.chosen = this.playing = this.dirty = true; this.clock = -.5; }); this.cv.addEventListener('pointerleave', () => this.point(null));
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
   }
   // the cell under the mouse, while the board is out
@@ -39,16 +38,25 @@ export class Flight {
       this.edges = new Edges(this.stick, this.cv); this.cell = { loops: outline([...f.gates.map(q => q.slice(1)), f.flop]), z: 1.5, tall: 2.7, dim: .68 }; this.gate = { loops: [box(gate)], z: .285, tall: .095, dim: .24 }; // the 17 circuits of one cell, and the gate of one transistor
       this.cuts = layout.layers.map(([n]) => CUTS.findIndex(c => c[0].test(n)));
       for (let g = 0; g < 18; g++) this.life.step();
-      // the drawing of the whole chip, the same twice as sharp around the place the zoom goes to, and the real silicon look
-      await spread(v.bakeMap(2048), p => { bar.style.width = 60 + p * 14 + '%'; }); if (!small()) await spread(v.bakeMap(2048, null, [22, 363, 362.5]), p => { bar.style.width = 74 + p * 8 + '%'; });
-      await spread(v.bakeMap(2048, PHOTO), p => { bar.style.width = 82 + p * 18 + '%'; });
-      v.drop(203, 579, 260); // the zoom only ever goes to the chosen cell
-      this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) await new Promise(requestAnimationFrame); // finish the first picture before showing it
-      this.root.classList.add('ready'); this.loop(); spark(this); addEventListener('hashchange', () => setTimeout(() => this.fold(), 400)); v.warm(203, 579, 200, 95); // get the blocks around the chosen cell ready before anyone scrolls there
+      await this.paint(p => { bar.style.width = 60 + p * 40 + '%'; });
+      this.loop(); spark(this); addEventListener('hashchange', () => { for (const ms of [60, 700]) setTimeout(() => this.fold(), ms); }); // the page needs a moment to change
     } catch (e) { console.warn('3D view unavailable:', e.message); this.still(); }
   }
-  // on a project page the opening is hidden, so its pictures give their memory back. They get their size again by themselves when they are next drawn
-  fold() { const e = this.edges; if (!this.view || this.cv.clientWidth) return; for (const c of [this.cv, e?.cv, e?.soft?.canvas, e?.wall?.canvas, e?.rays?.cv]) if (c) c.width = c.height = 1; if (e) { e.live = false; e.key = ''; } this.dirty = true; }
+  // the drawing of the whole chip, the same twice as sharp around the place the zoom goes to, and the real silicon look. False if someone left meanwhile
+  async paint(step) {
+    const v = this.view, turn = this.turnNo = (this.turnNo || 0) + 1, off = () => turn !== this.turnNo; this.asleep = true;
+    await spread(v.bakeMap(2048), p => step?.(p * .35)); if (off()) return; if (!small()) await spread(v.bakeMap(2048, null, [22, 363, 362.5]), p => step?.(.35 + p * .2)); if (off()) return;
+    await spread(v.bakeMap(2048, PHOTO), p => step?.(.55 + p * .45)); if (off()) return;
+    v.drop(203, 579, 260); // the zoom only ever goes to the chosen cell
+    this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) { await new Promise(requestAnimationFrame); if (off()) return; } // finish the first picture before showing it
+    this.asleep = false; this.dirty = true; this.root.classList.add('ready'); v.warm(203, 579, 200, 95); // get the blocks around the chosen cell ready before anyone scrolls there
+  }
+  // a project page has no use for the chip of the opening. Its screens are given back at once, its pictures after a few seconds. Both are made again on the way back
+  fold() {
+    clearTimeout(this.nap); const e = this.edges, v = this.view; if (!v || v.lost) return; if (this.cv.clientWidth) { if (this.asleep) this.paint(); return; }
+    for (const c of [this.cv, e?.cv, e?.soft?.canvas, e?.wall?.canvas, e?.rays?.cv]) if (c) c.width = c.height = 1; if (e) { e.live = false; e.key = ''; } this.dirty = true;
+    this.nap = setTimeout(() => { if (this.cv.clientWidth) return; this.turnNo = (this.turnNo || 0) + 1; this.asleep = true; this.root.classList.remove('ready'); v.letGo(); }, 4000);
+  }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
   measure() { const vh = innerHeight; this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
     // a chapter is "on" when its text sits in the middle of a wide screen, or near the bottom of a phone
@@ -96,9 +104,8 @@ export class Flight {
   update(dt) {
     const v = this.view, k = this.k, i = Math.min(4, Math.floor(k)), P = this.poses(), t = k - i, near = (c, w = .5) => Math.max(0, 1 - Math.abs(k - c) / w);
     Object.assign(v.cam, flight(P[i], P[i + 1], t, i === 3 ? x => x ** 2.5 : i === 4 ? x => 1 - (1 - x) ** 1.8 : null)); // no stop on the way from the cell to the transistor
-    if (this.spin) { const f = Math.exp(-dt / .19); this.turn += this.spin * .19 * (1 - f); this.spin = Math.abs(this.spin) < 2 ? 0 : this.spin * f; }
-    this.sway = this.sway.map((s, n) => s + (this.swayTo[n] - s) * Math.min(1, dt * 4)); if (i || t > .5) this.turn *= Math.exp(-dt * 3);
-    v.cam.az += this.sway[0] * -7 + this.turn; v.cam.el = Math.max(10, v.cam.el + this.sway[1] * 5);
+    this.sway = this.sway.map((s, n) => s + (this.swayTo[n] - s) * Math.min(1, dt * 4));
+    v.cam.az += this.sway[0] * -7; v.cam.el = Math.max(10, v.cam.el + this.sway[1] * 5);
     // the room goes dark as you go in, and the chip's own lights take over
     const paper = getComputedStyle(document.documentElement).getPropertyValue('--room').trim() || '#ffffff', a = hex(paper), b = hex(NIGHT), d = smooth(.12, .62, k), lum = a[0] * .3 + a[1] * .6 + a[2] * .1;
     v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum; v.edge = d; this.dark = d > .5 || lum < .5;
@@ -129,13 +136,14 @@ export class Flight {
   loop() {
     let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr;
     const tick = now => {
-      this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused) return;
+      this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused || this.asleep) return;
       const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.rest(gone);
       if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
-      if (!(gap || moving || sway || this.dirty || this.spin || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
-      moved = now; if (low) { this.view.dpr = low; low = 0; } this.turned = this.turn; this.dirty = false;
-      this.update(dt); const wait = this.view.render(); this.light(dt); if (wait) this.dirty = true; this.label(); // the light comes after the chip, so both have the same camera this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
+      if (!(gap || moving || sway || this.dirty)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
+      moved = now; if (low) { this.view.dpr = low; low = 0; } this.dirty = false;
+      // the light comes after the chip, so both have the same camera
+      this.update(dt); const wait = this.view.render(); this.light(dt); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
       if (!wait) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }

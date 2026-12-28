@@ -8,7 +8,7 @@
   color-scheme:only light;
   --bg:#ffffff;--ink:#171717;--soft:#555555;--line:#dededc;--wash:#f8f8f7;--accent:#9a3d06;--lit:#0b7a5c;--second:#454543;--grey:#b4b4b2;--room:#f2f2f1;
   --plate:#f2f2f1;--mint:#9a3d06;--pale:#1c1c1c;--mute:#5a5a5a;--plateline:#dcdcda;
-  --side:max(20px,5vw);--wide:min(1320px,max(940px,min(73.5vw,100vw - 330px))); /* how wide the text gets: a little under three quarters of the window, with room on the left for the names of the stops */
+  --side:max(20px,5vw);--wide:min(1390px,max(980px,min(77.3vw,100vw - 318px))); /* how wide the text gets: a little over three quarters of the window, with room on the left for the names of the stops */
   --title:"Times New Roman",Times,Tinos,serif} /* the big titles. Tinos has the same shapes, for phones that lack Times New Roman */
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
@@ -69,7 +69,7 @@ button,input,select{font:inherit;color:inherit}
 .ruler i{display:block;height:5px;margin:4px 0 0 auto;border:1px solid #1c1c1c;border-top:0}
 
 .live .stick{display:block;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:var(--pale)}
-.live .stick canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s;cursor:grab}
+.live .stick canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
 .live.ready .stick canvas{opacity:1}
 .live .stick canvas.edges{z-index:1;pointer-events:none;cursor:auto}
 .live .stick .still{display:none}
