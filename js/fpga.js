@@ -1,7 +1,7 @@
 // fpga.js: the finished rhythm game inside the FPGA. Every cell sits where Quartus put it.
 // A lit cell is a flip-flop that holds a 1 right now, in the same game that runs at the top of the page.
-import { Boxes } from './models.js?v=96';
-import { MOVE, SPAWN, LEVELS } from './rhythm-core.js?v=96';
+import { Boxes } from './models.js?v=98';
+import { MOVE, SPAWN, LEVELS } from './rhythm-core.js?v=98';
 
 export const LW = 10, LH = 12;                   // one logic block in drawing units: ten rows, each with two logic cells and four flip-flops
 // five parts anyone can name, and the rest in gray. parts: which of the build's own parts belong to it
