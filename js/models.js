@@ -31,11 +31,7 @@ export function otaModel() {                     // everything in um. CX is the 
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) add(layer, net, ox + i * p, oy + j * p, ox + i * p + s, oy + j * p + s);
   };
   const contacts = (net, x0, y0, x1, y1) => dots('cont', net, x0, y0, x1, y1, .065, .14);
-  const LINE = { m2: [.15, .1], m3: [.18, .1], m4: [.26, .12], m5: [.44, .14] };
-  const bundle = (layer, net, x0, y0, x1, y1) => {                     // a wide wire, split into narrow lines side by side
-    const [w, g] = LINE[layer], flat = x1 - x0 > y1 - y0, size = flat ? y1 - y0 : x1 - x0, n = Math.max(1, Math.floor((size + g) / (w + g) + .001)), from = (flat ? y0 : x0) + (size - n * w - (n - 1) * g) / 2;
-    for (let i = 0; i < n; i++) { const p = from + i * (w + g); if (flat) add(layer, net, x0, p, x1, p + w); else add(layer, net, p, y0, p + w, y1); }
-  };
+  const bundle = (layer, net, x0, y0, x1, y1) => add(layer, net, x0, y0, x1, y1); // analog wires are wide and solid, so they carry the current without losing voltage
   const tall = (layer, net, x, w, y0, y1) => bundle(layer, net, x - w / 2, y0, x + w / 2, y1);
 
   // A row of transistors that share their silicon. nets: what each strip of silicon between the gates connects to.

@@ -460,3 +460,4 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 @media(max-width:760px){.wire button,.wire a{left:0;width:20px}.wire span{display:none}}@media(max-height:540px){.live .stick .wire{display:none}}
 .viewer .tags .who{position:static;background:none;padding:0;display:flex;align-items:center;gap:8px;font-size:16px}.viewer .tags .who i{width:13px;height:13px;border-radius:2px}.viewer .tags small{display:block;font-size:13.5px;color:#4a4a4a;margin-top:1px}
 @media(min-width:761px) and (max-width:870px){.top nav{gap:14px}.top .wrap{gap:6px 16px}}
+@media(max-width:760px){.viewer.lit .where.note:not([hidden])~.hint{display:none}}

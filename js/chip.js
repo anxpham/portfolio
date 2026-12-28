@@ -257,14 +257,14 @@ void main(){ float a = vC.a * clamp(uPx * .5 + .5 - abs(vS), 0., 1.); o = vec4(m
 // Metal lines this fine and this evenly spaced split light into its colors, like the back of a CD. The colors come from the
 // real spacing and direction of the wires, and from where the lamp is.
 const FS_ATTR = `#version 300 es
-precision highp float; in vec3 vP; in float vL; flat in vec4 vR; uniform vec4 uKind[17]; out vec4 o;
+precision highp float; in vec3 vP; in float vL; flat in vec4 vR; uniform vec4 uKind[17]; uniform float uFlat; out vec4 o;
 void main(){                              // red, green: lines along x, wide and fine spacing. blue: lines along y. alpha: how much light comes straight back
-  vec4 k = uKind[int(vL + .5)]; vec2 s = vR.zw - vR.xy; float a = k.x * step(min(s.x, s.y), 1.); bool x = s.x >= s.y;
+  vec4 k = uKind[int(vL + .5)]; if (uFlat > .5) { o = vec4(k.yzw, k.x); return; } /* an analog chip: its colour, and alpha for how high it lies */ vec2 s = vR.zw - vR.xy; float a = k.x * step(min(s.x, s.y), 1.); bool x = s.x >= s.y;
   o = vec4(x ? a * k.y : 0., x ? a * k.z : 0., x ? 0. : a * k.w, k.x);
 }`;
 const FS_PHOTO = `#version 300 es
 precision highp float;
-in vec3 vP; in vec2 vUV; uniform sampler2D uAttr, uSpec; uniform vec4 uCore; uniform vec3 uLamp, uLook, uSide[2], uPitch; /* um from one line to the next: wide and fine lines along x, lines along y */ uniform float uFade; uniform float uSpan; out vec4 o;
+in vec3 vP; in vec2 vUV; uniform sampler2D uAttr, uSpec; uniform vec4 uCore; uniform vec3 uLamp, uLook, uSide[2], uPitch; /* um from one line to the next: wide and fine lines along x, lines along y */ uniform float uFade, uFlat; uniform float uSpan; out vec4 o;
 vec3 split(float path){ return texture(uSpec, vec2(path / 3., .5)).rgb; }
 vec3 bend(vec4 m, vec2 s){                // the colours that fine lines throw, for the light of one lamp
   vec2 w = exp(-s.yx * s.yx); vec3 c = 4.0 * ((m.r * split(uPitch.x * abs(s.y)) + m.g * split(uPitch.y * abs(s.y))) * w.y + m.b * split(uPitch.z * abs(s.x)) * w.x); return mix(vec3(dot(c, vec3(.30, .55, .15))), c, .80);
@@ -274,7 +274,14 @@ void main(){
   vec2 s = normalize(uLamp - vP).xy + normalize(uLook - vP).xy; float r2 = dot(s, s);
   float back = .045 + 1.05 * exp(-r2 / .10) + .16 * exp(-r2 / .7);
   vec3 film = .5 + .5 * cos(6.28318 * 3.12 * sqrt(1. - min(r2, 1.8) / 3.8) / vec3(.61, .545, .455)), c;
-  if (in_ > 0.) {
+  if (in_ > 0. && uFlat > .5) {           // few and wide shapes: no rainbow. Flat colours from the glass on top, metal that shines, and edges that catch the light
+    vec2 uv = (vP.xy - uCore.xy) / uSpan, d = max(vec2(1.1 / 4096.), fwidth(uv) * .7); vec4 m = texture(uAttr, uv, -.7);
+    vec2 up = vec2(texture(uAttr, uv + vec2(d.x, 0.)).a - texture(uAttr, uv - vec2(d.x, 0.)).a, texture(uAttr, uv + vec2(0., d.y)).a - texture(uAttr, uv - vec2(0., d.y)).a);
+    vec2 t = s - up * 1.5; float r = dot(t, t), glow = .55 * exp(-r / .22) + .30 * exp(-r / 1.1), metal = smoothstep(.36, .46, m.a), thick = mix(2.2, .15, m.a);
+    vec3 glass = .5 + .5 * cos(6.28318 * 2.92 * thick * sqrt(1. - min(r2, 1.8) / 3.8) / vec3(.61, .545, .455));
+    c = m.rgb * mix(vec3(1.), .55 + .9 * glass, mix(.42, .16, metal)) * (.30 + mix(.75, 1.25, metal) * glow) + metal * vec3(1., .97, .92) * .55 * exp(-r / .035);
+    c *= 1. - .55 * smoothstep(.02, .30, length(up)); c *= smoothstep(0., uSpan * .004, in_) * .35 + .65;
+  } else if (in_ > 0.) {
     vec4 m = texture(uAttr, (vP.xy - uCore.xy) / uSpan, -.7);
     vec2 look = normalize(uLook - vP).xy; vec3 rays = bend(m, s) + .85 * bend(m, normalize(uSide[0] - vP).xy + look) + .72 * bend(m, normalize(uSide[1] - vP).xy + look);
     c = m.a * vec3(.90, .90, .89) * back * (.90 + .14 * film) + rays;
@@ -543,12 +550,12 @@ export class ChipView {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = i * w, y = j * w, tiles = this.tilesIn(x - 20, y - 20, x + w, y + w);
       const es = []; for (const t of tiles) { this.budget = 1e9; es.push([t, this.tileOf('wires', t)]); if (photo && !this.map) es.push([t, this.tileOf('gates', t)]); if (es.length % 4 === 0) { yield (j * n + i) / (n * n); if (gone()) return false; } }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, B, B); gl.clearColor(...(photo ? [0, .025, .045, .17] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, B, B); gl.clearColor(...(photo ? this.o.analog || [0, .025, .045, .17] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
       const { p, u } = photo ? this.attr ??= this.build(VS_BOX, FS_ATTR) : this.flat ??= this.build(VS_BOX, `#version 300 es
 precision highp float; in vec3 vP; in float vL; uniform vec4 uCol[17]; uniform vec4 uZ[17]; uniform float uPlan; out vec4 o;
 void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1. / 2.2)) : sqrt(uCol[L].rgb) * mix(.62, 1., smoothstep(1.2, 3.7, uZ[L].y)), 1.); }`);
       gl.useProgram(p); gl.uniform1f(u.uUnit, L.unit); if (u.uPlan) gl.uniform1f(u.uPlan, this.paintPlan ? 1 : 0); this.setLayers(u, true);
-      if (photo) { const K = new Float32Array(68); L.layers.forEach(([n], l) => K.set(photo[n] || [.2, 0, 0, 0], l * 4)); gl.uniform4fv(u.uKind, K); }
+      if (photo) { const K = new Float32Array(68); L.layers.forEach(([n], l) => K.set(photo[n] || [.2, 0, 0, 0], l * 4)); gl.uniform4fv(u.uKind, K); gl.uniform1f(u.uFlat, this.o.analog ? 1 : 0); }
       gl.uniformMatrix4fv(u.uVP, false, new Float32Array([2 / w, 0, 0, 0, 0, 2 / w, 0, 0, 0, 0, -.05, 0, -(2 * x / w + 1), -(2 * y / w + 1), 0, 1]));
       for (const [t, e] of es) if (e) { gl.uniform2f(u.uTile, (t % L.nt) * L.tile * L.unit, Math.floor(t / L.nt) * L.tile * L.unit); this.drawLayers(e, 0, L.layers.length - 1, 4, gl.TRIANGLE_STRIP); } // straight from above only the lids show
       if (photo && this.top) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridOn, 0, L.layers.length - 1, 4); }
@@ -563,7 +570,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, FS_PHOTO), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
     if (!this.spec) { this.spec = this.tex(512, 1, gl.RGBA8, gl.RGBA); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, 1, gl.RGBA, gl.UNSIGNED_BYTE, spectrum()); }
     gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform4f(u.uRect, ...d); gl.uniform1f(u.uPz, 0); gl.uniform4f(u.uCore, 0, 0, this.W, this.H); gl.uniform1f(u.uSpan, S);
-    gl.uniform3f(u.uPitch, ...(this.o.pitch || [.68, .42, .46])); gl.uniform3f(u.uLamp, ...this.lamp); gl.uniform3f(u.uLook, ...this.eye); { const e = this.eye, t = .6 * S / Math.max(e[2], S * .3), X = this.W / 2 + (this.W / 2 - e[0]) * t, Y = this.H / 2 + (this.H / 2 - e[1]) * t; gl.uniform3fv(u.uSide, [X + S * .1, Y + S * 1.02, S * .6, X - S * 1.15, Y - S * .1, S * .6]); } gl.uniform1f(u.uFade, this.mix);
+    gl.uniform1f(u.uFlat, this.o.analog ? 1 : 0); gl.uniform3f(u.uPitch, ...(this.o.pitch || [.68, .42, .46])); gl.uniform3f(u.uLamp, ...this.lamp); gl.uniform3f(u.uLook, ...this.eye); { const e = this.eye, t = .6 * S / Math.max(e[2], S * .3), X = this.W / 2 + (this.W / 2 - e[0]) * t, Y = this.H / 2 + (this.H / 2 - e[1]) * t; gl.uniform3fv(u.uSide, [X + S * .1, Y + S * 1.02, S * .6, X - S * 1.15, Y - S * .1, S * .6]); } gl.uniform1f(u.uFade, this.mix);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shot); gl.uniform1i(u.uAttr, 2); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.spec); gl.uniform1i(u.uSpec, 3); gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(this.empty); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }

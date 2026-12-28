@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=68';
+import { ChipView, loadChip } from './chip.js?v=69';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -15,6 +15,8 @@ const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'],
   liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
 // how each metal layer sends light back in the realistic look: straight back, then split by lines along x (wide and fine spacing) and by lines along y
 export const PHOTO = { met5: [1, 0, 0, 0], via4: [.9, 0, 0, 0], met4: [.92, 0, 0, .12], via3: [.7, 0, 0, 0], met3: [.70, 1, 0, 0], via2: [.5, 0, 0, 0], met2: [.52, 0, .3, 1], via: [.4, 0, 0, 0], met1: [.42, 0, .6, .5], li1: [.26, 0, .6, 1] };
+// an analog chip: how high each layer lies, and its colour
+export const ANALOG = { nwell: [.07, .24, .20, .25], ndiff: [.12, .40, .25, .25], pdiff: [.12, .40, .31, .18], poly: [.2, .17, .33, .29], cont: [.3, .16, .15, .13], m1: [.48, .47, .43, .38], via1: [.52, .30, .28, .24], m2: [.60, .56, .51, .44], via2: [.62, .32, .30, .26], m3: [.72, .65, .59, .50], via3: [.76, .36, .33, .28], m4: [.85, .73, .67, .57], via4: [.88, .4, .37, .32], m5: [.98, .82, .77, .68] };
 export const PHOTO45 = { m5: [1, 0, 0, 1], via4: [.9, 0, 0, 0], m4: [.92, 1, 0, 0], via3: [.7, 0, 0, 0], m3: [.70, 0, .5, .5], via2: [.5, 0, 0, 0], m2: [.52, 0, .5, .5], via1: [.4, 0, 0, 0], m1: [.42, 0, .5, .5], cont: [.3, 0, 0, 0], poly: [.2, 0, 0, 0] };
 export const small = () => matchMedia('(max-width: 760px)').matches;
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -99,7 +101,7 @@ export class Explorer {
   }
   say(lit) {
     const touch = matchMedia('(hover: none)').matches; this.lit = lit; this.root.classList.toggle('lit', lit);
-    this.root.querySelector('.hint').textContent = lit ? touch ? 'Drawn from the layout, not a real photo' : 'Drawn from the layout, not a real photo. Drag to turn, move the mouse to move the light' : touch ? `Swipe sideways to ${this.top ? 'move' : 'turn'}, pinch to zoom` : this.top ? 'Drag to move, scroll to zoom' : 'Drag to turn, right or wheel button to move, scroll to zoom';
+    this.root.querySelector('.hint').textContent = lit ? (this.o.from || 'Drawn from the layout, not a real photo') + (touch ? '' : '. Drag to turn, move the mouse to move the light') : touch ? `Swipe sideways to ${this.top ? 'move' : 'turn'}, pinch to zoom` : this.top ? 'Drag to move, scroll to zoom' : 'Drag to turn, right or wheel button to move, scroll to zoom';
   }
   // between 3D and the top view the place and the zoom stay, unless the part still sits in its own pose: then it is centred again
   look(top) {
