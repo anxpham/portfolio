@@ -164,10 +164,11 @@ const FS_PLANE = `#version 300 es
 precision highp float;
 precision highp sampler2DArray;
 in vec3 vP; in vec2 vUV;
-uniform sampler2D uMap; uniform float uMapOn; uniform float uFade; uniform vec3 uBase; uniform float uDim; uniform vec4 uDie; uniform float uSoft; uniform float uPlan; uniform float uLine; uniform vec3 uDieCol; uniform vec4 uRect;
+uniform sampler2D uMap; uniform float uMapOn; uniform float uFade; uniform vec3 uBase; uniform float uDim; uniform vec4 uDie; uniform float uSoft; uniform float uPlan; uniform float uLine; uniform vec3 uDieCol; uniform vec4 uRect; uniform vec4 uSkip;
 ${LIGHT}
 out vec4 o;
 void main(){
+  { vec2 e = fwidth(vP.xy); if (vP.x > uSkip.x + e.x && vP.x < uSkip.z - e.x && vP.y > uSkip.y + e.y && vP.y < uSkip.w - e.y) discard; } // a sharper picture lies here
   if (uMapOn > 1.5) {                     // a soft shadow on the table under the chip
     vec2 h = (uDie.zw - uDie.xy) * .5, q = vP.xy - (uDie.xy + uDie.zw) * .5;
     vec2 a = abs(q - uSoft * vec2(.55, -.42)) - h, b = abs(q) - h;
@@ -522,6 +523,10 @@ export class ChipView {
   }
   // while nothing moves: sort one of the blocks in the picture. It looks the same, but is quicker to draw from then on
   tidy() { if (this.lost || !this.shown) return; for (const [kind, list] of this.shown) for (const [t, e] of list) if (e.plain && this[kind].get(t) === e) { this.make(kind, t, false); return; } }
+  // the picture of the whole chip is painted: let go of the blocks that are far from this place. They are made again if they are ever needed
+  drop(x, y, wide) {
+    const T = this.L.tile * this.L.unit, n = this.L.nt; for (const kind of ['wires', 'gates']) for (const [t, e] of [...this[kind]]) { const X = (t % n) * T, Y = Math.floor(t / n) * T; if (Math.hypot(Math.max(X - x, 0, x - X - T), Math.max(Y - y, 0, y - Y - T)) < wide) continue; this.gl.deleteBuffer(e.b); this.gl.deleteVertexArray(e.vao); this[kind].delete(t); }
+  }
   // get the blocks around a place ready, nearest first, whenever the browser has nothing to do. wide: how far for the wires, close: how far for the gates, in um
   warm(x, y, wide, close) {
     const T = this.L.tile * this.L.unit, n = this.L.nt, jobs = []; for (let t = 0; t < n * n; t++) { const X = (t % n) * T, Y = Math.floor(t / n) * T, d = Math.hypot(Math.max(X - x, 0, x - X - T), Math.max(Y - y, 0, y - Y - T)); if (d < close) jobs.push([d, 'gates', t]); if (d < wide) jobs.push([d + 1, 'wires', t]); }
@@ -564,8 +569,8 @@ export class ChipView {
   usesMap() { return !!this.map && !this.alone && this.cam.width > this.o.mapFrom * 1.02; }
 
   // ---- a flat picture of the full chip for the far view, painted once from the same boxes. Gives up, and says so, when a part is shown by itself meanwhile
-  *bakeMap(N = 4096, photo) {
-    const gl = this.gl, L = this.L, B = 1024, S = Math.max(this.W, this.H); N = Math.min(N, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  *bakeMap(N = 4096, photo, spot) { // spot: x, y and size of one square of the chip, for a sharper picture that lies on top of the big one
+    const gl = this.gl, L = this.L, B = 1024, S = spot ? spot[2] : Math.max(this.W, this.H), X0 = spot ? spot[0] : 0, Y0 = spot ? spot[1] : 0; N = Math.min(N, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     const map = this.tex(N, N, gl.RGBA8, gl.RGBA, true), out = this.fbo(map), part = this.tex(B, B, gl.RGBA8, gl.RGBA), partF = this.fbo(part);
     const ms = gl.createFramebuffer(), rb = gl.createRenderbuffer(), db = gl.createRenderbuffer(), smp = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
     gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, smp, gl.RGBA8, B, B); gl.bindRenderbuffer(gl.RENDERBUFFER, db); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, smp, gl.DEPTH_COMPONENT24, B, B);
@@ -573,7 +578,7 @@ export class ChipView {
     const n = N / B, w = S / n, loads = this.loads, clean = () => { gl.deleteFramebuffer(ms); gl.deleteRenderbuffer(rb); gl.deleteRenderbuffer(db); gl.deleteFramebuffer(partF); gl.deleteTexture(part); gl.deleteFramebuffer(out); };
     const gone = () => { if (this.loads === loads && !this.lost) return false; clean(); gl.deleteTexture(map); return true; };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const x = i * w, y = j * w, tiles = this.tilesIn(x - 20, y - 20, x + w, y + w);
+      const x = X0 + i * w, y = Y0 + j * w, tiles = this.tilesIn(x - 20, y - 20, x + w, y + w);
       const es = []; for (const t of tiles) { this.budget = 1e9; es.push([t, this.tileOf('wires', t)]); if (photo && !this.map) es.push([t, this.tileOf('gates', t)]); if (es.length % 4 === 0) { yield (j * n + i) / (n * n); if (gone()) return false; } }
       gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, B, B); gl.clearColor(...(photo ? this.o.analog || [0, .025, .045, .17] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
       const { p, u } = photo ? this.attr ??= this.build(VS_BOX, FS_ATTR) : this.flat ??= this.build(VS_BOX, `#version 300 es
@@ -589,7 +594,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
       yield (j * n + i + 1) / (n * n); if (gone()) return false;
     }
     gl.bindTexture(gl.TEXTURE_2D, map); gl.generateMipmap(gl.TEXTURE_2D); clean();
-    if (photo) { this.swap?.(); if (this.shot) gl.deleteTexture(this.shot); this.shot = map; return true; } if (this.map) gl.deleteTexture(this.map); this.map = map; this.mapRect = [0, 0, S, S]; this.win = null; return true;
+    if (photo) { this.swap?.(); if (this.shot) gl.deleteTexture(this.shot); this.shot = map; return true; } if (spot) { if (this.near) gl.deleteTexture(this.near.map); this.near = { map, rect: [X0, Y0, X0 + S, Y0 + S] }; return true; } if (this.map) gl.deleteTexture(this.map); this.map = map; this.mapRect = [0, 0, S, S]; this.win = null; return true;
   }
   drawShot(vp) {                                 // lamp: where the light hangs, in um. mix: how much of the photo covers the drawing
     const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, FS_PHOTO), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
@@ -748,7 +753,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     // silicon, then the far picture on top of it
     const P = this.prog.plane; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, vp); this.setLight(P.u); gl.bindVertexArray(this.empty); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white); gl.uniform1i(P.u.uMap, 2);
     gl.uniform3fv(P.u.uBase, srgb(this.o.silicon || '#4a4a4a')); gl.uniform1f(P.u.uMapOn, 0); gl.uniform1f(P.u.uFade, 1); gl.uniform4f(P.u.uRect, ...(this.cut || this.o.die || [0, 0, this.W, this.H])); gl.uniform1f(P.u.uPz, -.03); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (this.map && !this.alone && !real) { const f = smooth(this.o.mapFrom * .55, this.o.mapFrom, c.width) * this.mapFade; if (f > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.u.uMapOn, 1); gl.uniform1f(P.u.uFade, f); gl.uniform4f(P.u.uRect, ...this.mapRect); gl.uniform1f(P.u.uPz, this.z(L.index[this.o.mapAt])[1] + (this.cam.flat > .5 ? 0 : .03)); if (f < 1 && !(this.cam.flat > .5)) gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); } }
+    if (this.map && !this.alone && !real) { const f = smooth(this.o.mapFrom * .55, this.o.mapFrom, c.width) * this.mapFade; if (f > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.u.uMapOn, 1); gl.uniform1f(P.u.uFade, f); gl.uniform4f(P.u.uRect, ...this.mapRect); gl.uniform1f(P.u.uPz, this.z(L.index[this.o.mapAt])[1] + (this.cam.flat > .5 ? 0 : .03)); if (f < 1 && !(this.cam.flat > .5)) gl.depthMask(false); const n = this.near; if (n) gl.uniform4f(P.u.uSkip, ...n.rect); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (n) { gl.uniform4f(P.u.uSkip, 0, 0, 0, 0); gl.uniform4f(P.u.uRect, ...n.rect); gl.bindTexture(gl.TEXTURE_2D, n.map); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindTexture(gl.TEXTURE_2D, this.map); } gl.depthMask(true); } }
     if (!real) this.fading();
     // lights and lines
     const shot = this.shot && this.mix > .003; if (shot && this.o.lightsOver) this.drawShot(vp);

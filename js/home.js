@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=109';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=109';
-import { Life, LifeOnChip } from './live.js?v=109';
-import { spark } from './spark.js?v=109';
-import { Edges, outline } from './edges.js?v=109';
+import { loadChip, hex, smooth } from './chip.js?v=110';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=110';
+import { Life, LifeOnChip } from './live.js?v=110';
+import { spark } from './spark.js?v=110';
+import { Edges, outline } from './edges.js?v=110';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -39,11 +39,16 @@ export class Flight {
       this.edges = new Edges(this.stick, this.cv); this.cell = { loops: outline([...f.gates.map(q => q.slice(1)), f.flop]), z: 1.5, tall: 2.7, dim: .68 }; this.gate = { loops: [box(gate)], z: .285, tall: .095, dim: .24 }; // the 17 circuits of one cell, and the gate of one transistor
       this.cuts = layout.layers.map(([n]) => CUTS.findIndex(c => c[0].test(n)));
       for (let g = 0; g < 18; g++) this.life.step();
-      await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 22 + '%'; }); await spread(v.bakeMap(small() ? 2048 : 4096, PHOTO), p => { bar.style.width = 82 + p * 18 + '%'; });
+      // the drawing of the whole chip, the same twice as sharp around the place the zoom goes to, and the real silicon look
+      await spread(v.bakeMap(2048), p => { bar.style.width = 60 + p * 14 + '%'; }); if (!small()) await spread(v.bakeMap(2048, null, [22, 363, 362.5]), p => { bar.style.width = 74 + p * 8 + '%'; });
+      await spread(v.bakeMap(2048, PHOTO), p => { bar.style.width = 82 + p * 18 + '%'; });
+      v.drop(203, 579, 260); // the zoom only ever goes to the chosen cell
       this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) await new Promise(requestAnimationFrame); // finish the first picture before showing it
-      this.root.classList.add('ready'); this.loop(); spark(this); v.warm(203, 579, 200, 95); // get the blocks around the chosen cell ready before anyone scrolls there
+      this.root.classList.add('ready'); this.loop(); spark(this); addEventListener('hashchange', () => setTimeout(() => this.fold(), 400)); v.warm(203, 579, 200, 95); // get the blocks around the chosen cell ready before anyone scrolls there
     } catch (e) { console.warn('3D view unavailable:', e.message); this.still(); }
   }
+  // on a project page the opening is hidden, so its pictures give their memory back. They get their size again by themselves when they are next drawn
+  fold() { const e = this.edges; if (!this.view || this.cv.clientWidth) return; for (const c of [this.cv, e?.cv, e?.soft?.canvas, e?.wall?.canvas, e?.rays?.cv]) if (c) c.width = c.height = 1; if (e) { e.live = false; e.key = ''; } this.dirty = true; }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
   measure() { const vh = innerHeight; this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
     // a chapter is "on" when its text sits in the middle of a wide screen, or near the bottom of a phone
