@@ -4,7 +4,7 @@
 @font-face{font-family:Tinos;font-weight:400;src:url(fonts/tinos-400.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"JetBrains Mono";font-weight:100 800;src:url(fonts/jetbrains-mono.woff2) format("woff2");font-display:swap}
 
-:root{
+:root{--good:#16803c;--bad:#c22a18;
   color-scheme:only light;
   --bg:#ffffff;--ink:#171717;--soft:#555555;--line:#dededc;--wash:#f8f8f7;--accent:#9a3d06;--lit:#0b7a5c;--second:#454543;--grey:#b4b4b2;--room:#f2f2f1;
   --plate:#f2f2f1;--mint:#9a3d06;--pale:#1c1c1c;--mute:#5a5a5a;--plateline:#dcdcda;
@@ -160,10 +160,9 @@ button,input,select{font:inherit;color:inherit}
 .page h1{font-size:clamp(38px,4.6vw,66px);letter-spacing:-.022em;line-height:1.02}
 .page .lede{font-size:clamp(18px,1.45vw,21px);line-height:1.5;margin-top:18px;max-width:58ch;letter-spacing:-.012em;text-wrap:balance}
 .brief{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:26px clamp(32px,4.4vw,72px)}
-.brief>div{display:flex;flex-direction:column}.shot{position:relative;margin:0;background:#f2f2f2;border-radius:4px;overflow:hidden;min-height:clamp(290px,41svh,400px)}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot img[src*="block."]{object-fit:contain}
-.facts{margin:clamp(24px,3.4svh,34px) 0 0;padding-top:clamp(16px,2.2svh,22px);border-top:1px solid var(--line);display:flex;gap:16px clamp(24px,2.8vw,46px);font-size:15.5px;line-height:1.45}
-.facts div{flex:1 1 0;min-width:0}.facts div:first-child{flex:none;max-width:150px}.facts div:has(+div:last-child){flex-grow:1.5}@media(min-width:1001px){.facts:has(>:nth-child(5)){display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:start}}
-.nb{white-space:nowrap}.facts dt{color:var(--soft);margin-bottom:3px}.facts dd{margin:0;text-wrap:balance}
+.brief>div{display:flex;flex-direction:column}.shot{position:relative;margin:0;background:#f2f2f2;border-radius:4px;overflow:hidden;min-height:clamp(290px,41svh,400px)}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot.whole img{object-fit:contain;padding:14px}.shot.left img{object-position:14% 50%}
+.facts{margin:16px 0 0;padding-top:13px;border-top:1px solid var(--line);display:grid;gap:4px;font-size:14.5px;line-height:1.45}.facts div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px}
+.nb{white-space:nowrap}.facts dt{color:var(--soft)}.facts dd{margin:0;text-wrap:pretty}
 .part{padding-block:clamp(42px,4.4vw,64px)}
 .part+.part{border-top:1px solid var(--line)}
 .part h2{font-size:clamp(26px,2.4vw,33px);line-height:1.12}
@@ -226,7 +225,7 @@ td{color:var(--soft)}td:last-child,th:last-child{padding-right:0}td.r,th.r{text-
 .scroll{overflow-x:auto}
 .bars{display:grid;gap:16px;margin:0}.bars>div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 20px;align-items:center}
 .bars dt{font-size:15.5px;line-height:1.35}.bars dd{margin:0;display:grid;gap:5px}
-.bar{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;white-space:nowrap}.bar i{display:block;height:20px;min-width:2px;background:var(--accent);border-radius:1px}.bar.c i{background:var(--second)}.bar.m i{background:var(--grey)}
+.bar{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;white-space:nowrap}.bar i{display:block;height:20px;min-width:2px;background:var(--accent);border-radius:1px}.bar.c i{background:var(--second)}.bar.m i{background:var(--grey)}.bar.g i{background:var(--good)}.r.late{color:var(--bad)}
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--soft)}.key span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:1px;background:var(--accent);margin-right:8px;vertical-align:-1px}.key .c::before{background:var(--second)}.key .m::before{background:var(--grey)}
 svg text{font-family:inherit;fill:var(--soft);font-size:14px}svg.chart{width:100%;height:auto;overflow:visible;display:block}
 .part [data-chart=time]>*+*{margin-top:14px}.part [data-chart=time]>.split{margin-top:18px}
@@ -269,7 +268,7 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
 .page [id]{scroll-margin-top:109px}.sh{margin-bottom:clamp(20px,2vw,28px)}.sh p{margin-top:14px;max-width:76ch;color:var(--soft);text-wrap:balance}
 .specs{display:grid;grid-template-columns:1fr 1fr;gap:34px clamp(32px,5vw,80px)}.specs h3{font-size:19px;margin-bottom:12px}.specs dl{margin:0}.specs dl div{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(0,1.7fr);gap:18px;padding:12px 0;border-top:1px solid var(--line)}.specs dl div:last-child{border-bottom:1px solid var(--line)}.specs dt{color:var(--soft)}.specs dd{margin:0;text-wrap:pretty}
 .part .steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);padding:0;margin:0;max-width:none}.part .steps li{counter-increment:s;margin:0;background:var(--plate);border-radius:4px;padding:clamp(18px,1.9vw,28px)}.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#ffffff;font-weight:600;font-size:15.5px}.steps h3{font-size:20px;color:var(--ink);margin:18px 0 8px}.steps p{font-size:16px;line-height:1.55}
-.checks{width:100%}.checks td:first-child{width:32%}.checks td:nth-child(2){width:32%}.checks .ok{color:var(--ink);font-weight:500;padding-left:27px;position:relative}.checks .ok::before{content:"";position:absolute;left:3px;top:.22em;width:7px;height:13px;border:solid var(--accent);border-width:0 2.6px 2.6px 0;transform:rotate(42deg)}
+.checks{width:100%}.checks td:first-child{width:32%}.checks td:nth-child(2){width:32%}.checks .ok{color:var(--ink);font-weight:500;padding-left:27px;position:relative}.checks .ok::before{content:"";position:absolute;left:3px;top:.22em;width:7px;height:13px;border:solid var(--good);border-width:0 2.6px 2.6px 0;transform:rotate(42deg)}
 /* block diagrams */
 .dia{margin:0;background:#f2f2f1;border-radius:4px;padding:clamp(18px,2.6vw,36px)}.dia .scroll{overflow-x:auto}.dia svg{display:block;width:100%;height:auto;min-width:860px;font-family:inherit}
 .dia text{fill:#1c1c1c}.dia .t{font-size:18px;font-weight:600;text-anchor:middle}.dia .s{font-size:15px;fill:#555555;text-anchor:middle}.dia .gt{font-size:15px;fill:#555555}.dia .l{font-size:15px;fill:#4a4a4a;paint-order:stroke;stroke:#f2f2f1;stroke-width:5px;stroke-linejoin:round}.dia .m{font:14px 'JetBrains Mono',monospace;fill:#555555}.dia .t2{font-size:17px;font-weight:600}
@@ -279,7 +278,7 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
 .dia figcaption{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:18px;font-size:14.5px;color:#4a4a4a}.dia figcaption span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:9px;vertical-align:-1.5px;border-radius:2px;background:#ebebe9;border:1px solid #a8a8a6}.dia figcaption .own::before{background:#f8d9c2;border-color:#9a3d06}.dia figcaption .fwd::before{background:#9a3d06;border-color:#9a3d06}.dia figcaption .br::before{background:#6f3fae;border-color:#6f3fae}
 
 @media(max-width:1000px){
-  .job.first,.job.wide{grid-template-columns:1fr}.part .steps{grid-template-columns:1fr}.specs{grid-template-columns:1fr}.brief,.two,.replay{grid-template-columns:1fr}.shot{min-height:0;aspect-ratio:8/5}.facts{flex-wrap:wrap}.facts div,.facts div:first-child{flex:1 1 30%;max-width:none}
+  .job.first,.job.wide{grid-template-columns:1fr}.part .steps{grid-template-columns:1fr}.specs{grid-template-columns:1fr}.brief,.two,.replay{grid-template-columns:1fr}.shot{min-height:0;aspect-ratio:8/5}
 }
 @media(min-width:761px) and (max-width:900px){.play button{padding:0 10px;font-size:14.5px;gap:7px}}
 @media(max-width:760px),(orientation:portrait){
@@ -496,8 +495,7 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
   .page>.wrap:first-child{padding-block:14px 18px}.back{font-size:14px;padding:4px 0;margin-bottom:3px}
   .page h1{font-size:clamp(32px,min(2.6vw,5.6svh),44px)}.page .lede{font-size:clamp(17px,1.08vw,18.5px);margin:9px 0 15px;max-width:72ch}
   .brief{grid-template-columns:minmax(0,1fr) clamp(280px,24vw,390px);gap:0 clamp(30px,3.6vw,60px)}.shot{min-height:200px}
-  .page .nums.lead{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(18px,2vw,32px);padding-top:14px}.page .nums.lead div{gap:3px}.page .nums.lead dd{font-size:clamp(21px,1.5vw,25px)}.page .nums.lead dt{font-size:13.5px;line-height:1.36}
-  .facts{margin-top:16px;padding-top:12px;font-size:14px;line-height:1.42}.facts dt{font-size:13px;margin-bottom:1px}
+  .page .nums.lead{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(18px,2vw,32px);padding-top:14px;margin-top:0}.page .nums.lead div{gap:3px}.page .nums.lead dd{font-size:clamp(21px,1.5vw,25px)}.page .nums.lead dt{font-size:13.5px;line-height:1.36}
 }
 /* sizes on a computer: name 78, zoom 42, project 41, section 36, card 30, text 15.8 */
 @media(min-width:761px){
@@ -510,7 +508,7 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
   .rows h3{font-size:19px}.rows>div{padding:19px 0}.rows .when{font-size:15px}.ed>div{padding:14px 0}.ed dt{font-size:15.5px}.certs li{padding-block:19px}.certs h3{font-size:18px}.certs p{font-size:15.5px}
   .part>h2,.sh h2{font-size:clamp(24px,1.7vw,30px)}.next strong{font-size:clamp(25px,2vw,34px)}
 }
-@media(min-width:1001px){.page h1{font-size:clamp(30px,min(2.4vw,5.1svh),42px)}.page .lede{font-size:clamp(16.5px,1.05vw,18px)}.page .nums.lead dd{font-size:clamp(20px,1.42vw,24.5px)}.page .nums.lead dt{font-size:13.5px}.facts{font-size:14px}.facts dt{font-size:13px}}
+@media(min-width:1001px){.page h1{font-size:clamp(30px,min(2.4vw,5.1svh),42px)}.page .lede{font-size:clamp(16.5px,1.05vw,18px)}.page .nums.lead dd{font-size:clamp(20px,1.42vw,24.5px)}.page .nums.lead dt{font-size:13.5px}}
 @media(min-width:1001px) and (max-width:1659px){.part.two table{font-size:14px}.part.two td:first-child{white-space:nowrap}.part.two{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)}}
 /* the 3D window: smaller buttons, so the row of views stays short */
 @media(min-width:761px){.card .views button{min-height:36px;padding-inline:10px;font-size:13.5px}.card .viewer .layers button{min-height:32px;font-size:13px}.card .viewer .zoom button{width:38px;min-height:38px}.card .viewer .hint,.card .viewer .where,.card .viewer .whole{font-size:14px}.viewer .tour button{min-height:38px;padding:0 15px;font-size:14.5px}.card .viewer .lift{font-size:14px}}
@@ -525,3 +523,10 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
   .card .viewer .stage{height:clamp(360px,100svh - 172px - var(--tools,120px),720px)}
 }
 @media(min-width:1001px) and (max-width:1659px){.rows>div,.ed>div{grid-template-columns:180px minmax(0,1fr);column-gap:22px}.rows .when{font-size:14.4px;white-space:nowrap}.ed dd{font-size:14.2px;letter-spacing:-.008em}}
+/* the 3D window: how you look on the left, where you look on the right, zoom under them */
+@media(min-width:761px){.viewer .views,.card .views{right:max(20px,2.4vw);gap:7px 22px}.views .spots{justify-content:flex-end}.viewer .zoom{right:max(20px,2.4vw);top:calc(18px + var(--views,40px) + 12px)}}
+@media(min-width:1501px){.card .views button{padding-inline:9px}}
+/* the layers: one joined strip on one line, like the buttons above the chip */
+@media(min-width:761px){.viewer .layers,.card .viewer .layers{gap:0}.viewer .layers button,.card .viewer .layers button{position:relative;border-radius:0;margin:0 0 -1px -1px;padding:0 9px 0 8.5px;gap:7px;white-space:nowrap}.viewer .layers button:first-child{border-radius:3px 0 0 3px;margin-left:0}.viewer .layers button:last-child{border-radius:0 3px 3px 0}.viewer .layers button:hover,.viewer .layers button:focus-visible{z-index:1}.viewer .layers i{width:12px;height:12px;flex:none}.viewer .layers .via{box-shadow:inset 0 0 0 4px #fff,0 0 0 1px #8b9496}.card .viewer .lift{gap:9px}.card .viewer .lift input{width:94px}.viewer .layers .more{display:none}.viewer .layers [aria-pressed=false]{border-color:#c6c6c4}}
+@media(min-width:761px) and (max-width:1500px){.card .viewer .layers button{padding:0 7px;gap:5px;font-size:12.8px}.viewer .layers i{width:10px;height:10px}.viewer .layers .via{box-shadow:inset 0 0 0 3px #fff,0 0 0 1px #8b9496}.card .viewer .lift{flex-direction:column;align-items:stretch;gap:2px;font-size:13px}.card .viewer .lift input{width:auto}}
+@media(min-width:761px) and (max-width:1250px){.card .viewer .tools{grid-template-columns:1fr}.card .viewer .lift{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}.card .viewer .lift input{width:200px}}
