@@ -1,6 +1,6 @@
 // spark.js: the wire beside the opening scroll. It is not there at the top of the page: it comes in with the first text, and its light is on the move from the start.
 // A spark runs along it as you scroll, past one via for each stop, and it stops at the last one, the projects.
-import { calm } from './viewer.js?v=77';
+import { calm } from './viewer.js?v=79';
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = (c, a) => `rgba(${c},${a})`;
 const INK = [23, 23, 23], PALE = [255, 255, 255], RUST = [154, 61, 6], EMBER = [255, 255, 255]; // on the dark page the light is white
@@ -40,10 +40,10 @@ export function spark(flight) {
   const shape = () => {
     if (!stick.clientHeight || !next.clientWidth) return; // the front page is hidden behind a project
     const low = innerWidth <= 760, h2 = next.querySelector('h2'), o = next.getBoundingClientRect(), r = h2.getBoundingClientRect(), left = Math.round(r.left - o.left);
-    const room = !low && left >= 210, at = low ? 9 : room ? left - 56 : Math.round(left / 2), x = Math.min(at, 75), W = x + (low ? 24 : 75), H = stick.clientHeight, a = low ? 132 : 168, // in the empty margin left of the text; with enough room the names stand beside it
+    const room = !low && left >= 158, tight = left < 214, at = low ? 9 : room ? left - (tight ? 38 : 56) : Math.round(left / 2), x = Math.min(at, 75), W = x + (low ? 24 : 75), H = stick.clientHeight, a = low ? 132 : 168, // in the empty margin left of the text; with enough room the names stand beside it
       b = H - (low ? 150 : 128), y = i => a + (b - a) * i / N, pts = [[x, a], [x, b]];
     one.shape(W, H, pts, STOPS.map((_, i) => [x, y(i)]));
-    nav.style.left = at - x + 'px'; nav.style.width = W + 'px'; nav.style.setProperty('--x', x + 'px'); nav.classList.toggle('named', room); items.forEach((el, i) => { el.style.top = y(i) + 'px'; });
+    nav.style.left = at - x + 'px'; nav.style.width = W + 'px'; nav.style.setProperty('--x', x + 'px'); nav.classList.toggle('named', room); nav.classList.toggle('tight', tight); items.forEach((el, i) => { el.style.top = y(i) + 'px'; });
   };
   shape(); const watch = new ResizeObserver(shape); watch.observe(stick); watch.observe(next); document.fonts?.ready.then(shape);
   let last = performance.now(), now = -1; const tick = t => {

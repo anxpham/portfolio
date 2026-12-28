@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=77';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=77';
-import { Life, LifeOnChip } from './live.js?v=77';
-import { spark } from './spark.js?v=77';
-import { Edges, outline } from './edges.js?v=77';
+import { loadChip, hex, smooth } from './chip.js?v=79';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=79';
+import { Life, LifeOnChip } from './live.js?v=79';
+import { spark } from './spark.js?v=79';
+import { Edges, outline } from './edges.js?v=79';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -47,7 +47,7 @@ export class Flight {
     this.anchor = this.parts.map((el, i) => { if (!i) return 0; const b = el.firstElementChild, y = el.offsetTop + b.offsetTop - (b.offsetParent === el ? 0 : el.offsetTop); return this.low ? y + b.offsetHeight - vh + 82 : y + b.offsetHeight / 2 - vh / 2; });
     // where the camera is on the way down, as [scroll, k]. The first text covers two views, the chip and the board coming out of it.
     // From one cell (3) it goes straight through to one transistor (5).
-    const [, one, two, three] = this.anchor, [up, down] = this.low ? [.24, .05] : [.28, .12];
+    const [, one, two, three] = this.anchor, [up, down] = this.low ? [.24, .05] : [.28, Math.max(.04, Math.min(.12, (vh - 480) / 3300))]; // in a low window the text stays clear of the top bar
     this.path = [[0, 0], [one - up * vh, 1], [one + down * vh, 2], [two, 3], [three, 5]]; this.stops = [0, one + down * vh, two, three];
     const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.follow(); this.dirty = true; }
   follow() {
@@ -56,7 +56,8 @@ export class Flight {
     // the hint comes in under the buttons as soon as you scroll, or after two seconds at the very top, rides up with them, then stays at its own height until the first text comes in. On a phone the chip passes there, so it leaves for a moment
     const at = y / innerHeight, under = this.heroEnd - y + (this.low ? 12 : 34), here = innerHeight * (this.low ? .60 : .44), first = this.low && at < .5, seen = (a, b, c, d) => smooth(a, b, at) * (1 - smooth(c, d, at));
     this.cue.style.top = (first ? under : this.low ? here : Math.max(here, under)).toFixed(1) + 'px'; this.cue.classList.toggle('first', first);
-    this.at = at; this.scrolled = this.low && !first ? seen(.60, .70, .84, .96) : this.low ? seen(.02, .07, .30, .38) : seen(.02, .07, .74, .86); this.hint(); if (this.view?.VP) this.clear();
+    this.at = at; const clear = this.low ? 1 : smooth(16, 16 + innerHeight * .1, this.parts[1].firstElementChild.getBoundingClientRect().top - this.cue.offsetTop - this.cue.offsetHeight); // gone before the text comes up to it
+    this.scrolled = clear * (this.low && !first ? seen(.60, .70, .84, .96) : this.low ? seen(.02, .07, .30, .38) : seen(.02, .07, .74, .86)); this.hint(); if (this.view?.VP) this.clear();
     this.goal = calm() ? (t < .5 ? k : next) : k + (next - k) * [() => smooth(.02, .96, t), () => smooth(.04, 1, t), () => smooth(.2, .86, t), () => Math.max(0, Math.min(1, (t - .14) / .76))][i]();
   }
   hint() { this.cue.style.opacity = Math.max(this.scrolled, this.rested || 0).toFixed(3); }
@@ -67,7 +68,7 @@ export class Flight {
     const line = this.cue.lastElementChild; line.style.height = Math.round(Math.max(20, Math.min(84, y - 36 - this.cue.offsetTop - line.offsetTop))) + 'px';
   }
   rest(dt) { // seconds spent at the very top
-    if (this.at >= .07) { this.waited = this.rested = 0; return; } if (this.at < .02) this.waited += dt;
+    if (this.at >= .07) { if (this.rested) { this.rested = 0; this.hint(); } this.waited = 0; return; } if (this.at < .02) this.waited += dt;
     if (this.waited > 2 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .7); this.hint(); this.clear(); }
   }
   poses() {
