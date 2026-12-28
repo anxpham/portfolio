@@ -23,15 +23,15 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=119">
+<link rel="stylesheet" href="style.css?v=121">
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=119"></script>
-<link rel="modulepreload" href="js/home.js?v=119">
-<link rel="modulepreload" href="js/chip.js?v=119">
-<link rel="modulepreload" href="js/viewer.js?v=119">
-<link rel="modulepreload" href="js/models.js?v=119">
-<link rel="modulepreload" href="js/live.js?v=119">
-<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=119";document.head.append(l)}</script>
+<script type="module" src="js/app.js?v=121"></script>
+<link rel="modulepreload" href="js/home.js?v=121">
+<link rel="modulepreload" href="js/chip.js?v=121">
+<link rel="modulepreload" href="js/viewer.js?v=121">
+<link rel="modulepreload" href="js/models.js?v=121">
+<link rel="modulepreload" href="js/live.js?v=121">
+<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=121";document.head.append(l)}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 </head>
 <body>
@@ -95,7 +95,7 @@
   <div class="head"><h2>Projects</h2><p>Open one to see how it works and what the results are. You can turn the finished layouts around in 3D, watch the processor run step by step, or play the FPGA game.</p></div>
   <div class="work">
     <a class="job first" href="#game-of-life">
-      <figure><img src="img/block.webp?v=119" srcset="img/block-small.webp?v=119 840w, img/block.webp?v=119 1680w" sizes="(max-width: 760px) 64vw, (max-width: 1000px) 92vw, 760px" width="1680" height="1050" loading="lazy" alt="A small square of the Game of Life chip pulled apart into its layers, from the silicon at the bottom to the thick power wires at the top"></figure>
+      <figure><img src="img/block.webp?v=121" srcset="img/block-small.webp?v=121 840w, img/block.webp?v=121 1680w" sizes="(max-width: 760px) 64vw, (max-width: 1000px) 92vw, 760px" width="1680" height="1050" loading="lazy" alt="A small square of the Game of Life chip pulled apart into its layers, from the silicon at the bottom to the thick power wires at the top"></figure>
       <div><h3>Game of Life accelerator</h3>
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A program usually works through the Game of Life one cell at a time. This chip gives every cell its own small circuit, so the whole board updates at once. I led a team of two, from the Verilog to the finished layout.</p>
@@ -103,7 +103,7 @@
       <dl class="nums"><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>the speed of a Python script, by calculation</dt><dd>3,727×</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#register-file">
-      <figure><img src="img/rf.webp?v=119" srcset="img/rf-small.webp?v=119 840w, img/rf.webp?v=119 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the register file: orange and silver wires crossing over gold and dark pink ones"></figure>
+      <figure><img src="img/rf.webp?v=121" srcset="img/rf-small.webp?v=121 840w, img/rf.webp?v=121 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the register file: orange and silver wires crossing over gold and red ones"></figure>
       <div><h3>45 nm register file</h3>
       <p class="kind">Full-custom layout, FreePDK45, Cadence Virtuoso</p>
       <p>A small, fast memory drawn by hand, transistor by transistor. I led a team of three and designed the <span class="nb">208-bit</span> storage array.</p>
@@ -111,7 +111,7 @@
       <dl class="nums"><div><dt>transistors</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>read errors, once I fixed the clock</dt><dd>238 to 0</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#gcd-accelerator">
-      <figure><img src="img/gcd.webp?v=119" srcset="img/gcd-small.webp?v=119 840w, img/gcd.webp?v=119 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="The whole GCD chip seen at an angle, with its logic glowing in the middle"></figure>
+      <figure><img src="img/gcd.webp?v=121" srcset="img/gcd-small.webp?v=121 840w, img/gcd.webp?v=121 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="The whole GCD chip seen at an angle, with its logic glowing in the middle"></figure>
       <div><h3>GCD accelerator</h3>
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A <span class="nb">32-bit</span> circuit that finds the greatest common divisor of two numbers, connected through an on-chip router and an <span class="nb">8-bit</span> link.</p>
@@ -127,7 +127,7 @@
       <dl class="nums"><div><dt>stages</dt><dd>5</dd></div><div><dt>test programs correct</dt><dd>9 of 9</dd></div><div><dt>clock cycles per instruction (CPI), sorting</dt><dd>1.19</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#clock-generator">
-      <figure><img src="img/clk.webp?v=119" srcset="img/clk-small.webp?v=119 840w, img/clk.webp?v=119 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the clock generator with its top metal removed and the ring of inverters glowing"></figure>
+      <figure><img src="img/clk.webp?v=121" srcset="img/clk-small.webp?v=121 840w, img/clk.webp?v=121 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the clock generator with its top metal removed and the ring of inverters glowing"></figure>
       <div><h3>Clock generator</h3>
       <p class="kind">Gates to GDSII, SkyWater 130 nm</p>
       <p>A ring of inverters that makes its own clock. Switches change the length of the ring, and with it the speed.</p>
@@ -151,7 +151,7 @@
       <dl class="nums"><div><dt>water readings a second</dt><dd>50</dd></div><div><dt>tasks on two cores</dt><dd>7</dd></div><div><dt>ways to connect</dt><dd>3</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job wide" href="#amplifier">
-      <figure><img src="img/ota.webp?v=119" srcset="img/ota-small.webp?v=119 840w, img/ota.webp?v=119 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with red resistor strips behind them"></figure>
+      <figure><img src="img/ota.webp?v=121" srcset="img/ota-small.webp?v=121 840w, img/ota.webp?v=121 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with dark red resistor strips behind them"></figure>
       <div><h3>Five-transistor amplifier</h3>
       <p class="kind">Analog design, 45 nm</p>
       <p>An analog circuit in a 45 nm process, sized with a partner to turn a 250 mV signal into one of nearly 1 V at 100 MHz. The layout in the picture was not drawn by hand. It is a sketch, generated later from the real sizes.</p>
@@ -207,7 +207,7 @@
     <p class="lede">A chip that gives every cell of Conway’s Game of Life its own small circuit, so that all 1,024 update on the same clock tick.</p>
     <dl class="nums lead"><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>the speed of a Python script, by calculation</dt><dd>3,727×</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Hammer, Magic, Netgen</dd></div><div><dt>Skills</dt><dd>RTL design, verification, logic synthesis, place and route, static timing analysis, power estimation, DRC/LVS</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
-  <figure class="shot whole"><img src="img/life-top.webp?v=119" width="1000" height="1000" loading="lazy" alt="The whole Game of Life chip, seen from straight above. It is 725 by 725 µm."></figure></div>
+  <figure class="shot whole"><img src="img/life-top.webp?v=121" width="1000" height="1000" loading="lazy" alt="The whole Game of Life chip, seen from straight above. It is 725 by 725 µm."></figure></div>
 </div>
 <nav class="local" aria-label="Game of Life accelerator, on this page"><div class="wrap"><button type="button" data-to="game-of-life-layout">3D layout</button><button type="button" data-to="game-of-life-specs">Specs</button><button type="button" data-to="game-of-life-design">Architecture</button><button type="button" data-to="game-of-life-how">How it works</button><button type="button" data-to="game-of-life-results">Results</button><button type="button" data-to="game-of-life-checks">Checks</button></div></nav>
 <div id="game-of-life-layout" class="anchor card"><div data-view="life"></div>
@@ -252,7 +252,7 @@
     <p class="lede">The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. I led a team of three and designed the <span class="nb">208-bit</span> storage array. Every transistor is drawn by hand.</p>
     <dl class="nums lead"><div><dt>transistors, layout matched by LVS</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>wrong reads, once I fixed the clock</dt><dd>238 to 0</dd></div><div><dt>of the area we were allowed</dt><dd>39%</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso, Calibre DRC/LVS/xRC, HSPICE</dd></div><div><dt>Skills</dt><dd>Schematic and full-custom layout, DRC/LVS, parasitic extraction, post-layout simulation, clock driver design</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
-  <figure class="shot whole"><img src="img/rf-top.webp?v=119" width="1000" height="587" loading="lazy" alt="The whole register file, seen from straight above. It is 97 by 56 µm."></figure></div>
+  <figure class="shot whole"><img src="img/rf-top.webp?v=121" width="1000" height="587" loading="lazy" alt="The whole register file, seen from straight above. It is 97 by 56 µm."></figure></div>
 </div>
 <nav class="local" aria-label="45 nm register file, on this page"><div class="wrap"><button type="button" data-to="register-file-layout">3D layout</button><button type="button" data-to="register-file-specs">Specs</button><button type="button" data-to="register-file-design">Architecture</button><button type="button" data-to="register-file-how">How it works</button><button type="button" data-to="register-file-clock">Fixing the clock</button><button type="button" data-to="register-file-results">Results</button><button type="button" data-to="register-file-checks">Checks</button></div></nav>
 <div id="register-file-layout" class="anchor card"><div data-view="rf"></div>
@@ -285,7 +285,7 @@
     <p class="lede">A circuit with one job: find the greatest common divisor of two 32-bit numbers. It gives 23.6 times as many answers per second as a RISC-V core, in 1.6% of the area.</p>
     <dl class="nums lead"><div><dt>the throughput of a RISC-V core on five test pairs, estimated</dt><dd>23.6×</dd></div><div><dt>less area, GCD unit against that core</dt><dd>98.4%</dd></div><div><dt>less power than that core, estimated</dt><dd>89.7%</dd></div><div><dt>fastest clock for the GCD unit, estimated</dt><dd>225 MHz</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Oct to Nov 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Verdi, Genus, Innovus, Tempus, Conformal, Hammer, Netgen</dd></div><div><dt>Skills</dt><dd>RTL design, verification, logic synthesis, floorplanning, place and route, static timing analysis, signal integrity, equivalence checking (LEC), DRC/LVS</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
-  <figure class="shot whole"><img src="img/gcd-top.webp?v=119" width="1000" height="1000" loading="lazy" alt="The whole GCD chip, with the GCD unit lit, seen from straight above. It is 500 by 500 µm."></figure></div>
+  <figure class="shot whole"><img src="img/gcd-top.webp?v=121" width="1000" height="1000" loading="lazy" alt="The whole GCD chip, with the GCD unit lit, seen from straight above. It is 500 by 500 µm."></figure></div>
 </div>
 <nav class="local" aria-label="GCD accelerator, on this page"><div class="wrap"><button type="button" data-to="gcd-accelerator-layout">3D layout</button><button type="button" data-to="gcd-accelerator-specs">Specs</button><button type="button" data-to="gcd-accelerator-design">Architecture</button><button type="button" data-to="gcd-accelerator-how">How it works</button><button type="button" data-to="gcd-accelerator-risc">Against RISC-V</button><button type="button" data-to="gcd-accelerator-checks">Checks</button></div></nav>
 <div id="gcd-accelerator-layout" class="anchor card"><div data-view="gcd"></div>
@@ -369,7 +369,7 @@
     <p class="lede">Join an odd number of inverters in a ring and the signal can never settle. That is all it takes to make a clock.</p>
     <dl class="nums lead"><div><dt>speeds to choose from</dt><dd>256</dd></div><div><dt>fastest period, after layout</dt><dd>4.479 ns</dd></div><div><dt>added by each step</dt><dd>0.36 ns</dd></div><div><dt>transistors</dt><dd>625</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Oct to Nov 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Hammer</dd></div><div><dt>Skills</dt><dd>Gate-level design, logic synthesis, place and route, simulation before and after layout</dd></div><div><dt>Status</dt><dd>Layout finished and simulated, not manufactured</dd></div></dl></div>
-  <figure class="shot whole"><img src="img/clk-top.webp?v=119" width="1000" height="1000" loading="lazy" alt="The whole clock generator, seen from straight above. It is 100 by 100 µm."></figure></div>
+  <figure class="shot whole"><img src="img/clk-top.webp?v=121" width="1000" height="1000" loading="lazy" alt="The whole clock generator, seen from straight above. It is 100 by 100 µm."></figure></div>
 </div>
 <nav class="local" aria-label="Clock generator, on this page"><div class="wrap"><button type="button" data-to="clock-generator-layout">3D layout</button><button type="button" data-to="clock-generator-specs">Specs</button><button type="button" data-to="clock-generator-design">Architecture</button><button type="button" data-to="clock-generator-how">How it works</button><button type="button" data-to="clock-generator-steps">Results</button></div></nav>
 <div id="clock-generator-layout" class="anchor card"><div data-view="clk"></div>
@@ -489,7 +489,7 @@
     <p class="lede">A small analog circuit, sized to turn a 250 mV signal into one of nearly 1 V while it swings 100 million times a second.</p>
     <dl class="nums lead"><div><dt>gain on its own, 20.2 dB</dt><dd>10.2×</dd></div><div><dt>gain-bandwidth product</dt><dd>612 MHz</dd></div><div><dt>output swing, for a goal of 1 V</dt><dd>989 mV</dd></div><div><dt>power</dt><dd>2.5 mW</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>May to June 2026</dd></div><div><dt>Process</dt><dd>GPDK045, 45 nm</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso</dd></div><div><dt>Skills</dt><dd>Analog design, transistor sizing, hand analysis, feedback, DC/AC/transient simulation</dd></div><div><dt>Status</dt><dd>Works in simulation. The project ended at the schematic. The layout shown here was not drawn by hand, it was generated later as a sketch</dd></div></dl></div>
-  <figure class="shot whole"><img src="img/ota-top.webp?v=119" width="1000" height="795" loading="lazy" alt="The whole layout sketch of the amplifier, seen from straight above. It is 33 by 26 µm."></figure></div>
+  <figure class="shot whole"><img src="img/ota-top.webp?v=121" width="1000" height="795" loading="lazy" alt="The whole layout sketch of the amplifier, seen from straight above. It is 33 by 26 µm."></figure></div>
 </div>
 <nav class="local" aria-label="Five-transistor amplifier, on this page"><div class="wrap"><button type="button" data-to="amplifier-layout">3D sketch</button><button type="button" data-to="amplifier-design">Schematic</button><button type="button" data-to="amplifier-how">How it works</button><button type="button" data-to="amplifier-bode">Frequency</button><button type="button" data-to="amplifier-results">Results</button><button type="button" data-to="amplifier-sizes">Sizes</button></div></nav>
 <div id="amplifier-layout" class="anchor card"><div data-view="ota"></div>
