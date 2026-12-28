@@ -22,15 +22,15 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=101">
+<link rel="stylesheet" href="style.css?v=104">
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=101"></script>
-<link rel="modulepreload" href="js/home.js?v=101">
-<link rel="modulepreload" href="js/chip.js?v=101">
-<link rel="modulepreload" href="js/viewer.js?v=101">
-<link rel="modulepreload" href="js/models.js?v=101">
-<link rel="modulepreload" href="js/live.js?v=101">
-<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=101";document.head.append(l)}</script>
+<script type="module" src="js/app.js?v=104"></script>
+<link rel="modulepreload" href="js/home.js?v=104">
+<link rel="modulepreload" href="js/chip.js?v=104">
+<link rel="modulepreload" href="js/viewer.js?v=104">
+<link rel="modulepreload" href="js/models.js?v=104">
+<link rel="modulepreload" href="js/live.js?v=104">
+<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=104";document.head.append(l)}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 </head>
 <body>
@@ -113,7 +113,7 @@
       <figure><img src="img/gcd.webp" srcset="img/gcd-small.webp 840w, img/gcd.webp 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="The whole GCD chip seen at an angle, with its logic glowing in the middle"></figure>
       <div><h3>GCD accelerator</h3>
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
-      <p>A 32-bit circuit that finds the greatest common divisor of two numbers, connected through an on-chip router and an 8-bit link.</p>
+      <p>A <span class="nb">32-bit</span> circuit that finds the greatest common divisor of two numbers, connected through an on-chip router and an <span class="nb">8-bit</span> link.</p>
       <p class="uses"><b>Tools</b>Verilog, VCS, Verdi, Genus, Innovus, Tempus, Conformal, Hammer, Netgen</p>
       <dl class="nums"><div><dt>the throughput of a RISC-V core, estimated</dt><dd>23.6×</dd></div><div><dt>less area than that core</dt><dd>98.4%</dd></div><div><dt>less power, estimated</dt><dd>89.7%</dd></div></dl><span class="open">Open project</span></div>
     </a>
@@ -121,7 +121,7 @@
       <figure><img src="img/rtl.webp" srcset="img/rtl-small.webp 840w, img/rtl.webp 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Part of the processor’s datapath, with the wires in use lit in one color per instruction"></figure>
       <div><h3>Pipelined processor</h3>
       <p class="kind">RTL design, SystemVerilog</p>
-      <p>A 64-bit ARM-style processor built from gates and flip-flops. It works on five instructions at once and passes results straight to the ones that need them.</p>
+      <p>A <span class="nb">64-bit</span> ARM-style processor built from gates and flip-flops. It works on five instructions at once and passes results straight to the ones that need them.</p>
       <p class="uses"><b>Tools</b>SystemVerilog, ModelSim</p>
       <dl class="nums"><div><dt>stages</dt><dd>5</dd></div><div><dt>test programs correct</dt><dd>9 of 9</dd></div><div><dt>clock cycles per instruction (CPI), sorting</dt><dd>1.19</dd></div></dl><span class="open">Open project</span></div>
     </a>
@@ -146,11 +146,11 @@
       <div><h3>Plant monitor</h3>
       <p class="kind">Embedded system, ESP32-S3</p>
       <p>A small monitor that sounds an alarm before a fern runs dry. I built the circuit and fixed the sensors. My partner designed the tasks and the phone app.</p>
-      <p class="uses"><b>Tools</b>ESP32-S3, C++, FreeRTOS, I2C, Bluetooth, Wi-Fi, oscilloscope</p>
+      <p class="uses"><b>Tools</b>ESP32-S3, C++, FreeRTOS, I2C, Bluetooth, <span class="nb">Wi-Fi</span>, oscilloscope</p>
       <dl class="nums"><div><dt>water readings a second</dt><dd>50</dd></div><div><dt>tasks on two cores</dt><dd>7</dd></div><div><dt>ways to connect</dt><dd>3</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job wide" href="#amplifier">
-      <figure><img src="img/ota.webp?v=101" srcset="img/ota-small.webp?v=101 840w, img/ota.webp?v=101 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with red resistor strips behind them"></figure>
+      <figure><img src="img/ota.webp?v=104" srcset="img/ota-small.webp?v=104 840w, img/ota.webp?v=104 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with red resistor strips behind them"></figure>
       <div><h3>Five-transistor amplifier</h3>
       <p class="kind">Analog design, 45 nm</p>
       <p>An analog circuit in a 45 nm process, sized with a partner to turn a 250 mV signal into one of nearly 1 V at 100 MHz. The layout in the picture was not drawn by hand. It is a sketch, generated later from the real sizes.</p>
@@ -441,7 +441,7 @@
     <p class="lede">A small monitor for a fern. It watches the water, the air temperature and the humidity, and sounds an alarm before the plant runs dry.</p>
     <dl class="nums lead"><div><dt>water readings a second, on the oscilloscope</dt><dd>50</dd></div><div><dt>tasks, shared by two cores</dt><dd>7</dd></div><div><dt>of the time is spent reading the water</dt><dd>under 1%</dd></div><div><dt>connections: Bluetooth, <span class="nb">Wi-Fi</span> and USB</dt><dd>3</dd></div></dl></div>
   <figure class="shot"><img src="img/plant.webp?v=41" srcset="img/plant-small.webp?v=41 840w, img/plant.webp?v=41 1680w" sizes="(max-width: 1000px) 92vw, 640px" width="1680" height="1050" loading="lazy" alt="Two moments from our demo, in the dark: the red water sensor goes into a glass of water, and the glowing screen says Fern water 62 percent, Reservoir OK"></figure></div>
-  <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>ESP32-S3, C++, FreeRTOS, I2C, Bluetooth, Wi-Fi, Arduino, Wokwi simulator, Keysight oscilloscope</dd></div><div><dt>Skills</dt><dd>Circuit wiring, sensor calibration, I2C, hardware debugging, oscilloscope measurements, real-time tasks</dd></div><div><dt>Parts</dt><dd>Water sensor, AM2320 climate sensor, 16 by 2 LCD, button, LED, buzzer</dd></div><div><dt>Status</dt><dd>Works on the real board</dd></div></dl>
+  <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>ESP32-S3, C++, FreeRTOS, I2C, Bluetooth, <span class="nb">Wi-Fi</span>, Arduino, Wokwi simulator, Keysight oscilloscope</dd></div><div><dt>Skills</dt><dd>Circuit wiring, sensor calibration, I2C, hardware debugging, oscilloscope measurements, real-time tasks</dd></div><div><dt>Parts</dt><dd>Water sensor, AM2320 climate sensor, 16 by 2 LCD, button, LED, buzzer</dd></div><div><dt>Status</dt><dd>Works on the real board</dd></div></dl>
 </div>
 <nav class="local" aria-label="Plant monitor, on this page"><div class="wrap"><button type="button" data-to="plant-monitor-layout">Try it</button><button type="button" data-to="plant-monitor-board">Real board</button><button type="button" data-to="plant-monitor-who">Who did what</button><button type="button" data-to="plant-monitor-fixes">My fixes</button><button type="button" data-to="plant-monitor-more">More fixes</button><button type="button" data-to="plant-monitor-time">Timing</button><button type="button" data-to="plant-monitor-specs">Specs</button><button type="button" data-to="plant-monitor-checks">Checks</button><button type="button" data-to="plant-monitor-next">Next</button></div></nav>
 <div id="plant-monitor-layout" class="anchor card"><div class="panel" data-demo="plant"></div></div>
@@ -487,7 +487,7 @@
   <div class="brief"><div><h1>Five-transistor amplifier</h1>
     <p class="lede">A small analog circuit, sized to turn a 250 mV signal into one of nearly 1 V while it swings 100 million times a second.</p>
     <dl class="nums lead"><div><dt>gain on its own, 20.2 dB</dt><dd>10.2×</dd></div><div><dt>gain-bandwidth product</dt><dd>612 MHz</dd></div><div><dt>output swing, for a goal of 1 V</dt><dd>989 mV</dd></div><div><dt>power</dt><dd>2.5 mW</dd></div></dl></div>
-  <figure class="shot"><img src="img/ota.webp?v=101" srcset="img/ota-small.webp?v=101 840w, img/ota.webp?v=101 1680w" sizes="(max-width: 1000px) 92vw, 640px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with red resistor strips behind them"></figure></div>
+  <figure class="shot"><img src="img/ota.webp?v=104" srcset="img/ota-small.webp?v=104 840w, img/ota.webp?v=104 1680w" sizes="(max-width: 1000px) 92vw, 640px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with red resistor strips behind them"></figure></div>
   <dl class="facts"><div><dt>Date</dt><dd>May to June 2026</dd></div><div><dt>Process</dt><dd>GPDK045, 45 nm</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso</dd></div><div><dt>Skills</dt><dd>Analog design, transistor sizing, hand analysis, feedback, DC/AC/transient simulation</dd></div><div><dt>Status</dt><dd>Works in simulation. The project ended at the schematic. The layout shown here was not drawn by hand, it was generated later as a sketch</dd></div></dl>
 </div>
 <nav class="local" aria-label="Five-transistor amplifier, on this page"><div class="wrap"><button type="button" data-to="amplifier-layout">3D sketch</button><button type="button" data-to="amplifier-design">Schematic</button><button type="button" data-to="amplifier-how">How it works</button><button type="button" data-to="amplifier-bode">Frequency</button><button type="button" data-to="amplifier-results">Results</button><button type="button" data-to="amplifier-sizes">Sizes</button></div></nav>
