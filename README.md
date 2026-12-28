@@ -18,7 +18,7 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 | [Pipelined processor](https://anxpham.github.io/portfolio/#pipelined-cpu) | March to June 2026 | Five-stage 64-bit ARM-style processor in SystemVerilog, with forwarding and branch flush | 9 of 9 test programs correct, 1.19 cycles per instruction when sorting |
 | [Clock generator](https://anxpham.github.io/portfolio/#clock-generator) | October to November 2026 | Tunable ring oscillator, gates to GDSII in SkyWater 130 nm | 256 settings, 4.479 ns to 294.4 ns |
 | [FPGA rhythm game](https://anxpham.github.io/portfolio/#rhythm-game) | March 2026 | A four-lane rhythm game built as a circuit in SystemVerilog, with no processor, on a DE1-SoC board | 306 flip-flops, under 1% of a Cyclone V, 112.8 MHz for a 50 MHz goal |
-| [Plant monitor](https://anxpham.github.io/portfolio/#plant-monitor) | November to December 2026 | ESP32-S3 with FreeRTOS that watches a fern’s water, temperature and humidity. I built the circuit and fixed the sensors, my partner designed the tasks and the phone app | Water read 50.000 times a second, measured on an oscilloscope |
+| [Plant monitor](https://anxpham.github.io/portfolio/#plant-monitor) | November to December 2026 | ESP32-S3 with FreeRTOS that watches a fern’s water, temperature and humidity. I built the circuit and fixed the sensors, my partner designed the tasks and the phone app | Water read 50 times a second, measured on an oscilloscope |
 | [Five-transistor amplifier](https://anxpham.github.io/portfolio/#amplifier) | May to June 2026 | Analog amplifier in 45 nm | 20.2 dB of gain, 612 MHz gain-bandwidth product |
 
 ## How the site works

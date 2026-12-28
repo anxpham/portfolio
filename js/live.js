@@ -35,13 +35,15 @@ export class Life {
 export class LifeOnChip {
   constructor(view, life) {
     this.v = view; this.life = life; this.unfold = 0; this.threads = 0; this.links = 0; const d = life.d;
-    this.items = d.x.map((x, i) => ({ x, y: d.y[i], w: 7.8, h: 2.72, z: 3.8, color: MINT, a: 0 }));
+    this.hot = -1; this.items = d.x.map((x, i) => ({ x, y: d.y[i], w: 7.8, h: 2.72, z: 3.8, color: MINT, a: 0 }));
     this.q = view.setQuads('glow', this.items, 0); this.q.pad = 2.2; this.q.minPx = 2.2;
     this.ln = new Float32Array(1024 * 10); view.setLines('threads', this.ln, 1.1);
     const L = []; for (let r = 0; r < 32; r++) for (let c = 0; c < 32; c++) { if (c < 31) L.push([r * 32 + c, r * 32 + c + 1]); if (r < 31) L.push([r * 32 + c, r * 32 + c + 32]); }
     this.pairs = L; this.gl2 = new Float32Array(L.length * 10); view.setLines('links', this.gl2, 1.2);
   }
   board(i) { const s = this.v.W * .78, p = s / 32, r = i >> 5, c = i & 31; return [this.v.W * .11 + (c + .5) * p, this.v.H * .11 + (31 - r + .5) * p, this.up ?? 250, p * .84]; }
+  // the cell of the flat board under a point of the screen, or -1
+  at(px, py) { const v = this.v, p = v.W * .78 / 32, g = this.unfold > .98 && v.ground(px, py, this.up ?? 250); if (!g) return -1; const c = Math.floor((g[0] - v.W * .11) / p), r = 31 - Math.floor((g[1] - v.H * .11) / p); return c >= 0 && c < 32 && r >= 0 && r < 32 ? r * 32 + c : -1; }
   place(i) {
     const d = this.life.d, near = this.v.cam.width < 190, z0 = near ? 1.12 : 3.8;
     if (!this.unfold) return [d.x[i], d.y[i], z0, 7.8, 2.72];
@@ -50,7 +52,7 @@ export class LifeOnChip {
   draw(strength = 1) {
     const night = this.night, INK = night ? [.22, .92, .68] : DAY, RUST = night ? [1, .60, .28] : BRICK; // brighter lines on a dark ground
     const F = this.q.data, g = this.life.glow, near = this.v.cam.width < 190, idle = .035 * this.unfold;
-    for (let i = 0, k = 0; i < 1024; i++, k += 9) { const p = this.place(i), a = g[i] * strength; F[k] = p[0]; F[k + 1] = p[1]; F[k + 2] = p[3] / 2; F[k + 3] = p[4] / 2; F[k + 4] = MINT[0] + (INK[0] - MINT[0]) * this.unfold; F[k + 5] = MINT[1] + (INK[1] - MINT[1]) * this.unfold; F[k + 6] = MINT[2] + (INK[2] - MINT[2]) * this.unfold; F[k + 7] = Math.max(a * (near ? .95 : 1), idle * 2); F[k + 8] = p[2]; }
+    for (let i = 0, k = 0; i < 1024; i++, k += 9) { const p = this.place(i), a = (i === this.hot ? Math.max(g[i], .4) : g[i]) * strength; F[k] = p[0]; F[k + 1] = p[1]; F[k + 2] = p[3] / 2; F[k + 3] = p[4] / 2; F[k + 4] = MINT[0] + (INK[0] - MINT[0]) * this.unfold; F[k + 5] = MINT[1] + (INK[1] - MINT[1]) * this.unfold; F[k + 6] = MINT[2] + (INK[2] - MINT[2]) * this.unfold; F[k + 7] = Math.max(a * (near ? .95 : 1), idle * 2); F[k + 8] = p[2]; }
     this.q.through = !near; this.q.hidden = !!this.v.cut; this.v.touchQuads('glow'); this.v.glowAmt = 1.7 * strength * (1 - this.unfold * (night ? .55 : 1));
     const on = this.threads > .002; this.v.lines.threads.hidden = !on;
     if (on) { const T = this.ln, d = this.life.d; for (let i = 0, k = 0; i < 1024; i++, k += 10) { const p = this.place(i), a = (.07 + .55 * g[i]) * this.threads; T[k] = d.x[i]; T[k + 1] = d.y[i]; T[k + 2] = 3.8; T[k + 3] = p[0]; T[k + 4] = p[1]; T[k + 5] = p[2]; T[k + 6] = INK[0]; T[k + 7] = INK[1]; T[k + 8] = INK[2]; T[k + 9] = a; } this.v.touchLines('threads'); }

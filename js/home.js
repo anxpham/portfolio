@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=79';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=79';
-import { Life, LifeOnChip } from './live.js?v=79';
-import { spark } from './spark.js?v=79';
-import { Edges, outline } from './edges.js?v=79';
+import { loadChip, hex, smooth } from './chip.js?v=81';
+import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=81';
+import { Life, LifeOnChip } from './live.js?v=81';
+import { spark } from './spark.js?v=81';
+import { Edges, outline } from './edges.js?v=81';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -21,11 +21,15 @@ export class Flight {
     root.classList.add('live'); this.measure();
     addEventListener('resize', () => this.measure()); addEventListener('scroll', () => this.follow(), { passive: true });
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
-    let from = null; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn, e.clientX, performance.now(), 0]; this.spin = 0; this.cv.setPointerCapture(e.pointerId); } });
-    this.cv.addEventListener('pointermove', e => { if (!from) return; const t = performance.now(), v = (e.clientX - from[2]) / Math.max(8, t - from[3]) * 1000; from[4] += (v - from[4]) * .5; from[2] = e.clientX; from[3] = t; this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { if (from && !calm() && performance.now() - from[3] < 120) this.spin = Math.max(-600, Math.min(600, from[4])) * -.3; from = null; }); // slide on a little after letting go
-    this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; this.chosen = this.playing = this.dirty = true; this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g)); this.life.load(g); this.clock = 0; });
+    let from = null, far = 0; this.cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { from = [e.clientX, this.turn, e.clientX, performance.now(), 0, e.clientY]; far = 0; this.spin = 0; this.cv.setPointerCapture(e.pointerId); } });
+    this.cv.addEventListener('pointermove', e => { if (!from) { if (e.pointerType === 'mouse') this.point(e); return; } far = Math.max(far, Math.hypot(e.clientX - from[0], e.clientY - from[5])); const t = performance.now(), v = (e.clientX - from[2]) / Math.max(8, t - from[3]) * 1000; from[4] += (v - from[4]) * .5; from[2] = e.clientX; from[3] = t; this.turn = from[1] - (e.clientX - from[0]) * .3; }); this.cv.addEventListener('pointerup', () => { if (from && !calm() && performance.now() - from[3] < 120) this.spin = Math.max(-600, Math.min(600, from[4])) * -.3; from = null; }); // slide on a little after letting go
+    this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; this.chosen = this.playing = this.dirty = true; this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g && g !== 'Clear')); this.life.load(g); this.clock = 0; });
+    // a click on the flat board adds a cell or takes one away. The game waits two seconds after the last click, so there is time to draw
+    this.cv.addEventListener('click', e => { const i = far < 5 ? this.point(e) : -1; if (i < 0) return; this.life.flip(i >> 5, i & 31); this.chosen = this.playing = this.dirty = true; this.clock = -2; }); this.cv.addEventListener('pointerleave', () => this.point(null));
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
   }
+  // the cell under the mouse, while the board is out
+  point(e) { const L = this.lights; if (!L) return -1; const r = this.cv.getBoundingClientRect(), i = e && !this.low ? L.at(e.clientX - r.left, e.clientY - r.top) : -1; if (i !== L.hot) { L.hot = i; this.dirty = true; this.cv.style.cursor = i < 0 ? '' : 'pointer'; } return i; }
   async start() {
     const bar = this.root.querySelector('.load i');
     try {
@@ -101,7 +105,7 @@ export class Flight {
       const S = Math.max(v.W, v.H), e = v.eye || [v.W / 2, -S, S], m = .56 * S / Math.max(e[2], S * .3), a = calm() ? 2.2 : performance.now() / 5200; // the lamp drifts, and leans with the mouse
       v.lamp = [v.W / 2 + (v.W / 2 - e[0]) * m + S * (.42 * Math.cos(a) + this.sway[0] * .9), v.H / 2 + (v.H / 2 - e[1]) * m + S * (.42 * Math.sin(a * 1.31) - this.sway[1] * .9), S * .56];
     }
-    const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9;
+    const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9; if (L.hot >= 0 && L.unfold < .98) this.point(null);
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const live = this.life.now[22 * 32 + 23];
     this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.cue.classList.toggle('night', d > .3); const p = 1 - smooth(2.02, 2.46, k); this.panel.style.setProperty('--play', p.toFixed(3)); this.panel.classList.toggle('off', p < .02); this.panel.inert = p < .5; // the game buttons fade out while the board folds away
