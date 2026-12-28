@@ -1,5 +1,5 @@
 // edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Circuits that touch share one thin outline, and one fine light glides along it.
-import { calm } from './viewer.js?v=53';
+import { calm } from './viewer.js?v=54';
 
 const rgb = (c, a) => `rgba(${c},${a})`, WARM = [255, 150, 74], HOT = [255, 246, 236];
 

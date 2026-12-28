@@ -22,15 +22,15 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=53"></script>
-<link rel="modulepreload" href="js/home.js?v=53">
-<link rel="modulepreload" href="js/chip.js?v=53">
-<link rel="modulepreload" href="js/viewer.js?v=53">
-<link rel="modulepreload" href="js/models.js?v=53">
-<link rel="modulepreload" href="js/live.js?v=53">
-<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=53";document.head.append(l)}</script>
+<script type="module" src="js/app.js?v=54"></script>
+<link rel="modulepreload" href="js/home.js?v=54">
+<link rel="modulepreload" href="js/chip.js?v=54">
+<link rel="modulepreload" href="js/viewer.js?v=54">
+<link rel="modulepreload" href="js/models.js?v=54">
+<link rel="modulepreload" href="js/live.js?v=54">
+<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=54";document.head.append(l)}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 </head>
 <body>
@@ -97,6 +97,7 @@
       <div><h3>Game of Life accelerator</h3>
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A program usually works through the Game of Life one cell at a time. This chip gives every cell its own small circuit, so the whole board updates at once. I led a team of two, from the Verilog to the finished layout.</p>
+      <p class="uses"><b>Tools</b>Verilog, VCS, Genus, Innovus, Hammer, Magic, Netgen</p>
       <dl class="nums"><div><dt>frames per second compared with a Python script, by calculation</dt><dd>3,727×</dd></div><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#register-file">
@@ -104,6 +105,7 @@
       <div><h3>45 nm register file</h3>
       <p class="kind">Full-custom layout, FreePDK45, Cadence Virtuoso</p>
       <p>A small, fast memory drawn by hand, transistor by transistor. I led a team of three and built the storage array.</p>
+      <p class="uses"><b>Tools</b>Cadence Virtuoso, Calibre DRC/LVS/xRC, HSPICE</p>
       <dl class="nums"><div><dt>transistors</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>read errors, once I fixed the clock</dt><dd>238 to 0</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#gcd-accelerator">
@@ -111,6 +113,7 @@
       <div><h3>GCD accelerator</h3>
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A 32-bit circuit that finds the greatest common divisor of two numbers, connected through an on-chip router and an 8-bit link.</p>
+      <p class="uses"><b>Tools</b>Verilog, VCS, Verdi, Genus, Innovus, Tempus, Conformal, Hammer, Netgen</p>
       <dl class="nums"><div><dt>the throughput of a RISC-V core, estimated</dt><dd>23.6×</dd></div><div><dt>less area than that core</dt><dd>98.4%</dd></div><div><dt>less power, estimated</dt><dd>89.7%</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#pipelined-cpu">
@@ -118,6 +121,7 @@
       <div><h3>Pipelined processor</h3>
       <p class="kind">RTL design, SystemVerilog</p>
       <p>A 64-bit ARM-style processor built from gates and flip-flops. It works on five instructions at once and passes results straight to the ones that need them.</p>
+      <p class="uses"><b>Tools</b>SystemVerilog, ModelSim</p>
       <dl class="nums"><div><dt>stages</dt><dd>5</dd></div><div><dt>test programs correct</dt><dd>9 of 9</dd></div><div><dt>clock cycles per instruction (CPI), sorting</dt><dd>1.19</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#clock-generator">
@@ -125,6 +129,7 @@
       <div><h3>Clock generator</h3>
       <p class="kind">Gates to GDSII, SkyWater 130 nm</p>
       <p>A ring of inverters that makes its own clock. Switches change the length of the ring, and with it the speed.</p>
+      <p class="uses"><b>Tools</b>Verilog, VCS, Genus, Innovus, Hammer</p>
       <dl class="nums"><div><dt>speeds to choose from</dt><dd>256</dd></div><div><dt>fastest period, after layout</dt><dd>4.5 ns</dd></div><div><dt>transistors</dt><dd>625</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#rhythm-game">
@@ -132,6 +137,7 @@
       <div><h3>FPGA rhythm game</h3>
       <p class="kind">RTL design, Cyclone V FPGA</p>
       <p>Arrows fall down four lanes, and you press a button as each one lands. The whole game is a circuit, with no processor and no program. You can play it on this site.</p>
+      <p class="uses"><b>Tools</b>SystemVerilog, Quartus Prime, ModelSim</p>
       <dl class="nums"><div><dt>flip-flops</dt><dd>306</dd></div><div><dt>of the FPGA’s logic in use</dt><dd>under 1%</dd></div><div><dt>clock cycles from a press to the score</dt><dd>4</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="#plant-monitor">
@@ -139,6 +145,7 @@
       <div><h3>Plant monitor</h3>
       <p class="kind">Embedded system, ESP32-S3</p>
       <p>A small monitor that sounds an alarm before a fern runs dry. I built the circuit and fixed the sensors. My partner designed the tasks and the phone app.</p>
+      <p class="uses"><b>Tools</b>ESP32-S3, C++, FreeRTOS, I2C, Bluetooth, Wi-Fi, oscilloscope</p>
       <dl class="nums"><div><dt>water readings a second</dt><dd>50</dd></div><div><dt>tasks on two cores</dt><dd>7</dd></div><div><dt>ways to connect</dt><dd>3</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job wide" href="#amplifier">
@@ -146,6 +153,7 @@
       <div><h3>Five-transistor amplifier</h3>
       <p class="kind">Analog design, 45 nm</p>
       <p>An analog circuit in a 45 nm process, sized with a partner to turn a 250 mV signal into one of nearly 1 V at 100 MHz. The layout in the picture was not drawn by hand. It is a sketch, generated later from the real sizes.</p>
+      <p class="uses"><b>Tools</b>Cadence Virtuoso</p>
       <dl class="nums"><div><dt>gain-bandwidth</dt><dd>612 MHz</dd></div><div><dt>open-loop gain</dt><dd>10.2×</dd></div><div><dt>power</dt><dd>3.0 mW</dd></div></dl><span class="open">Open project</span></div>
     </a>
   </div>
@@ -194,7 +202,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>Game of Life accelerator</h1>
     <p class="lede">A chip that gives every cell of Conway’s Game of Life its own small circuit, so that all 1,024 update on the same clock tick.</p></div>
-  <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Magic, Netgen</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
+  <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Hammer, Magic, Netgen</dd></div><div><dt>Skills</dt><dd>RTL design, verification, logic synthesis, place and route, static timing analysis, power estimation, DRC/LVS</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
   <dl class="nums lead"><div><dt>frames per second compared with a Python script, by calculation</dt><dd>3,727×</dd></div><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div></dl>
 </div>
 <nav class="local" aria-label="Game of Life accelerator, on this page"><div class="wrap"><button type="button" data-to="game-of-life-layout">3D layout</button><button type="button" data-to="game-of-life-specs">Specs</button><button type="button" data-to="game-of-life-design">Architecture</button><button type="button" data-to="game-of-life-how">How it works</button><button type="button" data-to="game-of-life-results">Results</button><button type="button" data-to="game-of-life-checks">Checks</button></div></nav>
@@ -238,7 +246,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>45 nm register file</h1>
     <p class="lede">The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. Every transistor is drawn by hand.</p></div>
-  <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Virtuoso, Calibre, HSPICE</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
+  <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso, Calibre DRC/LVS/xRC, HSPICE</dd></div><div><dt>Skills</dt><dd>Schematic and full-custom layout, DRC/LVS, parasitic extraction, post-layout simulation, clock driver design</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
   <dl class="nums lead"><div><dt>transistors, drawn by hand</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>wrong reads, once I fixed the clock</dt><dd>238 to 0</dd></div><div><dt>of the area we were allowed</dt><dd>39%</dd></div></dl>
 </div>
 <nav class="local" aria-label="45 nm register file, on this page"><div class="wrap"><button type="button" data-to="register-file-layout">3D layout</button><button type="button" data-to="register-file-specs">Specs</button><button type="button" data-to="register-file-design">Architecture</button><button type="button" data-to="register-file-how">How it works</button><button type="button" data-to="register-file-clock">Fixing the clock</button><button type="button" data-to="register-file-results">Results</button><button type="button" data-to="register-file-checks">Checks</button></div></nav>
@@ -270,7 +278,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>GCD accelerator</h1>
     <p class="lede">A circuit with one job: find the greatest common divisor of two 32-bit numbers. It gives 23.6 times as many answers per second as a RISC-V core, in 1.6% of the area.</p></div>
-  <dl class="facts"><div><dt>Date</dt><dd>Oct to Nov 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Tempus, Conformal, Netgen</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
+  <dl class="facts"><div><dt>Date</dt><dd>Oct to Nov 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Verdi, Genus, Innovus, Tempus, Conformal, Hammer, Netgen</dd></div><div><dt>Skills</dt><dd>RTL design, verification, logic synthesis, floorplanning, place and route, static timing analysis, signal integrity, equivalence checking (LEC), LVS</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
   <dl class="nums lead"><div><dt>the throughput of a RISC-V core, estimated</dt><dd>23.6×</dd></div><div><dt>less area than that core</dt><dd>98.4%</dd></div><div><dt>less power than that core, estimated</dt><dd>89.7%</dd></div><div><dt>fastest clock for the GCD unit, estimated</dt><dd>225 MHz</dd></div></dl>
 </div>
 <nav class="local" aria-label="GCD accelerator, on this page"><div class="wrap"><button type="button" data-to="gcd-accelerator-layout">3D layout</button><button type="button" data-to="gcd-accelerator-specs">Specs</button><button type="button" data-to="gcd-accelerator-design">Architecture</button><button type="button" data-to="gcd-accelerator-how">How it works</button><button type="button" data-to="gcd-accelerator-risc">Against RISC-V</button><button type="button" data-to="gcd-accelerator-checks">Checks</button></div></nav>
@@ -300,7 +308,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>Pipelined processor</h1>
     <p class="lede">A 64-bit processor that starts a new instruction on every clock cycle, while four earlier ones are still on their way through.</p></div>
-  <dl class="facts"><div><dt>Date</dt><dd>March to June 2026</dd></div><div><dt>Built from</dt><dd>Gates and flip-flops, in SystemVerilog</dd></div><div><dt>Tools</dt><dd>ModelSim</dd></div><div><dt>Status</dt><dd>Works in simulation. It was never laid out as a chip</dd></div></dl></div>
+  <dl class="facts"><div><dt>Date</dt><dd>March to June 2026</dd></div><div><dt>Built from</dt><dd>Gates and flip-flops, in SystemVerilog</dd></div><div><dt>Tools</dt><dd>SystemVerilog, ModelSim</dd></div><div><dt>Skills</dt><dd>RTL and gate-level design, pipelining, data forwarding, branch handling, simulation, waveform debugging, cache timing</dd></div><div><dt>Status</dt><dd>Works in simulation. It was never laid out as a chip</dd></div></dl></div>
   <dl class="nums lead"><div><dt>stages</dt><dd>5</dd></div><div><dt>logic gates</dt><dd>36,037</dd></div><div><dt>test programs correct</dt><dd>9 of 9</dd></div><div><dt>clock cycles per instruction (CPI), sorting</dt><dd>1.19</dd></div></dl>
 </div>
 <nav class="local" aria-label="Pipelined processor, on this page"><div class="wrap"><button type="button" data-to="pipelined-cpu-layout">Live RTL</button><button type="button" data-to="pipelined-cpu-specs">Specs</button><button type="button" data-to="pipelined-cpu-design">Architecture</button><button type="button" data-to="pipelined-cpu-how">How it works</button><button type="button" data-to="pipelined-cpu-gates">Gates</button><button type="button" data-to="pipelined-cpu-speed">Clock speed</button><button type="button" data-to="pipelined-cpu-results">Results</button><button type="button" data-to="pipelined-cpu-checks">Checks</button></div></nav>
@@ -352,7 +360,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>Clock generator</h1>
     <p class="lede">Join an odd number of inverters in a ring and the signal can never settle. That is all it takes to make a clock.</p></div>
-  <dl class="facts"><div><dt>Date</dt><dd>Oct to Nov 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus</dd></div><div><dt>Status</dt><dd>Layout finished and simulated, not manufactured</dd></div></dl></div>
+  <dl class="facts"><div><dt>Date</dt><dd>Oct to Nov 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Hammer</dd></div><div><dt>Skills</dt><dd>Gate-level design, logic synthesis, place and route, simulation before and after layout</dd></div><div><dt>Status</dt><dd>Layout finished and simulated, not manufactured</dd></div></dl></div>
   <dl class="nums lead"><div><dt>speeds to choose from</dt><dd>256</dd></div><div><dt>fastest period, after layout</dt><dd>4.479 ns</dd></div><div><dt>added by each step</dt><dd>0.36 ns</dd></div><div><dt>transistors</dt><dd>625</dd></div></dl>
 </div>
 <nav class="local" aria-label="Clock generator, on this page"><div class="wrap"><button type="button" data-to="clock-generator-layout">3D layout</button><button type="button" data-to="clock-generator-specs">Specs</button><button type="button" data-to="clock-generator-design">Architecture</button><button type="button" data-to="clock-generator-how">How it works</button><button type="button" data-to="clock-generator-steps">Results</button></div></nav>
@@ -378,7 +386,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>FPGA rhythm game</h1>
     <p class="lede">Arrows fall down four lanes, and you press a button as each one lands. The whole game is a circuit. There is no processor in it, and no program.</p></div>
-  <dl class="facts"><div><dt>Date</dt><dd>March 2026</dd></div><div><dt>Board</dt><dd>DE1-SoC with a Cyclone V FPGA, and a 16 by 16 LED board</dd></div><div><dt>Tools</dt><dd>SystemVerilog, Quartus Prime, ModelSim</dd></div><div><dt>Status</dt><dd>Runs on the real board, timing met at 50 MHz</dd></div></dl></div>
+  <dl class="facts"><div><dt>Date</dt><dd>March 2026</dd></div><div><dt>Board</dt><dd>DE1-SoC with a Cyclone V FPGA, and a 16 by 16 LED board</dd></div><div><dt>Tools</dt><dd>SystemVerilog, Quartus Prime, ModelSim</dd></div><div><dt>Skills</dt><dd>RTL design, state machines, input synchronizers, testbenches, timing analysis, FPGA prototyping</dd></div><div><dt>Status</dt><dd>Runs on the real board, timing met at 50 MHz</dd></div></dl></div>
   <dl class="nums lead"><div><dt>of the FPGA’s logic in use</dt><dd>under 1%</dd></div><div><dt>flip-flops</dt><dd>306</dd></div><div><dt>clock cycles from a press to the score</dt><dd>4</dd></div><div><dt>fastest clock it could take</dt><dd>112.8 MHz</dd></div></dl>
 </div>
 <nav class="local" aria-label="FPGA rhythm game, on this page"><div class="wrap"><button type="button" data-to="rhythm-game-layout">Play it</button><button type="button" data-to="rhythm-game-board">Real board</button><button type="button" data-to="rhythm-game-inside">Inside the FPGA</button><button type="button" data-to="rhythm-game-specs">Specs</button><button type="button" data-to="rhythm-game-how">How it works</button><button type="button" data-to="rhythm-game-states">States</button><button type="button" data-to="rhythm-game-logic">Where the logic went</button><button type="button" data-to="rhythm-game-hard">What was hard</button><button type="button" data-to="rhythm-game-checks">Checks</button><button type="button" data-to="rhythm-game-next">Next</button></div></nav>
@@ -423,7 +431,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>Plant monitor</h1>
     <p class="lede">A small monitor for a fern. It watches the water, the air temperature and the humidity, and sounds an alarm before the plant runs dry.</p></div>
-  <dl class="facts"><div><dt>Date</dt><dd>November to December 2026</dd></div><div><dt>Tools</dt><dd>ESP32-S3, C++, FreeRTOS, I2C, Bluetooth, Wi-Fi, Wokwi simulator, Keysight oscilloscope</dd></div><div><dt>Parts</dt><dd>Water sensor, AM2320 climate sensor, 16 by 2 LCD, button, LED, buzzer</dd></div><div><dt>Status</dt><dd>Works on the real board</dd></div></dl></div>
+  <dl class="facts"><div><dt>Date</dt><dd>November to December 2026</dd></div><div><dt>Tools</dt><dd>ESP32-S3, C++, FreeRTOS, I2C, Bluetooth, Wi-Fi, Arduino, Wokwi simulator, Keysight oscilloscope</dd></div><div><dt>Skills</dt><dd>Circuit wiring, sensor calibration, I2C, hardware debugging, oscilloscope measurements, real-time tasks</dd></div><div><dt>Parts</dt><dd>Water sensor, AM2320 climate sensor, 16 by 2 LCD, button, LED, buzzer</dd></div><div><dt>Status</dt><dd>Works on the real board</dd></div></dl></div>
   <dl class="nums lead"><div><dt>water readings a second, on the oscilloscope</dt><dd>50.000</dd></div><div><dt>tasks, shared by two cores</dt><dd>7</dd></div><div><dt>of the time is spent reading the water</dt><dd>under 1%</dd></div><div><dt>connections: Bluetooth, Wi-Fi and USB</dt><dd>3</dd></div></dl>
 </div>
 <nav class="local" aria-label="Plant monitor, on this page"><div class="wrap"><button type="button" data-to="plant-monitor-layout">Try it</button><button type="button" data-to="plant-monitor-board">Real board</button><button type="button" data-to="plant-monitor-who">Who did what</button><button type="button" data-to="plant-monitor-fixes">My fixes</button><button type="button" data-to="plant-monitor-more">More fixes</button><button type="button" data-to="plant-monitor-time">Timing</button><button type="button" data-to="plant-monitor-specs">Specs</button><button type="button" data-to="plant-monitor-checks">Checks</button><button type="button" data-to="plant-monitor-next">Next</button></div></nav>
@@ -469,7 +477,7 @@
   <a class="back" href="#projects">All projects</a>
   <div class="brief"><div><h1>Five-transistor amplifier</h1>
     <p class="lede">A small analog circuit, sized to turn a 250 mV signal into one of nearly 1 V while it swings 100 million times a second.</p></div>
-  <dl class="facts"><div><dt>Date</dt><dd>May to June 2026</dd></div><div><dt>Process</dt><dd>GPDK045, 45 nm</dd></div><div><dt>Tools</dt><dd>Virtuoso</dd></div><div><dt>Status</dt><dd>Works in simulation. The project ended at the schematic. The layout shown here was not drawn by hand, it was generated later as a sketch</dd></div></dl></div>
+  <dl class="facts"><div><dt>Date</dt><dd>May to June 2026</dd></div><div><dt>Process</dt><dd>GPDK045, 45 nm</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso</dd></div><div><dt>Skills</dt><dd>Analog design, transistor sizing, hand analysis, feedback, DC/AC/transient simulation</dd></div><div><dt>Status</dt><dd>Works in simulation. The project ended at the schematic. The layout shown here was not drawn by hand, it was generated later as a sketch</dd></div></dl></div>
   <dl class="nums lead"><div><dt>gain on its own, 20.2 dB</dt><dd>10.2×</dd></div><div><dt>gain-bandwidth product</dt><dd>612 MHz</dd></div><div><dt>output swing, for a goal of 1 V</dt><dd>989 mV</dd></div><div><dt>power</dt><dd>3.0 mW</dd></div></dl>
 </div>
 <nav class="local" aria-label="Five-transistor amplifier, on this page"><div class="wrap"><button type="button" data-to="amplifier-layout">3D sketch</button><button type="button" data-to="amplifier-design">Schematic</button><button type="button" data-to="amplifier-how">How it works</button><button type="button" data-to="amplifier-bode">Frequency</button><button type="button" data-to="amplifier-results">Results</button><button type="button" data-to="amplifier-sizes">Sizes</button></div></nav>

@@ -65,7 +65,7 @@ Then open http://localhost:8000.
 
 ## Credits
 
-The Game of Life chip, the register file, the amplifier and the plant monitor are team projects. The diagrams on the project pages show which blocks are mine. The link, the router and the clock divider come from the open-source [BaseJump STL](https://github.com/bespoke-silicon-group/basejump_stl). The fonts are Be Vietnam Pro and JetBrains Mono, both under the SIL Open Font License (see `fonts/`).
+The Game of Life chip, the register file, the amplifier and the plant monitor are team projects. The diagrams on the project pages show which blocks are mine. The link, the router and the clock divider come from the open-source [BaseJump STL](https://github.com/bespoke-silicon-group/basejump_stl). The fonts are Be Vietnam Pro, JetBrains Mono and Tinos, all under the SIL Open Font License (see `fonts/`).
 
 ## Contact
 
