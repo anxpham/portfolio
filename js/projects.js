@@ -1,12 +1,12 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm, small, PHOTO, PHOTO45, ANALOG } from './viewer.js?v=93';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=93';
-import WORD_WIRES from './wires-rf.js?v=93';
-import STORE_WIRES from './wires-store.js?v=93';
-import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=93';
-import LIFE_WIRES from './wires-life.js?v=93';
-import { otaModel } from './models.js?v=93';
-import { schematic } from './rtl.js?v=93';
+import { Explorer, calm, small, PHOTO, PHOTO45, ANALOG } from './viewer.js?v=95';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=95';
+import WORD_WIRES from './wires-rf.js?v=95';
+import STORE_WIRES from './wires-store.js?v=95';
+import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=95';
+import LIFE_WIRES from './wires-life.js?v=95';
+import { otaModel } from './models.js?v=95';
+import { schematic } from './rtl.js?v=95';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Vias', ['via4', 'via3', 'via2', 'via', 'mcon', 'licon'], 'via'], ['Poly', ['poly'], 'poly'], ['Diffusion', ['diff', 'tap'], 'diff'], ['N-well', ['nwell'], 'nwell'], ['Power grid', ['power'], 'grid']];
@@ -41,16 +41,18 @@ const PAGES = {
       <div class="stackx"><p class="big" aria-live="off"></p><div class="acts"><button type="button" class="main" data-a="play"></button><button type="button" data-a="step">Next generation</button><button type="button" data-a="Clear">Clear</button></div>
       <div class="acts" role="group" aria-label="Starting patterns">${[...Object.keys(PATTERNS), 'Random'].map(n => `<button type="button" data-a="${n}">${n}</button>`).join('')}</div>
       <p>Click the board to add or remove cells, and watch where each one lights up on the chip. The game runs in your browser, by the same rules as the circuit.</p></div></div>`;
-    const cv = $('canvas', demo), g = cv.getContext('2d'), big = $('.big', demo), play = $('[data-a=play]', demo); let on = !calm(), lights = null, up = 0, ex, hot = -1;
+    const cv = $('canvas', demo), g = cv.getContext('2d'), big = $('.big', demo), play = $('[data-a=play]', demo); let on = !calm(), lights = null, up = 0, ex, hot = -1, rest = 0;
     const life = new Life(null); for (let i = 0; i < 24; i++) life.step();
     const paint = () => { g.fillStyle = '#d4d4d2'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 1024; i++) { g.fillStyle = life.now[i] ? '#0b7a5c' : i === hot ? '#b9d8cd' : '#fafaf9'; g.fillRect((i & 31) * 16 + 1, (i >> 5) * 16 + 1, 14, 14); } let n = 0; life.now.forEach(v => { n += v; }); big.textContent = `Generation ${fmt(life.gen)}, ${fmt(n)} alive`; play.textContent = on ? 'Pause' : 'Play'; };
-    life.watch.push(paint); paint(); every(125, () => { if (on) life.step(); }, bye);
+    life.watch.push(paint); paint(); every(125, () => { if (on && performance.now() > rest) life.step(); }, bye);
+    const put = i => { if (i < 0) return; rest = performance.now() + 2000; life.flip(i >> 5, i & 31); }; // the game waits two seconds after the last click, so there is time to draw
     const at = e => { const r = cv.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * 32), q = Math.floor((e.clientY - r.top) / r.height * 32); return c >= 0 && c < 32 && q >= 0 && q < 32 ? q * 32 + c : -1; };
     const point = i => { if (i === hot) return; hot = i; paint(); if (lights) { const p = i < 0 ? null : lights.place(i); ex.view.setQuads('hot', p ? [{ x: p[0], y: p[1], w: p[3] + 9, h: p[4] + 9, z: p[2] + .3, color: GOLD, a: 1 }] : [], 1); ex.view.quads.hot.through = true; ex.draw(); } };
-    cv.onclick = e => { const i = at(e); if (i >= 0) life.flip(i >> 5, i & 31); }; cv.onpointermove = e => point(at(e)); cv.onpointerleave = () => point(-1);
-    demo.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (!a) return; if (a === 'play') { on = !on; paint(); } else if (a === 'step') { on = false; life.step(); } else { life.load(a); if (a === 'Clear') on = false; paint(); } };
+    cv.onclick = e => put(at(e)); cv.onpointermove = e => point(at(e)); cv.onpointerleave = () => point(-1);
+    demo.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (!a) return; rest = 0; if (a === 'play') { on = !on; paint(); } else if (a === 'step') { on = false; life.step(); } else { life.load(a); if (a === 'Clear') on = false; paint(); } };
     const cellPart = re => life.d.one.gates.filter(g => re.test(g[0])).map(([, x, y, w, h]) => ({ box: [x, y, x + w, y + h], z: 1.5 }));
     const nearest = (p, reach) => { let best = -1, d = reach; for (let i = 0; i < 1024; i++) { const q = lights.place(i), s = ex.view.project(q[0], q[1], q[2]), e = Math.hypot(s[0] - p[0], s[1] - p[1]); if (e < d) { d = e; best = i; } } return best; };
+    const under = (p, reach) => lights.unfold > .5 ? lights.at(p[0], p[1]) : nearest(p, reach), press = matchMedia('(hover: none)').matches ? 'Tap' : 'Click'; // on the flat board, the exact square
     ex = explore({ id: 'life', sets: [2, 3, 1], size: ['Whole die', '725 × 725 µm'], label: 'The Game of Life chip in 3D.', poster: 'img/life.webp', tour: [
         { view: 'Whole chip', look: true, say: 'This is the whole chip, the way it would look for real. Each side is 0.725 mm, about as wide as the lead of a mechanical pencil.' },
         { view: 'Whole chip', say: 'It is playing the Game of Life. Every light is a cell that is alive, at the real place of its flip-flop.', run: () => { life.load('Acorn'); on = true; paint(); } },
@@ -66,14 +68,14 @@ const PAGES = {
         { view: 'One cell', say: 'The flip-flop remembers the answer until the next clock tick: 1 for alive, 0 for dead.', marks: () => { const f = life.d.one.flop; return [{ box: [f[0], f[1], f[0] + f[2], f[1] + f[3]], z: 1.5 }]; }, label: 'Flip-flop' },
         { view: 'One transistor', say: 'Inside that flip-flop is this transistor. Where the red poly crosses the green diffusion, it turns the current on and off. The chip has 461,199 of them.', marks: () => [{ box: [205.945, 574.155, 206.095, 574.805], z: .285 }], label: 'Poly, 0.15 µm wide' },
         { view: 'Layers apart', say: 'Pulled apart, a piece of the chip is a stack: silicon at the bottom, then six layers of wires, with the power lines on top.' }], url: 'data/life.txt', bytes: 2075068, extra: 'data/life.json', map: true, photo: PHOTO, min: .8, layers: SKY, view: { slab: 40, silicon: '#4a4a4a', die: [-7, -7, 732, 732] },
-      spots: [{ name: 'Whole chip', cam: { x: 362, y: 322, width: 1000, h: 848, az: -32, el: 46, sy: .075 } }, { name: 'Board above the chip', cam: { x: 362, y: 362, width: 1080, h: 845, az: -24, el: 26, sy: .05 }, board: 1 },
+      spots: [{ name: 'Whole chip', cam: { x: 362, y: 322, width: 1000, h: 848, az: -32, el: 46, sy: .075 } }, { name: 'Board above the chip', cam: { x: 362, y: 362, width: 1080, h: 845, az: -24, el: 26, sy: .05 }, board: 1, note: `You can play on this board. ${press} any square to add a cell, or ${press.toLowerCase()} a cell to remove it.` },
         { name: 'One cell', cam: { x: 203.2, y: 579, width: 38.6, h: 28, az: -28, el: 50 }, part: 1, note: '17 gates and the 27 wires that join them. Wires to neighboring cells, the clock and power are left out.', cut: [185.4, 569.9, 220.8, 587.8], tags: [{ at: [203.1, 576.6, 1.4], html: '<b>Flip-flop</b>' }, { at: [218, 573.9, 1.4], html: 'Half adder' }, { at: [189.5, 579.3, 1.4], html: 'Full adder' }, { at: [204.7, 587.5, 1.4], html: 'Multiplexer' }] }, { name: 'One flip-flop', cam: { x: 203.1, y: 575.2, width: 10.5, h: 6.6, az: -26, el: 46 }, part: 1, cut: [199.1, 573.8, 207.08, 576.76], tags: [] }, { name: 'One transistor', cam: { x: 206.02, y: 574.48, width: 1.35, h: .98, az: -34, el: 34 }, hide: until(6), part: 1, cut: [199.1, 573.8, 207.08, 576.76], tags: [] }, { name: 'Layers apart', cam: { x: 203, y: 577, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [187, 561, 219, 593], where: ['chip', 725, 725] }],
       ready(x, d) { life.d = d; lights = new LifeOnChip(x.view, life); lights.up = 330; const f = d.one, q = (r, color) => ({ x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2], h: r[3], z: 1.8, color, a: 0 }); const cell = x.view.setQuads('cell', [...f.gates.map(r => q(r.slice(1), [.93, 1, .97])), q(f.flop, MINT)], 1); cell.through = true; x.o.spots[2].only = { cells: /./, rects: [...f.gates.map(r => r.slice(1)), f.flop], wires: LIFE_WIRES }; x.o.spots[3].only = x.o.spots[4].only = { cells: /./, rects: [f.flop] };
         const seen = [0, 0]; x.live = dt => { const L = lights, goal = up; let go = life.settle(dt); if (L.unfold !== goal) { L.unfold = goal > L.unfold ? Math.min(1, L.unfold + dt * .7) : Math.max(0, L.unfold - dt * .9); go = true; } L.threads = L.links = Math.max(0, L.unfold * 2 - 1); x.o.z = 165 * L.unfold; const w = x.view.cam.width, here = !x.view.cut && x.lift < .2, cellOn = here && w > 30 && w < 110 ? 1 : 0, flopOn = cellOn, s = x.view.cut ? 0 : w > 20 ? 1 - .6 * cellOn : w > 6 ? .25 : 0;
           if (Math.abs(cellOn - seen[0]) + Math.abs(flopOn - seen[1]) > .005) { const t = calm() ? 1 : Math.min(1, dt * 6); seen[0] += (cellOn - seen[0]) * t; seen[1] += (flopOn - seen[1]) * t; go = true; const D = cell.data; for (let i = 0; i < 17; i++) D[i * 9 + 7] = i === 16 ? seen[1] : seen[0] * .9; x.view.touchQuads('cell'); x.view.dim = 1 - .55 * seen[0]; } if (go || x.dirty) L.draw(s * (1 - x.lift * .6)); return go; }; },
-      leave(x, s) { up = s.board ? 1 : 0; if (calm() && lights) lights.unfold = up; },
-      name(x, p) { const c = x.view.cam.width; if (c < 130) return x.view.L.cellAt(p[0], p[1]); const s = x.view.project(p[0], p[1], 0), i = nearest(s, 16); point(i); return i < 0 ? null : { text: `Row ${i >> 5}, column ${i & 31}${life.now[i] ? ', alive' : ''}` }; },
-      tap(x, p) { if (x.view.cam.width > 130) { const i = nearest(p, 20); if (i >= 0) life.flip(i >> 5, i & 31); } } });
+      leave(x, s) { up = s.board ? 1 : 0; x.cv.style.cursor = ''; if (calm() && lights) lights.unfold = up; },
+      name(x, p) { const c = x.view.cam.width; if (c < 130) return x.view.L.cellAt(p[0], p[1]); const s = x.view.project(p[0], p[1], 0), i = under(s, 16); point(i); x.cv.style.cursor = i >= 0 && lights.unfold > .5 ? 'pointer' : ''; return i < 0 ? null : { text: `Row ${i >> 5}, column ${i & 31}${life.now[i] ? ', alive' : ''}` }; },
+      tap(x, p) { if (x.view.cam.width > 130) { put(under(p, 20)); } } });
     json('data/life.json').then(d => { life.d ??= d; fit($('[data-chart=rows]', page), W => scatter($('[data-chart=rows]', page), W, d.y.map((y, i) => [i >> 5, y]), 'Height of each cell on the chip against its row. The rows run in order from the bottom to the top.', ['Row 0', 'Row 31']), bye); fit($('[data-chart=cols]', page), W => scatter($('[data-chart=cols]', page), W, d.x.map((x, i) => [i & 31, x]), 'Distance from the left edge against column. The columns run to the right edge, fold near column 14, and return to the left.', ['Column 0', 'Column 31']), bye); });
     const box = $('[data-chart=time]', page); box.innerHTML = '<label for="gens">Generations per game</label><br><input id="gens" type="range" min="0" max="100" value="48"><p class="big" id="gensay"></p><div class="split"><div class="io">Moving data</div><div class="calc">Computing</div></div><p id="genwhy"></p>'; const r = $('input', box);
     r.oninput = () => { const n = Math.round(10 ** (r.value / 100 * 3.6)), io = 2.97, go = n * .01, share = io / (io + go); $('#gensay', box).textContent = fmt(n) + (n === 1 ? ' generation' : ' generations'); $('.io', box).style.flex = `0 0 ${share * 100}%`; $('.io', box).textContent = share > .14 ? 'Moving data' : ''; $('.calc', box).style.flex = '1'; $('.calc', box).textContent = share < .84 ? 'Computing' : '';
@@ -148,7 +150,7 @@ const PAGES = {
         { view: 'Whole chip', say: 'The answer goes back out through the other side of the link.', marks: () => [{ box: [415, 128, 490, 363], z: 6 }], label: 'Link, outgoing side' },
         { view: 'Layers apart', say: 'Pulled apart, a piece of the chip is a stack: silicon at the bottom, then six layers of wires, with the power lines on top.' }], url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, photo: PHOTO, min: .8, layers: SKY, view: { slab: 30, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 690, h: 585, az: -32, el: 46, sy: .075 } }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 212, h: 145, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
-      ready(x, d) { regs = d; chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=93').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { regs = d; chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=95').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     bars($('[data-chart=gcdcycles]', page), RUNS.map(r => [`${fmt(r[0])} and ${fmt(r[1])}`, [[gcdSteps(r[0], r[1]).length - 1, '', undefined], [r[2], 'm']]]), 169);
   },
@@ -173,13 +175,13 @@ const PAGES = {
   // ============================================================ FPGA rhythm game
   'rhythm-game'({ page, demo, explore, bye }) {
     let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); const view = $('[data-view]', page);
-    import('./rhythm.js?v=93').then(m => {
+    import('./rhythm.js?v=95').then(m => {
       if (gone) return; const game = m.rhythm(demo, bye, calm);
       // the 3D window starts when it comes near
       const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); inside(game); }, { rootMargin: '700px 0px' }); io.observe(view); bye(() => io.disconnect());
     });
     async function inside(game) {
-      const [F, D] = await Promise.all([import('./fpga.js?v=93'), json('data/fpga.json')]); if (gone) return;
+      const [F, D] = await Promise.all([import('./fpga.js?v=95'), json('data/fpga.json')]); if (gone) return;
       const model = F.build(D), all = small(); let lights, mini, last = 0;
       const label = (g, what, at) => ({ at, html: `<span class="who"><i style="background:${F.GROUPS[g].color}"></i><b>${F.GROUPS[g].name}</b></span>${all ? '' : `<small>${what}</small>`}` }), [W, H] = model.size, part = g => F.GROUPS[g].parts;
       explore({ id: 'fpga', sets: [1, 5], size: ['The whole game', 'under 1% of the FPGA'], ruler: false, label: 'The rhythm game inside the FPGA, in 3D.', poster: 'img/rhythm.webp?v=37', layout: model, min: 9, layers: F.LAYERS, nameAt: .9, name: (x, p) => x.view.cam.width < 300 ? model.cellAt(...p) : null, view: { ...F.VIEW, die: [-3, -3, W + 3, H + 3] },
@@ -199,7 +201,7 @@ const PAGES = {
     }
   },
   // ============================================================ plant monitor
-  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=93').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
+  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=95').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {
     demo.innerHTML = `<div class="wrap clkpanel"><div class="stackx"><h2>Make the ring longer</h2><div class="acts" role="group" aria-label="Inverters to add">${[2, 4, 8, 16].map((n, i) => `<button type="button" aria-pressed="false" data-b="${i}">Add ${n}</button>`).join('')}</div><p>The light is the signal going round the ring, slowed down more than 500 million times.</p></div>
@@ -218,7 +220,7 @@ const PAGES = {
   // ============================================================ amplifier
   amplifier({ page, explore, bye }) {
     const layout = otaModel(), { CX, W, H, P, F, unit, R1, R2, hi } = layout.spot, metal = until(4), sketch = 'This layout was not drawn by hand. It is a sketch, generated later with a Claude agent from the real transistor and resistor sizes.';
-    explore({ id: 'ota', sets: [2, 4, 1], label: 'A sketch in 3D of the five-transistor amplifier laid out as a chip.', size: ['Whole sketch', '33 × 26 µm'], poster: 'img/ota.webp?v=93', layout, photo: ANALOG, from: 'Drawn from a sketch, not a finished layout', min: 1.2, layers: FREE, view: { analog: [.20, .23, .17, .03], slab: 1.7, silicon: '#4a4a4a', die: [-.4, -.4, W + .4, H + .4] },
+    explore({ id: 'ota', sets: [2, 4, 1], label: 'A sketch in 3D of the five-transistor amplifier laid out as a chip.', size: ['Whole sketch', '33 × 26 µm'], poster: 'img/ota.webp?v=95', layout, photo: ANALOG, from: 'Drawn from a sketch, not a finished layout', min: 1.2, layers: FREE, view: { analog: [.20, .23, .17, .03], slab: 1.7, silicon: '#4a4a4a', die: [-.4, -.4, W + .4, H + .4] },
       spots: [{ name: 'Whole circuit', cam: { x: W / 2, y: 11.6, width: 42.5, h: 31.9, az: -26, el: 48, sy: .06 }, note: sketch, tags: [{ at: [CX, 19.3, 1], html: '<b>Current mirror</b>' }, { at: [CX, 13.3, 1], html: '<b>Input pair</b>' }, { at: [CX, 5.8, 1], html: '<b>Current source</b>' }, { at: [R1, 11.6, .5], html: '<b>Feedback resistors</b>' }, { at: [13, 25, 2], html: '1.5 V' }, { at: [2.4, 2.6, 2], html: 'GND' }, { at: [W - .6, 22.9, 1.5], html: 'Output' }, { at: [R1, .6, 1.1], html: 'Input' }] },
         { name: 'Just the transistors', cam: { x: CX, y: 12, width: 27, h: 21, az: -20, el: 52 }, hide: [...metal, 4], tags: [{ at: [CX, 19.5, .2], html: '<b>Current mirror</b>' }, { at: [CX, 13.4, .2], html: '<b>Input pair</b>' }, { at: [CX, 6, .2], html: '<b>Current source</b>' }, { at: [R1, 11.6, .2], html: 'Resistors' }] },
         { name: 'Input pair', cam: { x: CX, y: 13.4, width: 17, h: 11.5, az: -22, el: 44 }, note: 'The two input transistors, M1 and M2 in the schematic, are split into 24 fingers each and mixed together, so uneven silicon hits both the same. They sit in a well of their own, tied to their sources as in the schematic.', tags: [] },
