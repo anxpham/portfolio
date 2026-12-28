@@ -100,7 +100,7 @@ button,input,select{font:inherit;color:inherit}
 .play,.jump{position:absolute;z-index:3;opacity:0;transition:opacity .35s ease-out,visibility 0s .35s,color .15s ease-out,background-color .15s ease-out;border-radius:3px;min-height:44px;display:flex;align-items:center;font-size:15px;cursor:pointer}
 .play{align-items:stretch;background:#000000;box-shadow:0 0 0 1px #3d3d3d;height:48px;padding:4px;gap:2px;cursor:default}.play button{display:flex;align-items:center;gap:9px;padding:0 15px;border:0;border-radius:2px;background:none;color:#c6c6c3;font:inherit;font-size:15.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .play button:hover{background:#2b2b2b;color:#ffffff}.play button.on{background:#363636;color:#ffffff}.play button:focus-visible{outline:2px solid #ffffff;outline-offset:-3px}
-.play{left:calc(max(20px,(100% - 1320px)/2,var(--side)) + 212px);bottom:26px}
+.play{left:calc(max(20px,(100% - 1320px)/2,var(--side)) + 180px);bottom:26px}
 .jump{left:max(20px,(100% - 1320px)/2,var(--side));bottom:26px;min-height:48px;padding:0 21px;font-size:16px;font-weight:500;background:var(--ink);color:#ffffff;text-decoration:none}
 .play,.jump{visibility:hidden}.ready.dark .play,.ready.dark .jump{opacity:1;visibility:visible;transition-delay:0s}.ready.dark .play{opacity:var(--play,1);transform:translateY(calc((1 - var(--play,1))*14px))}.ready.dark .play.off{opacity:0;visibility:hidden;transition-delay:0s,.35s,0s,0s}.jump:hover{background:var(--mint)}
 .live .stick .ruler{opacity:var(--dark);background:#0d0d0dd9;padding:5px 10px 9px;border-radius:2px}
@@ -150,7 +150,7 @@ button,input,select{font:inherit;color:inherit}
 .end a{color:inherit}.end a:hover{color:var(--accent)}
 .end .mail{display:inline-block;margin-top:20px;font-size:clamp(19px,1.7vw,24px);letter-spacing:-.02em;overflow-wrap:anywhere}
 .end ul{display:flex;flex-wrap:wrap;gap:8px 30px;list-style:none;margin:14px 0 0;padding:0}.end ul a{display:inline-block;padding:8px 0}
-.end .foot{display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between;margin-top:clamp(40px,4.4vw,64px);padding-top:22px;border-top:1px solid var(--line);font-size:14.5px;color:var(--soft)}.end .foot p{max-width:70ch}
+.end .foot{display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between;margin-top:clamp(40px,4.4vw,64px);padding-top:22px;border-top:1px solid var(--line);font-size:14.5px;color:var(--soft)}.end .foot p{max-width:70ch}.end .foot p+p{margin-top:6px}
 
 /* a project page */
 .page{padding-top:68px}
@@ -461,3 +461,4 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .viewer .tags .who{position:static;background:none;padding:0;display:flex;align-items:center;gap:8px;font-size:16px}.viewer .tags .who i{width:13px;height:13px;border-radius:2px}.viewer .tags small{display:block;font-size:13.5px;color:#4a4a4a;margin-top:1px}
 @media(min-width:761px) and (max-width:870px){.top nav{gap:14px}.top .wrap{gap:6px 16px}}
 @media(max-width:760px){.viewer.lit .where.note:not([hidden])~.hint{display:none}}
+@media(max-width:760px){.viewer .where.note{max-width:calc(100% - 28px)}.viewer .where.note span{max-width:none}}
