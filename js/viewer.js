@@ -1,5 +1,5 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { ChipView, loadChip } from './chip.js?v=87';
+import { ChipView, loadChip } from './chip.js?v=90';
 
 export const PALETTE = {
   nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -174,11 +174,17 @@ export class Explorer {
     if ((this.photo || this.soon) && vis + v.gridOn !== this.shotKey && (late || !v.shot)) this.paint(true); else if (this.o.map && key !== this.mapKey && (late || !v.map)) this.paint(false);
   }
   get goal() { return this._goal ??= this.view.L.layers.map(() => 1); }
-  fly(to, lift) { this.skip(); const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
+  fly(to, lift) { this.skip(); this.zoom = null; const from = { ...this.view.cam }; from.az = to.az + ((from.az - to.az + 540) % 360 + 360) % 360 - 180; this.path = { from, to: { z: 0, ...to }, t: calm() ? 1 : 0, ms: 1100 + 240 * Math.abs(Math.log2(from.width / to.width)), l0: this.lift, l1: lift ?? this.lift }; this.draw(); }
   skip() { while (this.then) { this.end(); this.finish(); } } // touched or sent elsewhere halfway: do the remaining steps at once
   end() { const p = this.path; if (p) { Object.assign(this.view.cam, p.to); this.lift = p.l1; this.path = null; } }
   finish() { const f = this.then; this.then = null; f?.(); } // touched halfway there: show the part right away
-  nudge(k) { const c = this.view?.cam; if (c) this.fly({ ...c, width: this.clampW(c.width * k) }); }
+  nudge(k) { const c = this.view?.cam; if (!c) return; if (this.path || this.then) this.fly({ ...c, width: this.clampW(c.width * k) }); else this.zoomTo(null, k, .13); }
+  // every zoom glides to its size and slows into place. More turns of the wheel move the goal, so they join into one movement. p: the point that stays put, tau: how quick, in seconds
+  zoomTo(p, k, tau) { const w = this.view.cam.width, from = this.zoom?.to ?? w; this.zoom = { p, to: this.clampW(Math.max(w / 5, Math.min(w * 5, from * k))), tau }; this.draw(); }
+  ease(dt) {
+    const z = this.zoom, c = this.view.cam, left = z.to / c.width, near = Math.abs(Math.log(left)) < .0025, k = near || calm() ? left : left ** (1 - Math.exp(-dt / z.tau));
+    if (z.p) this.zoomAt(z.p[0], z.p[1], k); else c.width = this.clampW(c.width * k); if (near || calm()) this.zoom = null;
+  }
   clampW(w) { const v = this.view, asp = this.cv.clientWidth / Math.max(1, this.cv.clientHeight); return Math.min(Math.max(v.W, v.H * asp) * 2.6, Math.max(this.o.min || 1, w)); } // on a wide screen the height is what must fit
   full() { if (document.fullscreenElement) document.exitFullscreen(); else if (this.root.classList.contains('wide')) this.root.classList.remove('wide'); else { const wide = () => this.root.classList.add('wide'); try { (this.root.requestFullscreen?.() || Promise.reject()).catch(wide); } catch { wide(); } } setTimeout(this.wake, 250); }
   controls() {
@@ -186,7 +192,7 @@ export class Explorer {
     this.cv.addEventListener('auxclick', e => e.preventDefault());
     let trail = [];                                 // the last moments of a drag, to know how fast it was let go
     const cv = this.cv, P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, stop = () => { this.halt(); this.glide = null; trail = []; if (this.then) { this.skip(); this.end(); this.slide.value = this.lift; } if (this.path) { this.lift = this.path.l1; this.slide.value = this.lift; this.path = null; } if (this.view.cam.flat !== +this.top) Object.assign(this.view.cam, this.top ? { az: 0, el: 90, flat: 1 } : { el: Math.min(72, this.view.cam.el), flat: 0 }); };
-    cv.addEventListener('pointerdown', e => { if (!this.view) return; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
+    cv.addEventListener('pointerdown', e => { if (!this.view) return; this.zoom = null; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
     cv.addEventListener('pointermove', e => {
       const v = this.view, o = this.seenAt; this.seenAt = [e.clientX, e.clientY]; if (o && Math.hypot(e.clientX - o[0], e.clientY - o[1]) > 2) this.over = true; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (this.photo && e.pointerType === 'mouse') { this.hand = v.ground(p[0], p[1], 0); this.handAt = performance.now(); this.draw(); } if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
       if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1], move = !!(this.top || e.shiftKey || e.buttons & 6); trail.push([performance.now(), dx, dy, move]); if (trail.length > 24) trail.shift(); if (move) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
@@ -202,8 +208,8 @@ export class Explorer {
     cv.addEventListener('wheel', e => {
       if (!this.view) return; const now = performance.now(), sure = this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement;
       if (!sure && !this.over && now - (this.pageAt || -1e9) < 400) return;
-      if (!sure && e.deltaY > 0 && (this.path?.to || this.view.cam).width > this.pose(this.part ? this.at : Math.max(0, this.whole())).width * (this.over ? 1.3 : .97)) { if (now - (this.zoomedAt || -1e9) < 500) { this.zoomedAt = now; e.preventDefault(); } return; }
-      this.zoomedAt = now; this.root.classList.add('used'); e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1); this.zoomAt(p[0], p[1], Math.exp(Math.max(-.5, Math.min(.5, d * (e.ctrlKey ? .009 : .0016))))); this.draw(); }, { passive: false });
+      if (!sure && e.deltaY > 0 && (this.path?.to.width ?? this.zoom?.to ?? this.view.cam.width) > this.pose(this.part ? this.at : Math.max(0, this.whole())).width * (this.over ? 1.3 : .97)) { if (now - (this.zoomedAt || -1e9) < 500) { this.zoomedAt = now; e.preventDefault(); } return; }
+      this.zoomedAt = now; this.root.classList.add('used'); e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1); this.zoomTo(p, Math.exp(Math.max(-.5, Math.min(.5, d * (e.ctrlKey ? .009 : .0018)))), e.ctrlKey || Math.abs(d) < 40 ? .05 : .10); }, { passive: false });
     cv.addEventListener('dblclick', e => { if (!this.view) return; const p = at(e), g = this.view.ground(p[0], p[1], 0); if (g) this.fly({ ...this.view.cam, x: g[0], y: g[1], width: this.clampW(this.view.cam.width * .35) }); });
     cv.addEventListener('keydown', e => { const v = this.view; if (!v) return; const s = v.cam.width * .08, t = this.top, k = { ArrowLeft: () => { if (t) this.pan(s, 0); else v.cam.az += 6; }, ArrowRight: () => { if (t) this.pan(-s, 0); else v.cam.az -= 6; }, ArrowUp: () => { if (t) this.pan(0, s); else v.cam.el = Math.min(89.9, v.cam.el + 5); }, ArrowDown: () => { if (t) this.pan(0, -s); else v.cam.el = Math.max(8, v.cam.el - 5); }, '+': () => this.nudge(.7), '=': () => this.nudge(.7), '-': () => this.nudge(1.4) }[e.key]; if (k) { e.preventDefault(); stop(); k(); this.draw(); } });
   }
@@ -262,7 +268,7 @@ export class Explorer {
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), v = this.view; last = now; if (!this.seen || document.hidden) return;
       if (this.tour) this.guide(dt); let go = this.dirty;
-      if (this.path) this.glide = null; else if (this.glide) { this.coast(dt); go = true; }
+      if (this.path) this.glide = this.zoom = null; else { if (this.glide) { this.coast(dt); go = true; } if (this.zoom) { this.ease(dt); go = true; } }
       if (this.path && !(this.path.wait && this.held)) { const p = this.path; p.t = Math.min(1, p.t + dt * 1000 / p.ms); Object.assign(v.cam, flight(p.from, p.to, p.t)); this.lift = p.l0 + (p.l1 - p.l0) * p.t * p.t * (3 - 2 * p.t); this.slide.value = this.lift; if (p.t >= 1) { this.path = null; this.finish(); } go = true; }
       if (this._goal) v.alpha = v.alpha.map((a, i) => { const g = this._goal[i]; if (a === g) return a; go = true; const n = a + Math.sign(g - a) * dt * (calm() ? 99 : 3.2); return g > a ? Math.min(g, n) : Math.max(g, n); });
       if (v.grid && v.gridA !== v.gridOn) { v.gridA = Math.max(0, Math.min(1, v.gridA + Math.sign(v.gridOn - v.gridA) * dt * (calm() ? 99 : 3.2))); go = true; }

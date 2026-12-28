@@ -1,12 +1,12 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm, small, PHOTO, PHOTO45, ANALOG } from './viewer.js?v=87';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=87';
-import WORD_WIRES from './wires-rf.js?v=87';
-import STORE_WIRES from './wires-store.js?v=87';
-import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=87';
-import LIFE_WIRES from './wires-life.js?v=87';
-import { otaModel } from './models.js?v=87';
-import { schematic } from './rtl.js?v=87';
+import { Explorer, calm, small, PHOTO, PHOTO45, ANALOG } from './viewer.js?v=90';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=90';
+import WORD_WIRES from './wires-rf.js?v=90';
+import STORE_WIRES from './wires-store.js?v=90';
+import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=90';
+import LIFE_WIRES from './wires-life.js?v=90';
+import { otaModel } from './models.js?v=90';
+import { schematic } from './rtl.js?v=90';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Vias', ['via4', 'via3', 'via2', 'via', 'mcon', 'licon'], 'via'], ['Transistor gates', ['poly'], 'poly'], ['Silicon', ['diff', 'tap', 'nwell'], 'diff'], ['Power grid', ['power'], 'grid']];
@@ -115,7 +115,7 @@ const PAGES = {
     load(7979, 790);
     ex = explore({ id: 'gcd', sets: [3, 1], size: ['Whole die', '500 × 500 µm'], label: 'The GCD chip in 3D.', poster: 'img/gcd.webp', url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, photo: PHOTO, min: .8, layers: SKY, view: { slab: 30, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 745, h: 632, az: -32, el: 46, sy: .07 } }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 231.8, h: 158.6, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
-      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=87').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=90').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     bars($('[data-chart=gcdcycles]', page), RUNS.map(r => [`${fmt(r[0])} and ${fmt(r[1])}`, [[gcdSteps(r[0], r[1]).length - 1, '', undefined], [r[2], 'm']]]), 169);
   },
@@ -140,13 +140,13 @@ const PAGES = {
   // ============================================================ FPGA rhythm game
   'rhythm-game'({ page, demo, explore, bye }) {
     let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); const view = $('[data-view]', page);
-    import('./rhythm.js?v=87').then(m => {
+    import('./rhythm.js?v=90').then(m => {
       if (gone) return; const game = m.rhythm(demo, bye, calm);
       // the 3D window starts when it comes near
       const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); inside(game); }, { rootMargin: '700px 0px' }); io.observe(view); bye(() => io.disconnect());
     });
     async function inside(game) {
-      const [F, D] = await Promise.all([import('./fpga.js?v=87'), json('data/fpga.json')]); if (gone) return;
+      const [F, D] = await Promise.all([import('./fpga.js?v=90'), json('data/fpga.json')]); if (gone) return;
       const model = F.build(D), all = small(); let lights, mini, last = 0;
       const label = (g, what, at) => ({ at, html: `<span class="who"><i style="background:${F.GROUPS[g].color}"></i><b>${F.GROUPS[g].name}</b></span>${all ? '' : `<small>${what}</small>`}` }), [W, H] = model.size, part = g => F.GROUPS[g].parts;
       explore({ id: 'fpga', sets: [1, 5], size: ['The whole game', 'under 1% of the FPGA'], ruler: false, label: 'The rhythm game inside the FPGA, in 3D.', poster: 'img/rhythm.webp?v=37', layout: model, min: 9, layers: F.LAYERS, nameAt: .9, name: (x, p) => x.view.cam.width < 300 ? model.cellAt(...p) : null, view: { ...F.VIEW, die: [-3, -3, W + 3, H + 3] },
@@ -166,7 +166,7 @@ const PAGES = {
     }
   },
   // ============================================================ plant monitor
-  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=87').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
+  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=90').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {
     demo.innerHTML = `<div class="wrap clkpanel"><div class="stackx"><h2>Make the ring longer</h2><div class="acts" role="group" aria-label="Inverters to add">${[2, 4, 8, 16].map((n, i) => `<button type="button" aria-pressed="false" data-b="${i}">Add ${n}</button>`).join('')}</div><p>The light is the signal going round the ring, slowed down more than 500 million times.</p></div>
@@ -185,7 +185,7 @@ const PAGES = {
   // ============================================================ amplifier
   amplifier({ page, explore, bye }) {
     const layout = otaModel(), { CX, W, H, P, F, unit, R1, R2, hi } = layout.spot, metal = until(4), sketch = 'This layout was not drawn by hand. It is a sketch, generated later with a Claude agent from the real transistor and resistor sizes.';
-    explore({ id: 'ota', sets: [2, 4, 1], label: 'A sketch in 3D of the five-transistor amplifier laid out as a chip.', size: ['Whole sketch', '33 × 26 µm'], poster: 'img/ota.webp?v=87', layout, photo: ANALOG, from: 'Drawn from a sketch, not a finished layout', min: 1.2, layers: FREE, view: { analog: [.20, .23, .17, .03], slab: 1.7, silicon: '#4a4a4a', die: [-.4, -.4, W + .4, H + .4] },
+    explore({ id: 'ota', sets: [2, 4, 1], label: 'A sketch in 3D of the five-transistor amplifier laid out as a chip.', size: ['Whole sketch', '33 × 26 µm'], poster: 'img/ota.webp?v=90', layout, photo: ANALOG, from: 'Drawn from a sketch, not a finished layout', min: 1.2, layers: FREE, view: { analog: [.20, .23, .17, .03], slab: 1.7, silicon: '#4a4a4a', die: [-.4, -.4, W + .4, H + .4] },
       spots: [{ name: 'Whole circuit', cam: { x: W / 2, y: 11.6, width: 46, h: 34.5, az: -26, el: 48, sy: .06 }, note: sketch, tags: [{ at: [CX, 19.3, 1], html: '<b>Current mirror</b>' }, { at: [CX, 13.3, 1], html: '<b>Input pair</b>' }, { at: [CX, 5.8, 1], html: '<b>Current source</b>' }, { at: [R1, 11.6, .5], html: '<b>Feedback resistors</b>' }, { at: [13, 25, 2], html: '1.5 V' }, { at: [2.4, 2.6, 2], html: 'GND' }, { at: [W - .6, 22.9, 1.5], html: 'Output' }, { at: [R1, .6, 1.1], html: 'Input' }] },
         { name: 'Just the transistors', cam: { x: CX, y: 12, width: 27, h: 21, az: -20, el: 52 }, hide: [...metal, 4], tags: [{ at: [CX, 19.5, .2], html: '<b>Current mirror</b>' }, { at: [CX, 13.4, .2], html: '<b>Input pair</b>' }, { at: [CX, 6, .2], html: '<b>Current source</b>' }, { at: [R1, 11.6, .2], html: 'Resistors' }] },
         { name: 'Input pair', cam: { x: CX, y: 13.4, width: 17, h: 11.5, az: -22, el: 44 }, note: 'The two input transistors, M1 and M2 in the schematic, are split into 24 fingers each and mixed together, so uneven silicon hits both the same. They sit in a well of their own, tied to their sources as in the schematic.', tags: [] },

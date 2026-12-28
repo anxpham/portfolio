@@ -1,4 +1,5 @@
-// edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Light rises from the edge of the circuits, like a low curtain, and fades out above them. There is no drawn outline.
+// edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Light rises from the edge of the circuits, like a low curtain, and fades out above them. There is no drawn outline. The rays in that light move by themselves, see rays.js.
+import { Rays } from './rays.js?v=90';
 const rgb = (c, a) => `rgba(${c},${a})`, SPILL = [[74, 232, 150], [52, 206, 236], [128, 118, 255]]; // green, blue, violet
 // how the rising light thins out with height: on the far side, on the near side, where it must not hide the circuits, and the bright foot that sets the circuits apart
 const FAR = [[0, 1], [.13, .84], [.30, .46], [.58, .17], [1, 0]], NEAR = [[0, 1], [.12, .70], [.26, .30], [.52, .10], [1, 0]], FOOT = [[0, 1], [.08, .8], [.20, 0]];
@@ -25,13 +26,19 @@ export function outline(rects) {
 }
 
 export class Edges {
-  constructor(stick, after) { this.cv = document.createElement('canvas'); this.cv.className = 'edges'; this.cv.setAttribute('aria-hidden', 'true'); after.after(this.cv); this.stick = stick; this.g = this.cv.getContext('2d'); }
-  // sets: [{ loops: outlines in px, tops: the same corners where the light ends, on: 0 to 1, dim }]. shine: 0 to 1, how bright the glow is right now
-  draw(sets, shine) {
+  constructor(stick, after) { this.cv = document.createElement('canvas'); this.cv.className = 'edges'; this.cv.setAttribute('aria-hidden', 'true'); after.after(this.cv); this.stick = stick; this.g = this.cv.getContext('2d'); try { this.rays = new Rays(this.cv, SPILL); } catch (e) { console.warn('No rays:', e.message); } }
+  // the walls of light for the rays. Lengths are counted in heights of the wall, so the rays are as fine at every zoom
+  shine(sets, W, H, time, moved) {
+    if (!this.rays || (!moved && time - this.shone < .028 && time >= this.shone)) return; this.shone = time; const s = sets.reduce((a, b) => !a || b.on > a.on ? b : a, null), walls = []; if (!s) return this.rays.draw([], null, W, H, 0, 0);
+    s.loops.forEach((loop, k) => { const turn = Math.sign(area(loop)), raw = s.raw[k]; let far = k * 7.3; loop.forEach((p, i) => { const m = (i + 1) % loop.length, q = loop[m], P = s.high[k][i], Q = s.high[k][m], to = far + Math.hypot(raw[m][0] - raw[i][0], raw[m][1] - raw[i][1]) / s.tall; walls.push({ p, q, Q, P, from: far, to, near: turn * ((P[0] - p[0]) * (q[1] - p[1]) - (P[1] - p[1]) * (q[0] - p[0])) < 0 ? 1 : 0 }); far = to; }); });
+    const x = s.loops.flat().map(q => q[0]), y = s.loops.flat().map(q => q[1]); this.rays.draw(walls, [Math.min(...x), Math.max(...y), Math.max(...x), Math.min(...y)], W, H, time, s.on, Math.hypot(s.high[0][0][0] - s.loops[0][0][0], s.high[0][0][1] - s.loops[0][0][1]));
+  }
+  // sets: [{ loops: outlines in px, tops: the same corners where the light ends, high: where the rays end, raw: the corners in um, tall: the height in um, on: 0 to 1, dim }]
+  draw(sets, time) {
     sets = sets.filter(s => s.on > .004); const g = this.g;
-    if (!sets.length) { if (this.live) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); this.live = false; } return; }
-    const W = this.stick.clientWidth, H = this.stick.clientHeight, d = Math.min(2, devicePixelRatio || 1), small = W <= 760, key = [W, H, d, shine.toFixed(3), ...sets.map(s => s.on.toFixed(3) + s.loops[0].map(q => q.map(v => v.toFixed(1))))].join();
-    if (this.live && key === this.key) return; this.live = true; this.key = key; // nothing moved since the last picture
+    if (!sets.length) { if (this.live) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); this.live = false; this.shine([], 1, 1, time, true); } return; }
+    const W = this.stick.clientWidth, H = this.stick.clientHeight, d = Math.min(2, devicePixelRatio || 1), small = W <= 760, key = [W, H, d, ...sets.map(s => s.on.toFixed(3) + s.loops[0].map(q => q.map(v => v.toFixed(1))))].join();
+    const moved = !this.live || key !== this.key; this.shine(sets, W, H, time, moved); if (!moved) return; this.live = true; this.key = key; // nothing but the rays moved since the last picture
     if (this.cv.width !== Math.round(W * d) || this.cv.height !== Math.round(H * d)) { this.cv.width = Math.round(W * d); this.cv.height = Math.round(H * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.lineJoin = 'round'; g.lineCap = 'butt';
     const trace = p => { p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); }, around = s => { g.beginPath(); g.rect(0, 0, W, H); s.loops.forEach(trace); };
@@ -43,24 +50,24 @@ export class Edges {
       o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, h); o.shadowColor = '#ffffff'; o.shadowOffsetX = w * 2; o.fillStyle = o.strokeStyle = '#ffffff'; o.lineJoin = 'round'; o.lineWidth = 3; // only the blurred shadow lands on the canvas
       for (const blur of [34 * size, 13 * size + 2]) { o.shadowBlur = blur; o.beginPath(); for (const p of s.loops) { p.forEach((q, i) => i ? o.lineTo(q[0] / 2 - w * 2, q[1] / 2) : o.moveTo(q[0] / 2 - w * 2, q[1] / 2)); o.closePath(); } o.fill(); o.stroke(); }
       const c = o.createLinearGradient(l / 2, Math.max(...y) / 2, r / 2, Math.min(...y) / 2); SPILL.forEach((q, i) => c.addColorStop(i / 2, rgb(q, 1))); o.shadowColor = 'transparent'; o.globalCompositeOperation = 'source-in'; o.fillStyle = c; o.fillRect(0, 0, w, h);
-      g.save(); around(s); g.clip('evenodd'); g.globalAlpha = s.on * (.62 + .38 * shine); g.drawImage(o.canvas, 0, 0, W, H); g.restore();
+      g.save(); around(s); g.clip('evenodd'); g.globalAlpha = s.on * .78; g.drawImage(o.canvas, 0, 0, W, H); g.restore();
       // the rising light: every edge carries a wall that is bright at the bottom and gone at the top. Walls on the near side thin out sooner, so the circuits stay clear behind them
       const u = this.wall ??= document.createElement('canvas').getContext('2d'); if (u.canvas.width !== w || u.canvas.height !== h) { u.canvas.width = w; u.canvas.height = h; }
-      const lit = .86 + .14 * shine, walls = (far, close) => {
+      const walls = (far, close) => {
         u.clearRect(0, 0, w, h); u.globalCompositeOperation = 'lighter';
         s.loops.forEach((loop, k) => { const turn = Math.sign(area(loop)); loop.forEach((p, i) => {
           const m = (i + 1) % loop.length, q = loop[m], P = s.tops[k][i], Q = s.tops[k][m], len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (len < .5) return;
           const n = [(q[1] - p[1]) / len, (p[0] - q[0]) / len], rise = (P[0] - p[0]) * n[0] + (P[1] - p[1]) * n[1]; if (Math.abs(rise) < .4) return;
-          const f = u.createLinearGradient(p[0] / 2, p[1] / 2, (p[0] + n[0] * rise) / 2, (p[1] + n[1] * rise) / 2); (turn * rise < 0 ? close : far).forEach(([at, v]) => f.addColorStop(at, `rgba(255,255,255,${v * lit})`));
+          const f = u.createLinearGradient(p[0] / 2, p[1] / 2, (p[0] + n[0] * rise) / 2, (p[1] + n[1] * rise) / 2); (turn * rise < 0 ? close : far).forEach(([at, v]) => f.addColorStop(at, `rgba(255,255,255,${v})`));
           u.fillStyle = f; u.beginPath(); [p, q, Q, P].forEach((c, i) => i ? u.lineTo(c[0] / 2, c[1] / 2) : u.moveTo(c[0] / 2, c[1] / 2)); u.fill();
         }); });
       };
       walls(FAR, NEAR);
       // softened, so the light has no hard sides or corners
       o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, h); o.globalAlpha = .62; o.drawImage(u.canvas, 0, 0); o.globalAlpha = 1; o.shadowColor = '#ffffff'; o.shadowBlur = 5 + 9 * size; o.drawImage(u.canvas, -w * 2, 0); o.shadowColor = 'transparent';
-      o.globalCompositeOperation = 'source-in'; o.fillStyle = c; o.fillRect(0, 0, w, h); g.globalAlpha = s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
+      o.globalCompositeOperation = 'source-in'; o.fillStyle = c; o.fillRect(0, 0, w, h); g.globalAlpha = .50 * s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
       walls(FOOT, FOOT); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, w, h); o.shadowColor = '#ffffff'; o.shadowBlur = 3 + 3 * size; o.drawImage(u.canvas, -w * 2, 0); o.shadowColor = 'transparent';
-      o.globalCompositeOperation = 'source-in'; o.fillStyle = '#e4fffb'; o.fillRect(0, 0, w, h); g.globalAlpha = .8 * s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
+      o.globalCompositeOperation = 'source-in'; o.fillStyle = '#e4fffb'; o.fillRect(0, 0, w, h); g.globalAlpha = .72 * s.on; g.drawImage(o.canvas, 0, 0, W, H); g.globalAlpha = 1;
     }
   }
 }
