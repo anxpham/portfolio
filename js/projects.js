@@ -1,10 +1,12 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm, small } from './viewer.js?v=48';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=48';
-import WORD_WIRES from './wires-rf.js?v=48';
-import LIFE_WIRES from './wires-life.js?v=48';
-import { otaModel } from './models.js?v=48';
-import { schematic } from './rtl.js?v=48';
+import { Explorer, calm, small } from './viewer.js?v=50';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=50';
+import WORD_WIRES from './wires-rf.js?v=50';
+import STORE_WIRES from './wires-store.js?v=50';
+import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=50';
+import LIFE_WIRES from './wires-life.js?v=50';
+import { otaModel } from './models.js?v=50';
+import { schematic } from './rtl.js?v=50';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Vias', ['via4', 'via3', 'via2', 'via', 'mcon', 'licon'], 'via'], ['Transistor gates', ['poly'], 'poly'], ['Silicon', ['diff', 'tap', 'nwell'], 'diff'], ['Power grid', ['power'], 'grid']];
@@ -67,27 +69,27 @@ const PAGES = {
   // ============================================================ register file
   'register-file'({ page, demo, explore, bye }) {
     const words = until(13).map(i => `<option value="${i}">Word ${i}</option>`).join('');
-    demo.innerHTML = `<div class="wrap rfpanel"><form class="stackx"><h2>Write a word</h2><div class="acts"><label>Where <select name="w">${words}</select></label><label>Value, 0 to 65,535 <input name="v" type="number" min="0" max="65535" value="50427" inputmode="numeric"></label><button class="main">Write</button></div>
-      <div class="acts"><button type="button" data-a="UW">Draw UW</button><button type="button" data-a="AP">Draw AP</button><button type="button" data-a="any">Random</button><button type="button" data-a="none">Clear</button></div><p>Every light is a stored 1, shown on the flip-flop that holds it. Word 0 is at the top.</p></form>
-      <div class="ports"><div><label>Read port A <select data-p="0">${words}</select></label><p class="big"></p><div class="bits16"></div></div><div><label>Read port B <select data-p="1">${words}</select></label><p class="big"></p><div class="bits16"></div></div></div></div>`;
-    const ports = $$('.ports>div', demo), pick = $$('[data-p]', demo), form = $('form', demo); pick[0].value = 4; pick[1].value = 9; let rf = null, flash = null, part = '', ex; const mem = [...DRAW.UW];
-    const paint = () => { ports.forEach((p, i) => { const v = mem[+pick[i].value]; $('.big', p).textContent = fmt(v); $('.bits16', p).innerHTML = until(16).map(b => `<i class="${v >> (15 - b) & 1 ? 'on' : ''}"></i>`).join(''); }); if (rf) { rf.mem = mem; const m = [[+pick[0].value, MINT], [+pick[1].value, BLUE]]; if (flash !== null) m.push([flash, GOLD]); rf.mark(part === 'dec' ? [[+form.w.value, GOLD]] : part && part !== 'mux' ? [] : m, part === 'mux' ? [46.6, 50.1] : part === 'dec' ? [0, 1.8] : null); ex.draw(); } };
+    demo.innerHTML = `<div class="wrap rfpanel"><form><div class="line"><b>Write</b><select name="w" aria-label="Word to write">${words}</select><input name="v" type="number" min="0" max="65535" value="50427" inputmode="numeric" aria-label="Value, 0 to 65,535" title="0 to 65,535"><button class="main">Write</button></div>
+      <div class="line"><b>Fill</b><button type="button" data-a="UW">UW</button><button type="button" data-a="AP">AP</button><button type="button" data-a="any">Random</button><button type="button" data-a="none">Clear</button></div></form>
+      <div class="ports">${['A', 'B'].map((p, i) => `<div class="line"><b>Read ${p}</b><select data-p="${i}" aria-label="Word on read port ${p}">${words}</select><div class="bits16"></div><p class="big"></p></div>`).join('')}</div></div>`;
+    const ports = $$('.ports>div', demo), pick = $$('[data-p]', demo), form = $('form', demo); pick[0].value = 4; pick[1].value = 9; let rf = null, flash = null, part = '', ex; const mem = Array(13).fill(0); // empty until something is written
+    const paint = () => { ports.forEach((p, i) => { const v = mem[+pick[i].value]; $('.big', p).textContent = fmt(v); $('.bits16', p).innerHTML = until(16).map(b => `<i class="${v >> (15 - b) & 1 ? 'on' : ''}"></i>`).join(''); }); if (rf) { rf.mem = mem; const m = [[+pick[0].value, MINT], [+pick[1].value, BLUE]]; if (flash !== null) m.push([flash, GOLD]); rf.mark(part === 'dec' ? [[+form.w.value, GOLD]] : part && part !== 'mux' ? [] : m, part === 'mux' ? [5.2, 97.4] : part === 'dec' ? [0, 1.8] : null); ex.draw(); } };
     form.onsubmit = e => { e.preventDefault(); const w = +form.w.value, v = Math.max(0, Math.min(65535, Math.round(+form.v.value || 0))); form.v.value = v; mem[w] = v; flash = w; paint(); setTimeout(() => { flash = null; paint(); }, 900); };
     form.onclick = e => { const a = e.target.dataset.a; if (!a) return; until(13).forEach(i => { mem[i] = a === 'any' ? Math.floor(Math.random() * 65536) : a === 'none' ? 0 : DRAW[a][i]; }); paint(); }; [...pick, form.w].forEach(s => { s.onchange = paint; });
     ex = explore({ id: 'rf', size: ['Whole memory', '97.2 × 56.2 µm'], label: 'The register file in 3D.', poster: 'img/rf.webp?v=37', url: 'data/rf.txt', bytes: 15412, extra: 'data/rf.json', min: .5, layers: FREE, view: { slab: 5, silicon: '#4a4a4a', die: [-1, -1, 98.4, 57.3] },
       spots: [{ name: 'Whole memory', cam: { x: 48.7, y: 22, width: 122, h: 83, az: -26, el: 46, sy: .06 } },
         { name: 'The parts', cam: { x: 48.7, y: 24, width: 118, h: 74, az: -14, el: 58 }, part: 'map', tags: [{ at: [6, 57.5, 2], html: '<b>Write decoder</b>, blue' }, { at: [45, 57.5, 2], html: '<b>Storage bits</b>, green' }, { at: [84, 57.5, 2], html: '<b>Read muxes</b>, gold' }] },
         { name: 'One bit', cam: { x: 45.2, y: 28.5, width: 8, h: 6.1, az: -30, el: 46 }, part: 'bit', only: { cells: /^RF_BIT$/, rects: [[43.29, 26.6, 3.78, 4.44]] }, cut: [43.29, 26.58, 47.07, 31.06], tags: [{ at: [44, 31.2, 1], html: '<b>Write switch</b>, 3 NAND gates' }, { at: [46.3, 28.4, 1.1], html: '<b>Flip-flop</b>' }] },
-        { name: 'One word', cam: { x: 49, y: 28.8, width: 106, h: 40, az: -8, el: 46 }, part: 'word', only: { cells: /^RF_BIT$/, rects: [[1.6, 26.6, 95, 4.44]], wires: WORD_WIRES }, note: '16 bits and the three wires that run through all of them: the write select, its inverse and the clock. Data, read and power wires are left out.', cut: [1.6, 26.5, 96.4, 31.13], tags: [[15, 3.9], [12, 21.6], [8, 45.2], [4, 68.8], [0, 92.3]].map(([n, x]) => ({ at: [x, 31.2, 1], html: `Bit ${n}` })) },
-        { name: 'Storage 13 × 16', cam: { x: 48.7, y: 25, width: 124, h: 86, az: -18, el: 52 }, part: 'store', only: { cells: /^RF_BIT$/, rects: [[1.6, 1, 95, 55.6]] }, note: 'All 208 bits: 13 words of 16. The read muxes stand in the gaps. The wires between the bits are left out.', cut: [1.6, 1, 96.4, 56.4], tags: [{ at: [3.9, 56.6, 1], html: 'Bit 15' }, { at: [92.3, 56.6, 1], html: 'Bit 0' }, { at: [101, 53, 1], html: 'Word 0' }, { at: [101, 3.6, 1], html: 'Word 12' }] },
-        { name: 'Read mux', cam: { x: 48.3, y: 44, width: 22, h: 13, az: -62, el: 38 }, part: 'mux', only: { cells: /^MUX16/, rects: [[46.6, 0, 3.5, 55]] }, cut: [46.6, 0, 50.1, 54.9], tags: until(13).map(w => ({ at: [50.3, 53.9 - 4.2 * w, .9], html: `Word ${w} in` })).concat([{ at: [48.3, .4, 1.4], html: '<b>To the read ports</b>' }]) },
-        { name: 'Write decoder', cam: { x: .9, y: 44, width: 22, h: 13, az: -62, el: 38 }, part: 'dec', only: { cells: /^RF_WRDEC/ }, cut: [0, 0, 1.8, 55.7], tags: until(13).map(w => ({ at: [1.9, 52.6 - 4.2 * w, .9], html: `Selects word ${w}` })) },
+        { name: 'One word', cam: { x: 49, y: 28.8, width: 106, h: 40, az: -8, el: 46 }, part: 'word', only: { cells: /^(RF_BIT|INVD1_L)$/, rects: [[1.6, 26.6, 95, 4.44]], wires: WORD_WIRES }, note: '16 bits and the wires that run across them: VDD and GND rails on metal 1, and the write select, its inverse and the clock on metal 4. Data and read wires are left out.', cut: [1.6, 26.5, 96.4, 31.13], tags: [[15, 3.9], [12, 21.6], [8, 45.2], [4, 68.8], [0, 92.3]].map(([n, x]) => ({ at: [x, 32.4, 1.4], html: `Bit ${n}` })) },
+        { name: 'Storage 13 × 16', cam: { x: 48.7, y: 25, width: 124, h: 86, az: -18, el: 52 }, part: 'store', only: { cells: /^(RF_BIT|INVD1_L)$/, rects: [[0, 1, 96.4, 55.6]], wires: STORE_WIRES }, note: '13 words of 16 bits, with VDD and GND rails on metal 1, select and clock lines on metal 4, and data lines on metal 5. The read muxes stand in the gaps.', cut: [-.1, 1, 96.5, 56.5], tags: [{ at: [3.9, 56.6, 1], html: 'Bit 15' }, { at: [92.3, 56.6, 1], html: 'Bit 0' }, { at: [101, 53, 1], html: 'Word 0' }, { at: [101, 3.6, 1], html: 'Word 12' }] },
+        { name: 'Read muxes', cam: { x: 50.2, y: 25, width: 124, h: 86, az: -18, el: 52 }, part: 'mux', only: { cells: /^MUX16/, rects: [[5, 0, 92.6, 55]], wires: MUX_WIRES }, note: '16 columns, one for each bit. A column holds two 13-to-1 muxes, one for each read port. The 8 lines on metal 4 pick the word.', cut: [1.3, -.2, 98, 56.5], tags: [{ at: [7, 56.8, 1], html: 'Bit 15' }, { at: [95.4, 56.8, 1], html: 'Bit 0' }] },
+        { name: 'Write decoder', cam: { x: 1.1, y: 27.6, width: 60, h: 26, az: -72, el: 40 }, part: 'dec', only: { cells: /^RF_WRDEC/, wires: DEC_WIRES }, note: '13 five-input gates, one for each word. The address and write enable run along all of them, and one gate at a time answers.', cut: [-.1, -.1, 2.3, 55.9], tags: until(13).map(w => ({ at: [3.7, 52.6 - 4.2 * w, 2.3], html: `Word ${w}` })) },
         { name: 'One transistor', cam: { x: 52, y: 29.3, width: 1.7, h: 1.2, az: -30, el: 40 }, hide: until(5), only: { cells: /^RF_BIT$/, rects: [[49.19, 26.6, 3.78, 4.44]] }, cut: [49.19, 26.58, 52.97, 31.06], tags: [], part: 'apart' }, { name: 'Layers apart', cam: { x: 48.7, y: 28, width: 128, h: 104, az: -28, el: 28 }, lift: 1, cut: [-1, -1, 98.4, 57.3], part: 'apart' }],
       leave(x, s) { part = s.part || ''; rf.quiet = /map|mux|dec/.test(part); rf.apart = part === 'apart'; const q = (a, color, a1 = .9) => ({ x: (a[0] + a[2]) / 2, y: (a[1] + a[3]) / 2, w: a[2] - a[0], h: a[3] - a[1], z: part === 'map' ? 2.05 : .03, color, a: a1 });
         const map = part === 'map'; x.view.dim = map ? .5 : 1; const M = x.view.setQuads('map', map ? [q([0, .1, 1.8, 55.7], [.30, .62, 1], .8), ...until(16).flatMap(i => { const c = rf.d.bits[0][15 - i][0]; return [q([c, 1.4, c + 3.6, 56.2], MINT, .34), q([c + 3.95, 0, c + 5.7, 54.9], [1, .62, .16], .72)]; })] : [], 0); M.through = true; M.pad = .02; M.minPx = 1;
         x.view.setQuads('part', part === 'bit' ? [q([43.42, 26.62, 44.64, 31.02], GOLD), q([44.72, 26.62, 46.95, 31.02], MINT)] : [], 1).through = false; paint(); },
       ready(x, d) { rf = new RegisterFile(x.view, d); paint(); x.live = dt => rf.settle(dt); },
-      name(x, p) { if (part === 'mux') return p[0] > 46.6 && p[0] < 50.1 && p[1] > 0 && p[1] < 55 ? { text: 'Read mux: picks one of 13 words, for one bit' } : null; if (part === 'dec') return p[0] > 0 && p[0] < 1.8 && p[1] > 0 && p[1] < 56 ? { text: p[1] > 53.6 ? 'Inverters for the address' : 'NAND gate and inverter for one word' } : null;
+      name(x, p) { if (part === 'mux') { const c = Math.round((p[0] - 7.1) / 5.895); return c >= 0 && c < 16 && Math.abs(p[0] - 7.1 - c * 5.895) < 1.75 && p[1] > 0 && p[1] < 55 ? { text: `Read muxes for bit ${15 - c}, one for each port` } : null; } if (part === 'dec') return p[0] > 0 && p[0] < 1.8 && p[1] > 0 && p[1] < 56 ? { text: p[1] > 53.6 ? 'Inverters for the address' : 'NAND gate and inverter for one word' } : null;
         for (let w = 0; w < 13; w++) for (let b = 0; b < 16; b++) { const r = rf.d.bits[w][b]; if (p[0] >= r[0] && p[0] < r[0] + r[2] && p[1] >= r[1] && p[1] < r[1] + r[3]) return { text: `Word ${w}, bit ${b}: ${mem[w] >> b & 1}` }; } return x.view.L.only || p[0] < 0 || p[1] < 0 || p[0] > 97 || p[1] > 56 ? null : { text: p[0] < 1.8 ? 'Write decoder' : p[0] > 96.1 || p[1] < 1.4 || p[1] > 54.9 ? 'Edge wiring' : 'Read mux' }; },
       tap(x, p) { const g = x.view.ground(p[0], p[1], 0); if (g) for (let w = 0; w < 13; w++) for (let b = 0; b < 16; b++) { const r = rf.d.bits[w][b]; if (g[0] >= r[0] && g[0] < r[0] + r[2] && g[1] >= r[1] && g[1] < r[1] + r[3]) { mem[w] ^= 1 << b; paint(); } } } });
     paint(); bars($('[data-chart=clockfix]', page), [['One clock line', [[238, 'c']]], ['Split into two branches', [[222, 'c']]], ['Two drivers on each branch', [[0, '']]]], 238);
@@ -112,7 +114,7 @@ const PAGES = {
     load(7979, 790);
     ex = explore({ id: 'gcd', size: ['Whole die', '500 × 500 µm'], label: 'The GCD chip in 3D.', poster: 'img/gcd.webp', url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, photo: PHOTO, min: .8, layers: SKY, view: { slab: 30, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 745, h: 632, az: -32, el: 46, sy: .07 } }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 231.8, h: 158.6, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
-      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=48').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=50').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     bars($('[data-chart=gcdcycles]', page), RUNS.map(r => [`${fmt(r[0])} and ${fmt(r[1])}`, [[gcdSteps(r[0], r[1]).length - 1, '', undefined], [r[2], 'm']]]), 169);
   },
@@ -137,13 +139,13 @@ const PAGES = {
   // ============================================================ FPGA rhythm game
   'rhythm-game'({ page, demo, explore, bye }) {
     let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); const view = $('[data-view]', page);
-    import('./rhythm.js?v=48').then(m => {
+    import('./rhythm.js?v=50').then(m => {
       if (gone) return; const game = m.rhythm(demo, bye, calm);
       // the 3D window starts when it comes near
       const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); inside(game); }, { rootMargin: '700px 0px' }); io.observe(view); bye(() => io.disconnect());
     });
     async function inside(game) {
-      const [F, D] = await Promise.all([import('./fpga.js?v=48'), json('data/fpga.json')]); if (gone) return;
+      const [F, D] = await Promise.all([import('./fpga.js?v=50'), json('data/fpga.json')]); if (gone) return;
       const model = F.build(D), all = small(); let lights, mini, last = 0;
       const label = (g, what, at) => ({ at, html: `<span class="who"><i style="background:${F.GROUPS[g].color}"></i><b>${F.GROUPS[g].name}</b></span>${all ? '' : `<small>${what}</small>`}` }), [W, H] = model.size, part = g => F.GROUPS[g].parts;
       explore({ id: 'fpga', size: ['The whole game', 'under 1% of the FPGA'], ruler: false, label: 'The rhythm game inside the FPGA, in 3D.', poster: 'img/rhythm.webp?v=37', layout: model, min: 9, layers: F.LAYERS, nameAt: .9, name: (x, p) => x.view.cam.width < 300 ? model.cellAt(...p) : null, view: { ...F.VIEW, die: [-3, -3, W + 3, H + 3] },
@@ -163,7 +165,7 @@ const PAGES = {
     }
   },
   // ============================================================ plant monitor
-  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=48').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
+  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=50').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {
     demo.innerHTML = `<div class="wrap clkpanel"><div class="stackx"><h2>Make the ring longer</h2><div class="acts" role="group" aria-label="Inverters to add">${[2, 4, 8, 16].map((n, i) => `<button type="button" aria-pressed="false" data-b="${i}">Add ${n}</button>`).join('')}</div><p>The light is the signal going round the ring, slowed down more than 500 million times.</p></div>

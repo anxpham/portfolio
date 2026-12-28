@@ -1,6 +1,6 @@
-// spark.js: the wire beside the opening scroll. It is not there at the top of the page: it comes in with the dark room, from its first stop to its last.
+// spark.js: the wire beside the opening scroll. It is not there at the top of the page: it comes in with the first text, and its light is on the move from the start.
 // A spark runs along it as you scroll, past one via for each stop, and it stops at the last one, the projects.
-import { calm } from './viewer.js?v=48';
+import { calm } from './viewer.js?v=50';
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = (c, a) => `rgba(${c},${a})`;
 const INK = [23, 23, 23], PALE = [255, 255, 255], RUST = [154, 61, 6], EMBER = [236, 122, 48];
@@ -48,10 +48,10 @@ export function spark(flight) {
   shape(); const watch = new ResizeObserver(shape); watch.observe(stick); watch.observe(next); document.fonts?.ready.then(shape);
   let last = performance.now(), now = -1; const tick = t => {
     requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000); last = t; if (document.hidden || root.classList.contains('flat')) return;
-    const y = -root.getBoundingClientRect().top, end = root.offsetHeight - innerHeight, A = flight.stops, away = y > end + innerHeight; // the light reaches the last stop as the projects come up
+    const y = -root.getBoundingClientRect().top, end = root.offsetHeight - innerHeight, A = [0, flight.path[1][0], ...flight.stops.slice(2)], away = y > end + innerHeight; // the light reaches the last stop as the projects come up
     if (!away && root.offsetParent !== null) {
       let i = 0; while (i < N && y > A[i + 1]) i++; const lo = A[i], hi = i < N ? A[i + 1] : end + innerHeight * .4, f = Math.max(0, Math.min(1, (y - lo) / Math.max(1, hi - lo))), from = i ? one.vias[i - 1].s : 0, to = i < N ? one.vias[i].s : one.all;
-      one.dark = 1; if (flight.dark) one.draw(dt, from + (to - from) * f); else one.at = one.was = 0;
+      const seen = Math.max(0, Math.min(1, (y - A[1]) / innerHeight / .16)); one.dark = 1; if (seen) one.draw(dt, from + (to - from) * f); else one.at = one.was = 0; nav.style.opacity = seen.toFixed(3); nav.style.visibility = seen ? 'visible' : 'hidden';
       const near = Math.max(0, Math.min(N, Math.round(i + f) - 1)); if (near !== now) { now = near; items.forEach((el, n) => el.classList.toggle('on', n === near)); }
     }
   }; requestAnimationFrame(tick);
