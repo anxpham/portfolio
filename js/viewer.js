@@ -1,23 +1,23 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=95';
-import { ChipView, loadChip } from './chip.js?v=95';
+import { Pointer } from './point.js?v=96';
+import { ChipView, loadChip } from './chip.js?v=96';
 
 export const PALETTE = {
-  nwell: ['#262626', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
+  nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#d92027', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
   met1: ['#2a8fb5', 1], via: ['#c4cccd', 1], met2: ['#27b088', 1], via2: ['#c4cccd', 1], met3: ['#d6a02c', 1], via3: ['#c4cccd', 1], met4: ['#dc6a30', 1], via4: ['#c4cccd', 1], met5: ['#8c989b', 1],
   ndiff: ['#4fa884', 0], pdiff: ['#c9963a', 0], cont: ['#b7c1c3', 1], m1: ['#2a8fb5', 1], via1: ['#c4cccd', 1], m2: ['#27b088', 1], m3: ['#d6a02c', 1], m4: ['#dc6a30', 1], m5: ['#a3afb1', 1],
 };
 export const BG = '#f2f2f1';
 // the same layers on a charcoal die, for the top view: a dark ground like a layout tool, neutral, with light vias
-const via = '#f2f2f0', INK = { die: '#1f1f1f', nwell: '#302e28', licon: via, mcon: via, cont: via, via, via1: via, via2: via, via3: via, via4: via, poly: '#ea353b', met1: '#3aa7d0', m1: '#3aa7d0', met5: '#a7b1b4', m5: '#a7b1b4' };
+const via = '#f2f2f0', INK = { die: '#1f1f1f', nwell: '#302e28', pwell: '#1f1f1f', licon: via, mcon: via, cont: via, via, via1: via, via2: via, via3: via, via4: via, poly: '#ea353b', met1: '#3aa7d0', m1: '#3aa7d0', met5: '#a7b1b4', m5: '#a7b1b4' };
 const SKY = { palette: PALETTE, slices: ['poly', 'li1', 'met1', 'met2', 'met3', 'met4', 'met5'], top: ['met4', 'via4', 'met5'], power: { met4: [3.1, 25.8, 7.01, 11.21], met5: [4.8, 32, 7.3, 16.9] }, bg: BG, outlined: ['diff'], mapFrom: 260, mapAt: 'met3', gatesFrom: 125, slab: 26,
   liftGroup: { nwell: 0, diff: 0, tap: 0, poly: .5, licon: .5, li1: 1, mcon: 1, met1: 2, via: 2, met2: 3, via2: 3, met3: 4, via3: 4, met4: 5, via4: 5, met5: 6 } };
 const FREE = { palette: PALETTE, slices: ['poly', 'm1', 'm2', 'm3', 'm4', 'm5'], outlined: ['ndiff', 'pdiff'], bg: BG, slab: 4, covSize: 2048,
-  liftGroup: { nwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
+  liftGroup: { nwell: 0, pwell: 0, ndiff: 0, pdiff: 0, poly: .5, cont: .5, m1: 1, via1: 1, m2: 2, via2: 2, m3: 3, via3: 3, m4: 4, via4: 4, m5: 5 } };
 // how each metal layer sends light back in the realistic look: straight back, then split by lines along x (wide and fine spacing) and by lines along y
 export const PHOTO = { met5: [1, 0, 0, 0], via4: [.9, 0, 0, 0], met4: [.92, 0, 0, .12], via3: [.7, 0, 0, 0], met3: [.70, 1, 0, 0], via2: [.5, 0, 0, 0], met2: [.52, 0, .3, 1], via: [.4, 0, 0, 0], met1: [.42, 0, .6, .5], li1: [.26, 0, .6, 1] };
 // an analog chip: how high each layer lies, and its colour
-export const ANALOG = { nwell: [.07, .24, .20, .25], ndiff: [.12, .40, .25, .25], pdiff: [.12, .40, .31, .18], poly: [.2, .17, .33, .29], cont: [.3, .16, .15, .13], m1: [.48, .47, .43, .38], via1: [.52, .30, .28, .24], m2: [.60, .56, .51, .44], via2: [.62, .32, .30, .26], m3: [.72, .65, .59, .50], via3: [.76, .36, .33, .28], m4: [.85, .73, .67, .57], via4: [.88, .4, .37, .32], m5: [.98, .82, .77, .68] };
+export const ANALOG = { nwell: [.07, .24, .20, .25], pwell: [.06, .22, .19, .21], ndiff: [.12, .40, .25, .25], pdiff: [.12, .40, .31, .18], poly: [.2, .17, .33, .29], cont: [.3, .16, .15, .13], m1: [.48, .47, .43, .38], via1: [.52, .30, .28, .24], m2: [.60, .56, .51, .44], via2: [.62, .32, .30, .26], m3: [.72, .65, .59, .50], via3: [.76, .36, .33, .28], m4: [.85, .73, .67, .57], via4: [.88, .4, .37, .32], m5: [.98, .82, .77, .68] };
 export const PHOTO45 = { m5: [1, 0, 0, 1], via4: [.9, 0, 0, 0], m4: [.92, 1, 0, 0], via3: [.7, 0, 0, 0], m3: [.70, 0, .5, .5], via2: [.5, 0, 0, 0], m2: [.52, 0, .5, .5], via1: [.4, 0, 0, 0], m1: [.42, 0, .5, .5], cont: [.3, 0, 0, 0], poly: [.2, 0, 0, 0] };
 export const small = () => matchMedia('(max-width: 760px)').matches;
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -156,7 +156,7 @@ export class Explorer {
     const v = this.view, h = this.veil ??= this.root.querySelector('.veil'); clearTimeout(this.veilEnd); v.render(); h.width = this.cv.width; h.height = this.cv.height; h.getContext('2d').drawImage(this.cv, 0, 0); h.className = 'veil'; h.hidden = false; this.held = performance.now();
   }
   reveal() { this.held = 0; this.veil.classList.toggle('slow', this.slow === true); this.veil.classList.toggle('mid', this.slow === 'mid'); this.veil.classList.add('gone'); this.veilEnd = setTimeout(() => { this.veil.hidden = true; }, this.slow ? 750 : 400); }
-  namesOf(cut) { const v = this.view, T = () => v.thick(), low = { nwell: () => T() * -.13, base: () => T() * -.63 }; this.tags([...this.o.layers.filter(q => q[2] !== 'via' && q[1][0] !== 'power'), ['Silicon substrate', ['base'], v.o.silicon || '#4a4a4a']].map(([n, ids, c]) => ({ at: () => { const d = low[ids[0]]; if (d) return [cut[2], cut[1], d()]; const z = v.z(v.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
+  namesOf(cut) { const v = this.view, T = () => v.thick(), low = { nwell: () => T() * -.2, pwell: () => T() * -.21, base: () => T() * -.72 }; this.tags([...this.o.layers.filter(q => q[2] !== 'via' && v.L.index[q[1][0]] !== undefined), [v.L.index.pwell === undefined ? 'P-substrate' : 'Substrate', ['base'], v.o.silicon || '#4a4a4a']].map(([n, ids, c]) => ({ at: () => { const d = low[ids[0]]; if (d) return [cut[2], cut[1], d()]; const z = v.z(v.L.index[ids[0]]); return [cut[2], cut[1], (z[0] + z[1]) / 2]; }, html: `<i style="background:${c[0] === '#' ? c : PALETTE[c][0]}"></i>${n}`, cls: 'side' }))); }
   hideAll(list) { this.o.layers.forEach((q, i) => {  const b = this.root.querySelector(`[data-l="${i}"]`), on = !list.includes(i); if ((b.getAttribute('aria-pressed') === 'true') !== on) this.toggle(i, b); }); }
   toggle(i, b) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (!this.view) return; const off = [...this.root.querySelectorAll('[data-l][aria-pressed=false]')].flatMap(q => this.o.layers[q.dataset.l][1]); this.view.L.layers.forEach(([n], l) => { this.goal[l] = off.includes(n) ? 0 : 1; }); this.view.gridOn = off.includes('power') ? 0 : 1; this.draw(); /* a via needs both the metal above it and the vias button */ }
   // Two flat pictures of the whole chip: the wires for the far view, and what each spot does to light for the photo.

@@ -590,7 +590,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
   setLayers(u, flat, only) {                     // only: draw just the layers fading at this strength
     const n = 17, Z = new Float32Array(n * 4), C = new Float32Array(n * 4), plan = flat ? +!!this.paintPlan : this.cam.flat || 0, ink = this.o.ink || {}, tint = (name, c) => { const a = srgb(c), b = ink[name]; return b && plan ? srgb(b).map((v, i) => a[i] + (v - a[i]) * plan) : a; };
     this.L.layers.forEach((a, l) => { const [z0, z1] = flat ? [a[1], a[2]] : this.z(l), [c, m] = this.o.palette[a[0]] || ['#888888', 0], via = !flat && plan > .5 && VIA.test(a[0]), k = via ? -2 : plan > .5 ? this.outlined.indexOf(l) : this.slices.indexOf(l); const show = (flat && this.mapVis ? this.mapVis : this.vis)[l] && (flat || (only === undefined ? this.alpha[l] >= .999 : Math.abs(this.alpha[l] - only) < .001)); Z.set([z0, via ? this.z(l + 1)[1] + .015 : z1, show ? 1 : 0, k], l * 4); C.set([...tint(a[0], c), m], l * 4); }); // in the top view a via lies on the wire it joins, where layout tools draw it
-    if (this.deep() && !flat) Z[this.L.index.nwell * 4] = -this.deep(); Z.set([-this.thick(), -.05, this.o.slab && only === undefined ? 1 : 0, -1], 64); C.set([...tint('die', this.o.silicon || '#4a4a4a'), .35], 64);
+    if (this.deep() && !flat) for (const w of ['nwell', 'pwell']) if (this.L.index[w] !== undefined) Z[this.L.index[w] * 4] = -this.deep(); Z.set([-this.thick(), -.05, this.o.slab && only === undefined ? 1 : 0, -1], 64); C.set([...tint('die', this.o.silicon || '#4a4a4a'), .35], 64);
     this.cutTo(u, flat); this.gl.uniform4fv(u.uZ, Z); if (u.uCol) this.gl.uniform4fv(u.uCol, C);
   }
   setLight(u) {
@@ -651,8 +651,8 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     if (this.L.only === only) return; this.L.only = only; const gl = this.gl;
     for (const m of [this.wires, this.gates]) { for (const e of m.values()) { gl.deleteBuffer(e.b); gl.deleteVertexArray(e.vao); } m.clear(); } this.win = null; this.fresh = true; this.loads = (this.loads || 0) + 1;
   }
-  deep() { return this.cut && this.L.index.nwell !== undefined ? this.thick() * .26 * Math.min(1, this.lift * 4) : 0; } // a well reaches down into the silicon: with the layers apart you see it on the cut side
-  thick() { return this.cut ? Math.min(this.cut[2] - this.cut[0], this.cut[3] - this.cut[1]) * .13 : this.o.slab ?? 0; }
+  deep() { return this.cut && this.L.index.nwell !== undefined ? this.thick() * .45 * Math.min(1, this.lift * 4) : 0; } // a well reaches down into the silicon: with the layers apart you see it on the cut side
+  thick() { const c = this.cut, m = c && Math.min(c[2] - c[0], c[3] - c[1]); return c ? m * (m < 6 ? .13 : .065) : this.o.slab ?? 0; }
   drawShadow(vp) {
     const gl = this.gl, { p, u } = this.prog.plane, d = this.cut || this.o.die || [0, 0, this.W, this.H], h = this.thick(), m = Math.max(d[2] - d[0], d[3] - d[1]) * .9; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); this.setLight(u); gl.bindVertexArray(this.empty);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white); gl.uniform1i(u.uMap, 2); gl.uniform1f(u.uMapOn, 2); gl.uniform1f(u.uPlan, 0); gl.uniform1f(u.uFade, this.room * (1 - (this.cam.flat || 0))); gl.uniform4f(u.uDie, ...d); gl.uniform1f(u.uSoft, h * 1.25);

@@ -16,7 +16,7 @@ export class Boxes {                             // looks like a chip layout to 
   cellAt(x, y) { return this.parts.find(p => x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1) || null; }
 }
 
-const LAYERS = [['nwell', -.02, 0], ['ndiff', 0, .04], ['pdiff', 0, .04], ['poly', .05, .135], ['cont', .04, .37], ['m1', .37, .5], ['via1', .5, .62], ['m2', .62, .76], ['via2', .76, .88], ['m3', .88, 1.02], ['via3', 1.02, 1.14], ['m4', 1.14, 1.42], ['via4', 1.42, 1.71], ['m5', 1.71, 1.99]];
+const LAYERS = [['pwell', -.02, 0], ['nwell', -.02, 0], ['ndiff', 0, .04], ['pdiff', 0, .04], ['poly', .05, .135], ['cont', .04, .37], ['m1', .37, .5], ['via1', .5, .62], ['m2', .62, .76], ['via2', .76, .88], ['m3', .88, 1.02], ['via3', 1.02, 1.14], ['m4', 1.14, 1.42], ['via4', 1.42, 1.71], ['m5', 1.71, 1.99]];
 const ABOUT = {
   M1: ['M1, input transistor', '12 × 9.25 µm wide, 80 nm long, 849 µA, gm 9.09 mS'], M2: ['M2, input transistor', '12 × 9.25 µm wide, 80 nm long, 789 µA, gm 8.75 mS'],
   M3: ['M3, current mirror', '6.2 µm wide, 75 nm long, 849 µA, gm 3.40 mS'], M4: ['M4, current mirror, output side', '5.85 µm wide, 75 nm long, 790 µA, gm 3.17 mS'],
@@ -77,6 +77,7 @@ export function otaModel() {                     // everything in um. CX is the 
   // M3 and M4: M3 M4 M4 M3, in a well of their own, with dummies on both sides to keep them away from its edge
   const Q = 19.46, D = 10, quiet = until(D).map(() => off('vdd', 1.55, -1)), rail = until(D).map(() => 'vdd');
   const mirror = row(CX, Q, .075, 'pdiff', [...rail, ...[0, 1, 1, 0].flatMap(k => ['vdd', k ? 'out' : 'x']), 'vdd', ...rail], [...quiet, ...[0, 1, 1, 0].flatMap(k => { const g = k ? ['x', 1.4625, -1, 'M4'] : ['x', 1.55, -1, 'M3']; return [g, g]; }), ...quiet]), q0 = mirror.gate(D), q1 = mirror.gate(D + 7) + .075;
+  add('pwell', null, L0 - .14, 10.66, R0 + .14, 17.6); add('pwell', null, L0 - .14, 3.06, R0 + .14, 10.05); // the current source, and the input pair in its own well
   add('nwell', null, L0 - .3, 18.2, R0 + .3, 21.95); ring('ndiff', 'vdd', L0, 18.5, R0, 21.65, .32);
   for (const i of [...until(D), ...until(D).map(k => mirror.last - k)]) up('m1', 'vdd', mirror.strip(i), .1, i % 2 ? 18.82 : Q, i % 2 ? Q : 21.33);
   for (const s of both) for (const k of [0, 1, 2, 3, 4]) { const x = CX + s * (4.02 + k * .56); tap('ndiff', 'vdd', x - .15, 19.1, x + .15, 21.05); up('m1', 'vdd', x, .2, 18.82, 21.33); }
@@ -89,7 +90,7 @@ export function otaModel() {                     // everything in um. CX is the 
     const x = at(i); add('poly', null, x, lo, x + wide, hi); if (i && i < 24) { const a = ABOUT[i === 12 ? 'R1' : 'R2']; parts.push({ text: a[0], name: a[1], x0: x - .11, x1: x + wide + .11, y0: lo, y1: hi }); }
     ends[i].forEach((net, t) => { const y = t ? hi - end : lo; add('m1', net, x, y, ends[i + 1]?.[t] === net ? x + step : x + wide, y + end); contacts(net, x + .03, y + .03, x + wide - .03, y + end - .03); });
   }
-  const r0 = 17.5, r1 = at(24) + wide + .75; ring('pdiff', 'gnd', r0, 3.2, r1, 21.65, G); for (const y of [lo, hi - end]) { add('m1', 'gnd', r0 + G, y, at(0), y + end); add('m1', 'gnd', at(24) + wide, y, r1 - G, y + end); }
+  const r0 = 17.5, r1 = at(24) + wide + .75; ring('pdiff', 'gnd', r0, 3.2, r1, 21.65, G); add('pwell', null, r0 - .14, 3.06, r1 + .14, 21.79); for (const y of [lo, hi - end]) { add('m1', 'gnd', r0 + G, y, at(0), y + end); add('m1', 'gnd', at(24) + wide, y, r1 - G, y + end); }
   bundle('m2', 'r11', at(11), lo, at(13) + wide, lo + end); for (const i of [12, 23]) add('m1', 'fb', at(i), hi, at(i) + wide, 20.99); add('m1', 'in', at(12), 3.82, at(12) + wide, lo); add('m2', 'in', at(12) - .1, 3.82, at(12) + wide + .1, 4.1); add('m2', 'out', at(1), hi - end, at(1) + wide, hi);
 
   // Wires between the blocks, the same on both sides of the middle line
