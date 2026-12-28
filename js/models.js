@@ -63,12 +63,16 @@ export function otaModel() {                     // everything in um. CX is the 
   for (const s of both) for (const k of [0, 1, 2]) { const x = CX + s * (5.16 + k * .56); tap('pdiff', 'gnd', x - .15, 6.1, x + .15, 9.2); up('m1', 'gnd', x, .2, 9.2, 9.55); } // spare room goes to more ground contacts
   until(5).forEach(i => bundle('m2', i % 2 ? 'tail' : 'gnd', m5.x0, T + .41 + i * .92, m5.x1, T + .91 + i * .92));
 
-  // M1 and M2: 12 copies each, folded in two and laid out M1 M2 M2 M1, so any slope across the chip hits both the same
-  const P = 11.82, F = 4.625, order = until(24).map(i => [0, 1, 1, 0][i % 4]), idle = off('gnd', F, -1);
-  const pair = row(CX, P, .08, 'ndiff', ['gnd', 'gnd', ...order.flatMap(k => ['tail', k ? 'out' : 'x']), 'tail', 'gnd', 'gnd'], [idle, idle, ...order.flatMap(k => { const g = k ? ['fb', F, 1, 'M2'] : ['ref', F, -1, 'M1']; return [g, g]; }), idle, idle]);
-  const p0 = pair.gate(2), p1 = pair.gate(49) + .08; ring('pdiff', 'gnd', L0, 10.8, R0, 17.465, G); add('m1', 'ref', p0, P - .36, p1, P - .22); add('m1', 'fb', p0, P + F + .22, p1, P + F + .36);
-  for (const i of [0, 1, pair.last - 1, pair.last]) up('m1', 'gnd', pair.strip(i), .1, 11.16, 17.1);
-  ['tail', 'x', 'tail', 'out', 'tail'].forEach((net, i) => bundle('m2', net, p0 - .13, P + .37 + i * .86, p1 + .13, P + .81 + i * .86));
+  // M1 and M2: 12 copies each, folded in two and laid out M1 M2 M2 M1, so any slope across the chip hits both the same.
+  // In the schematic their bodies are tied to their sources, not to ground, so they sit in a well of their own:
+  // a ring on the tail net inside, and a ring of n-well on the supply around it, which joins the well of M3 and M4
+  const P = 11.82, F = 4.625, order = until(24).map(i => [0, 1, 1, 0][i % 4]), idle = off('tail', F, -1);
+  const pair = row(CX, P, .08, 'ndiff', ['tail', 'tail', ...order.flatMap(k => ['tail', k ? 'out' : 'x']), 'tail', 'tail', 'tail'], [idle, idle, ...order.flatMap(k => { const g = k ? ['fb', F, 1, 'M2'] : ['ref', F, -1, 'M1']; return [g, g]; }), idle, idle]);
+  const p0 = pair.gate(2), p1 = pair.gate(49) + .08; ring('pdiff', 'tail', L0, 10.8, R0, 17.465, G); add('m1', 'ref', p0, P - .36, p1, P - .22); add('m1', 'fb', p0, P + F + .22, p1, P + F + .36);
+  for (const i of [0, 1, pair.last - 1, pair.last]) up('m1', 'tail', pair.strip(i), .1, 11.16, 17.1);
+  for (const q of [[L0 - .72, 10.08, R0 + .72, 10.66], [L0 - .72, 17.6, R0 + .72, 18.2], [L0 - .72, 10.66, L0 - .14, 17.6], [R0 + .14, 10.66, R0 + .72, 17.6]]) add('nwell', null, ...q);
+  ring('ndiff', 'vdd', L0 - .58, 10.22, R0 + .58, 18.06, .3); for (const s of both) up('m1', 'vdd', CX + s * 5.5, .5, 18.06, 18.5);
+  ['tail', 'x', 'tail', 'out', 'tail'].forEach((net, i) => { const e = net === 'tail' ? .61 : .13; bundle('m2', net, p0 - e, P + .37 + i * .86, p1 + e, P + .81 + i * .86); });
 
   // M3 and M4: M3 M4 M4 M3, in a well of their own, with dummies on both sides to keep them away from its edge
   const Q = 19.46, D = 10, quiet = until(D).map(() => off('vdd', 1.55, -1)), rail = until(D).map(() => 'vdd');
@@ -95,7 +99,7 @@ export function otaModel() {                     // everything in um. CX is the 
   tall('m3', 'x', CX - 2.8, .46, P + 1.2, Q + .4); tall('m3', 'out', CX + 2.8, .46, P + 2.9, 22.97); bundle('m4', 'out', CX + 2.4, 21.95, W, 22.97); up('m3', 'out', at(1) + wide / 2, wide, hi - end, 22.97);
   add('m2', 'ref', 0, P - .42, p1, P - .16); add('m2', 'bias', 0, T - .42, m6.strip(3) + .3, T - .16); add('m2', 'fb', p0, P + F + .16, 16.88, P + F + .42); tall('m3', 'fb', 16.65, .46, P + F + .16, 20.99); add('m2', 'fb', 16.42, 20.73, at(23) + wide, 20.99); tall('m3', 'in', at(12) + wide / 2, .46, 0, 4.1);
   bundle('m5', 'gnd', 0, 1, W, 2.6); bundle('m5', 'vdd', 0, 23.4, W, 25);
-  ring('pdiff', 'gnd', 0, 0, W, H, .42); for (const s of both) { up('m1', 'gnd', CX + s * 5.5, .5, .42, 3.2); up('m1', 'gnd', CX + s * 5.5, .5, 9.91, 10.8); } add('m1', 'gnd', R0, 12, r0, 12.5); for (const y of [7, 15]) add('m1', 'gnd', r1, y, W - .42, y + .5);
+  ring('pdiff', 'gnd', 0, 0, W, H, .42); for (const s of both) { up('m1', 'gnd', CX + s * 5.5, .5, .42, 3.2); } add('m1', 'gnd', R0, 6.3, r0, 6.8); for (const y of [7, 15]) add('m1', 'gnd', r1, y, W - .42, y + .5);
 
   // Join wires of the same net wherever they cross
   for (const [low, via, high, s, p] of [['m1', 'via1', 'm2', .07, .15], ['m2', 'via2', 'm3', .07, .15], ['m3', 'via3', 'm4', .14, .28], ['m4', 'via4', 'm5', .14, .28]]) {

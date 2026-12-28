@@ -4,7 +4,7 @@
 
 ![An Pham, Digital VLSI](img/share.png)
 
-I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle. Focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished Layout.
+I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle, focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished layout.
 
 This repository is my website. You can turn the real layouts around in 3D, look at them straight from the top like in a layout tool or under a lamp like a finished chip, zoom from a whole chip down to one transistor, try each design in the browser, and play a game that runs on an FPGA.
 
@@ -14,7 +14,7 @@ This repository is my website. You can turn the real layouts around in 3D, look 
 |---|---|---|---|
 | [Game of Life accelerator](https://anxpham.github.io/portfolio/#game-of-life) | November to December 2026 | 1,024 cells that update on every clock tick, RTL to GDSII in SkyWater 130 nm | 100 MHz, +0.074 ns setup slack, DRC and LVS clean, 336 of 336 tests passed |
 | [45 nm register file](https://anxpham.github.io/portfolio/#register-file) | November to December 2026 | 13 words of 16 bits, two read ports and one write port, full-custom layout in FreePDK45 with Cadence Virtuoso | 1 GHz in post-layout simulation, 11,368 transistors, DRC and LVS clean |
-| [GCD accelerator](https://anxpham.github.io/portfolio/#gcd-accelerator) | October to November 2026 | 32-bit greatest common divisor unit behind an on-chip router and an 8-bit link, RTL to GDSII in SkyWater 130 nm | 23.6 times the estimated throughput of a RISC-V core in 1.6% of its area, +0.066 ns setup slack, LEC and LVS clean |
+| [GCD accelerator](https://anxpham.github.io/portfolio/#gcd-accelerator) | October to November 2026 | 32-bit greatest common divisor unit behind an on-chip router and an 8-bit link, RTL to GDSII in SkyWater 130 nm | 23.6 times the estimated throughput of a RISC-V core in 1.6% of its area, +0.066 ns setup slack, LEC, DRC and LVS clean |
 | [Pipelined processor](https://anxpham.github.io/portfolio/#pipelined-cpu) | March to June 2026 | Five-stage 64-bit ARM-style processor in SystemVerilog, with forwarding and branch flush | 9 of 9 test programs correct, 1.19 cycles per instruction when sorting |
 | [Clock generator](https://anxpham.github.io/portfolio/#clock-generator) | October to November 2026 | Tunable ring oscillator, gates to GDSII in SkyWater 130 nm | 256 settings, 4.479 ns to 294.4 ns |
 | [FPGA rhythm game](https://anxpham.github.io/portfolio/#rhythm-game) | March 2026 | A four-lane rhythm game built as a circuit in SystemVerilog, with no processor, on a DE1-SoC board | 306 flip-flops, under 1% of a Cyclone V, 112.8 MHz for a 50 MHz goal |
