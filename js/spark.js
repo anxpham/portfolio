@@ -1,9 +1,9 @@
 // spark.js: the wire beside the opening scroll. It is not there at the top of the page: it comes in with the first text, and its light is on the move from the start.
 // A spark runs along it as you scroll, past one via for each stop, and it stops at the last one, the projects.
-import { calm } from './viewer.js?v=74';
+import { calm } from './viewer.js?v=77';
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = (c, a) => `rgba(${c},${a})`;
-const INK = [23, 23, 23], PALE = [255, 255, 255], RUST = [154, 61, 6], EMBER = [236, 122, 48];
+const INK = [23, 23, 23], PALE = [255, 255, 255], RUST = [154, 61, 6], EMBER = [255, 255, 255]; // on the dark page the light is white
 
 // one wire: a path of straight pieces, the part already passed, and the spark at its end
 class Trace {
@@ -22,10 +22,10 @@ class Trace {
   draw(dt, to) {
     const g = this.g, low = innerWidth <= 760; this.at += (to - this.at) * (calm() ? 1 : 1 - Math.exp(-dt * 7)); const s = this.at, run = Math.min(1, Math.abs(s - this.was) / Math.max(dt, .001) / 260); this.speed = (this.speed || 0) + (run - (this.speed || 0)) * Math.min(1, dt * 6);
     for (const v of this.vias) if (this.was < v.s && s >= v.s) { v.hit = 1; this.burst(7, v.p, 46); } this.was = s;
-    const base = mix(INK, PALE, this.dark), hot = mix(RUST, EMBER, this.dark), core = mix(RUST, [255, 244, 232], this.dark), p = this.point(s); if (this.live && Math.random() < this.speed * dt * 16) this.burst(1, p, 40);
+    const base = mix(INK, PALE, this.dark), hot = mix(RUST, EMBER, this.dark), core = mix(RUST, [255, 255, 255], this.dark), p = this.point(s); if (this.live && Math.random() < this.speed * dt * 16) this.burst(1, p, 40);
     g.setTransform(this.d, 0, 0, this.d, 0, 0); g.clearRect(0, 0, this.w, this.h); g.lineJoin = 'round'; g.lineCap = 'butt';
     g.lineWidth = 1.5; g.strokeStyle = rgb(base, this.dark ? .32 : .2); this.line(0, this.all); g.lineWidth = 2; g.strokeStyle = rgb(hot, .85); if (s > .5) this.line(0, s);
-    for (const v of this.vias) { const on = s >= v.s - 1; v.hit = Math.max(0, (v.hit || 0) - dt * 1.6); if (v.hit) { g.strokeStyle = rgb(hot, v.hit * .6); g.lineWidth = 1.5; g.beginPath(); g.arc(...v.p, 4 + (1 - v.hit) * 13, 0, 6.283); g.stroke(); } g.fillStyle = on ? rgb(hot, 1) : rgb(mix([190, 190, 188], [150, 150, 148], this.dark), 1); g.beginPath(); g.arc(...v.p, low ? 3 : 3.6, 0, 6.283); g.fill(); }
+    for (const [i, v] of this.vias.entries()) { const on = s >= v.s - 1; v.big = (v.big || 0) + ((i === this.now ? 1 : 0) - (v.big || 0)) * (calm() ? 1 : 1 - Math.exp(-dt * 9)); v.hit = Math.max(0, (v.hit || 0) - dt * 1.6); if (v.hit) { g.strokeStyle = rgb(hot, v.hit * .6); g.lineWidth = 1.5; g.beginPath(); g.arc(...v.p, 4 + (1 - v.hit) * 13, 0, 6.283); g.stroke(); } g.fillStyle = on ? rgb(hot, 1) : rgb(mix([190, 190, 188], [150, 150, 148], this.dark), 1); g.beginPath(); g.arc(...v.p, (low ? 3 : 3.6) + v.big * (low ? 1.3 : 2), 0, 6.283); g.fill(); }
     if (this.live && s > 1) this.tail(s, (low ? 60 : 90) + 130 * this.speed, core, 2.6, .95);
     if (this.live) this.spot(p, (low ? 13 : 19) + 7 * this.speed, hot, core, 1);
     this.bits = this.bits.filter(b => (b.t += dt) < b.life); for (const b of this.bits) { const f = Math.exp(-dt * 3); b.u *= f; b.v = b.v * f + 46 * dt; b.x += b.u * dt; b.y += b.v * dt; g.fillStyle = rgb(core, .9 * (1 - b.t / b.life)); g.beginPath(); g.arc(b.x, b.y, 1.15, 0, 6.283); g.fill(); }
@@ -40,7 +40,7 @@ export function spark(flight) {
   const shape = () => {
     if (!stick.clientHeight || !next.clientWidth) return; // the front page is hidden behind a project
     const low = innerWidth <= 760, h2 = next.querySelector('h2'), o = next.getBoundingClientRect(), r = h2.getBoundingClientRect(), left = Math.round(r.left - o.left);
-    const room = !low && left >= 190, at = low ? 9 : room ? left - 56 : Math.round(left / 2), x = Math.min(at, 75), W = x + (low ? 24 : 75), H = stick.clientHeight, a = low ? 132 : 168, // in the empty margin left of the text; with enough room the names stand beside it
+    const room = !low && left >= 210, at = low ? 9 : room ? left - 56 : Math.round(left / 2), x = Math.min(at, 75), W = x + (low ? 24 : 75), H = stick.clientHeight, a = low ? 132 : 168, // in the empty margin left of the text; with enough room the names stand beside it
       b = H - (low ? 150 : 128), y = i => a + (b - a) * i / N, pts = [[x, a], [x, b]];
     one.shape(W, H, pts, STOPS.map((_, i) => [x, y(i)]));
     nav.style.left = at - x + 'px'; nav.style.width = W + 'px'; nav.style.setProperty('--x', x + 'px'); nav.classList.toggle('named', room); items.forEach((el, i) => { el.style.top = y(i) + 'px'; });
@@ -52,7 +52,8 @@ export function spark(flight) {
     if (!away && root.offsetParent !== null) {
       let i = 0; while (i < N && y > A[i + 1]) i++; const lo = A[i], hi = i < N ? A[i + 1] : end + innerHeight * .4, f = Math.max(0, Math.min(1, (y - lo) / Math.max(1, hi - lo))), from = i ? one.vias[i - 1].s : 0, to = i < N ? one.vias[i].s : one.all;
       const seen = Math.max(0, Math.min(1, (y - A[1]) / innerHeight / .16)); one.dark = 1; if (seen) one.draw(dt, from + (to - from) * f); else one.at = one.was = 0; nav.style.opacity = seen.toFixed(3); nav.style.visibility = seen ? 'visible' : 'hidden';
-      const near = Math.max(0, Math.min(N, Math.round(i + f) - 1)); if (near !== now) { now = near; items.forEach((el, n) => el.classList.toggle('on', n === near)); }
+      const near = Math.max(0, Math.min(N, Math.floor(i + f + .15) - 1)); if (near !== now) { now = one.now = near; // chosen from the moment the light arrives until it reaches the next one
+        items.forEach((el, n) => el.classList.toggle('on', n === near)); }
     }
   }; requestAnimationFrame(tick);
 }
