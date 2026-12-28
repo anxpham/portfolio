@@ -353,7 +353,7 @@ svg .halo{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--bg);st
 /* the line in the top bar slides to the section on screen */
 .top nav{position:relative;align-self:stretch;align-items:center}
 .here{position:absolute;left:0;bottom:-1px;width:0;height:3px;background:var(--accent);opacity:0;transition:transform .45s cubic-bezier(.3,.8,.3,1),width .45s cubic-bezier(.3,.8,.3,1),opacity .3s}
-.top nav a{transition:color .25s}.top:not(.over) nav a:not([aria-current],:hover){color:var(--soft)}
+.top.over.dark .here{background:#f08a48}.top nav a{transition:color .25s}.top:not(.over) nav a:not([aria-current],:hover){color:var(--soft)}
 section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 @media(prefers-reduced-motion:reduce){.here{transition:none!important}}
 /* the short line under the name in the top bar */
@@ -458,3 +458,4 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .wire.dark button,.wire.dark a{color:#f1f1ef}.wire.dark.named span{text-shadow:0 0 6px #000000,0 0 14px #000000}.wire.named .on span,.wire.named a span,.wire :hover>span,.wire :focus-visible>span{opacity:1}.wire :hover>span{color:var(--accent)}.wire.dark :hover>span{color:#f08a48}
 @media(max-width:760px){.wire button,.wire a{left:0;width:20px}.wire span{display:none}}@media(max-height:540px){.live .stick .wire{display:none}}
 .viewer .tags .who{position:static;background:none;padding:0;display:flex;align-items:center;gap:8px;font-size:16px}.viewer .tags .who i{width:13px;height:13px;border-radius:2px}.viewer .tags small{display:block;font-size:13.5px;color:#4a4a4a;margin-top:1px}
+@media(min-width:761px) and (max-width:870px){.top nav{gap:14px}.top .wrap{gap:6px 16px}}

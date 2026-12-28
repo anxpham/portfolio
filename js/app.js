@@ -1,5 +1,5 @@
 // app.js: decides which page is showing and starts the 3D views when they are needed.
-import { Flight } from './home.js?v=57';
+import { Flight } from './home.js?v=59';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const top = $('.top'), home = $('#home'), pages = $$('.page'), title = document.title; let flight = null, open = null, back = 0;
@@ -9,7 +9,7 @@ const gl = (() => { try { const c = document.createElement('canvas').getContext(
 const links = $$('.top nav a'), line = $('.here'), stops = links.map(a => document.getElementById(a.hash.slice(1))), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let aimed = null, heading = null, trip = 0, marked;                // aimed: the section just clicked, kept until the visitor scrolls
 function mark() {
-  let on = heading || (open ? stops[0] : aimed); if (!on) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
+  let on = heading || (open ? $('#projects') : aimed); if (!on) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (on === stops[0] && scrollY > innerHeight * .36) on = null; /* the zoom into the chip belongs to no link */ if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
   const a = links[stops.indexOf(on)], key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
   links.forEach(l => { if (l === a) l.setAttribute('aria-current', open ? 'true' : 'location'); else l.removeAttribute('aria-current'); });
   if (a?.offsetWidth) { line.style.transition = was ? '' : 'opacity .3s'; line.style.width = a.offsetWidth + 'px'; line.style.transform = `translateX(${a.offsetLeft}px)`; } line.style.opacity = a?.offsetWidth ? 1 : 0;
@@ -17,7 +17,7 @@ function mark() {
 const spot = el => el.id === 'top' ? 0 : Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - parseFloat(getComputedStyle(el).scrollMarginTop)));
 const settle = () => { if (flight?.view) { flight.follow(); flight.k = flight.goal; flight.dirty = true; } };
 async function glide(el) {
-  const me = ++trip, still = () => me === trip; aimed = el.id === 'top' ? null : el; mark(); let to = spot(el);
+  const me = ++trip, still = () => me === trip; aimed = el; mark(); let to = spot(el);
   if (calm()) { scrollTo(0, to); return; }
   // a long way, such as past the whole chip: fade out, skip most of it, and glide in over the last stretch
   if (Math.abs(to - scrollY) > innerHeight * 3.2) {
@@ -29,7 +29,7 @@ async function glide(el) {
 }
 for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, () => { trip++; aimed = null; }, { passive: true }); // the visitor takes over
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#"]'); if (!a || open || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const el = document.getElementById(a.hash.slice(1)); if (el?.id !== 'top' && !stops.includes(el)) return;
+  const a = e.target.closest('a[href^="#"]'); if (!a || open || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const el = document.getElementById(a.hash.slice(1)); if (!stops.includes(el)) return;
   e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash); el.tabIndex = -1; el.focus({ preventScroll: true }); glide(el);
 });
 addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); document.fonts?.ready.then(mark);
@@ -42,7 +42,7 @@ function show(first) {
     if (!open && page) back = scrollY;
     if (open) { open.hidden = true; open.close?.(); }
     home.hidden = !!page; document.documentElement.classList.remove('deep'); if (flight) flight.paused = !!page;
-    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=57').then(m => { if (open === page) { page.sides = () => sides(page); page.close = m.open(page, gl); sides(page); } }); }
+    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; import('./projects.js?v=59').then(m => { if (open === page) { page.sides = () => sides(page); page.close = m.open(page, gl); sides(page); } }); }
     else { document.title = title; if (!flight && gl) startFlight(); }
     // keyboard and screen reader users continue from the new page's title, or from the card they came from
     const at = first ? null : page ? $('h1', page) : open && $(`.job[href="#${open.id}"]`); if (page) $('h1', page).tabIndex = -1; at?.focus({ preventScroll: true });
