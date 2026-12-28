@@ -264,10 +264,10 @@ void main(){                              // red, green: lines along x, wide and
 }`;
 const FS_PHOTO = `#version 300 es
 precision highp float;
-in vec3 vP; in vec2 vUV; uniform sampler2D uAttr, uSpec; uniform vec4 uCore; uniform vec3 uLamp, uLook, uSide[2]; uniform float uFade; uniform float uSpan; out vec4 o;
+in vec3 vP; in vec2 vUV; uniform sampler2D uAttr, uSpec; uniform vec4 uCore; uniform vec3 uLamp, uLook, uSide[2], uPitch; /* um from one line to the next: wide and fine lines along x, lines along y */ uniform float uFade; uniform float uSpan; out vec4 o;
 vec3 split(float path){ return texture(uSpec, vec2(path / 3., .5)).rgb; }
 vec3 bend(vec4 m, vec2 s){                // the colours that fine lines throw, for the light of one lamp
-  vec2 w = exp(-s.yx * s.yx); vec3 c = 4.0 * ((m.r * split(.68 * abs(s.y)) + m.g * split(.42 * abs(s.y))) * w.y + m.b * split(.46 * abs(s.x)) * w.x); return mix(vec3(dot(c, vec3(.30, .55, .15))), c, .80);
+  vec2 w = exp(-s.yx * s.yx); vec3 c = 4.0 * ((m.r * split(uPitch.x * abs(s.y)) + m.g * split(uPitch.y * abs(s.y))) * w.y + m.b * split(uPitch.z * abs(s.x)) * w.x); return mix(vec3(dot(c, vec3(.30, .55, .15))), c, .80);
 }
 void main(){
   vec2 q = (vP.xy - uCore.xy) / (uCore.zw - uCore.xy), e = min(vP.xy - uCore.xy, uCore.zw - vP.xy); float in_ = min(e.x, e.y);
@@ -542,7 +542,7 @@ export class ChipView {
     const gone = () => { if (this.loads === loads && !this.lost) return false; clean(); gl.deleteTexture(map); return true; };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = i * w, y = j * w, tiles = this.tilesIn(x - 20, y - 20, x + w, y + w);
-      const es = []; for (const t of tiles) { this.budget = 1e9; es.push([t, this.tileOf('wires', t)]); if (es.length % 4 === 0) { yield (j * n + i) / (n * n); if (gone()) return false; } }
+      const es = []; for (const t of tiles) { this.budget = 1e9; es.push([t, this.tileOf('wires', t)]); if (photo && !this.map) es.push([t, this.tileOf('gates', t)]); if (es.length % 4 === 0) { yield (j * n + i) / (n * n); if (gone()) return false; } }
       gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, B, B); gl.clearColor(...(photo ? [0, .025, .045, .17] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
       const { p, u } = photo ? this.attr ??= this.build(VS_BOX, FS_ATTR) : this.flat ??= this.build(VS_BOX, `#version 300 es
 precision highp float; in vec3 vP; in float vL; uniform vec4 uCol[17]; uniform vec4 uZ[17]; uniform float uPlan; out vec4 o;
@@ -563,7 +563,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, FS_PHOTO), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
     if (!this.spec) { this.spec = this.tex(512, 1, gl.RGBA8, gl.RGBA); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, 1, gl.RGBA, gl.UNSIGNED_BYTE, spectrum()); }
     gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform4f(u.uRect, ...d); gl.uniform1f(u.uPz, 0); gl.uniform4f(u.uCore, 0, 0, this.W, this.H); gl.uniform1f(u.uSpan, S);
-    gl.uniform3f(u.uLamp, ...this.lamp); gl.uniform3f(u.uLook, ...this.eye); { const e = this.eye, t = .6 * S / Math.max(e[2], S * .3), X = this.W / 2 + (this.W / 2 - e[0]) * t, Y = this.H / 2 + (this.H / 2 - e[1]) * t; gl.uniform3fv(u.uSide, [X + S * .1, Y + S * 1.02, S * .6, X - S * 1.15, Y - S * .1, S * .6]); } gl.uniform1f(u.uFade, this.mix);
+    gl.uniform3f(u.uPitch, ...(this.o.pitch || [.68, .42, .46])); gl.uniform3f(u.uLamp, ...this.lamp); gl.uniform3f(u.uLook, ...this.eye); { const e = this.eye, t = .6 * S / Math.max(e[2], S * .3), X = this.W / 2 + (this.W / 2 - e[0]) * t, Y = this.H / 2 + (this.H / 2 - e[1]) * t; gl.uniform3fv(u.uSide, [X + S * .1, Y + S * 1.02, S * .6, X - S * 1.15, Y - S * .1, S * .6]); } gl.uniform1f(u.uFade, this.mix);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shot); gl.uniform1i(u.uAttr, 2); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.spec); gl.uniform1i(u.uSpec, 3); gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(this.empty); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
@@ -591,7 +591,7 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     this.slices.forEach((l, k) => { const [a, b] = this.z(l); S.set([a, b, this.usesMap() && !this.topSet.has(l) ? 0 : this.vis[l] * this.alpha[l]], k * 4); });
     const O = new Float32Array(32); this.slices.concat(this.outlined.slice(this.slices.length)).slice(0, 8).forEach((l, k) => { const h = this.holes?.[l]; O.set(h ? [(h[0] + h[2]) / 2, (h[1] + h[3]) / 2, (h[2] - h[0]) / 2, (h[3] - h[1]) / 2] : [1e5, 1e5, 0, 0], k * 4); }); gl.uniform4fv(u.uHole, O);
     gl.uniform4fv(u.uSlice, S); gl.uniform4f(u.uWin, w.x, w.y, 1 / w.S, 1 / w.S); gl.uniform1f(u.uTexel, w.texel); gl.uniform3fv(u.uEye, this.eye); gl.uniform3fv(u.uSun, norm([-.55, .42, 1.05]));
-    const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.glowAmt); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#1f1f1f'));
+    const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.mix > .5 && !this.o.lightsOver ? 0 : this.glowAmt); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#1f1f1f'));
     gl.uniform4f(u.uFog, ...this.bg, .22 / this.dist); gl.uniform1f(u.uRoom, this.room); gl.uniform1f(u.uDim, this.dim);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.cov); gl.uniform1i(u.uCov, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.glowTex); gl.uniform1i(u.uGlow, 1); gl.activeTexture(gl.TEXTURE0);
   }

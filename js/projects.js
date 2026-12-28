@@ -1,12 +1,12 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm, small, PHOTO } from './viewer.js?v=61';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=61';
-import WORD_WIRES from './wires-rf.js?v=61';
-import STORE_WIRES from './wires-store.js?v=61';
-import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=61';
-import LIFE_WIRES from './wires-life.js?v=61';
-import { otaModel } from './models.js?v=61';
-import { schematic } from './rtl.js?v=61';
+import { Explorer, calm, small, PHOTO, PHOTO45 } from './viewer.js?v=64';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=64';
+import WORD_WIRES from './wires-rf.js?v=64';
+import STORE_WIRES from './wires-store.js?v=64';
+import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=64';
+import LIFE_WIRES from './wires-life.js?v=64';
+import { otaModel } from './models.js?v=64';
+import { schematic } from './rtl.js?v=64';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Vias', ['via4', 'via3', 'via2', 'via', 'mcon', 'licon'], 'via'], ['Transistor gates', ['poly'], 'poly'], ['Silicon', ['diff', 'tap', 'nwell'], 'diff'], ['Power grid', ['power'], 'grid']];
@@ -74,7 +74,7 @@ const PAGES = {
     const paint = () => { ports.forEach((p, i) => { const v = mem[+pick[i].value]; $('.big', p).textContent = fmt(v); $('.bits16', p).innerHTML = until(16).map(b => `<i class="${v >> (15 - b) & 1 ? 'on' : ''}"></i>`).join(''); }); if (rf) { rf.mem = mem; const m = [[+pick[0].value, MINT], [+pick[1].value, BLUE]]; if (flash !== null) m.push([flash, GOLD]); rf.mark(part === 'dec' ? [[+form.w.value, GOLD]] : part && part !== 'mux' ? [] : m, part === 'mux' ? [5.2, 97.4] : part === 'dec' ? [0, 1.8] : null); ex.draw(); } };
     form.onsubmit = e => { e.preventDefault(); const w = +form.w.value, v = Math.max(0, Math.min(65535, Math.round(+form.v.value || 0))); form.v.value = v; mem[w] = v; flash = w; paint(); setTimeout(() => { flash = null; paint(); }, 900); };
     form.onclick = e => { const a = e.target.dataset.a; if (!a) return; until(13).forEach(i => { mem[i] = a === 'any' ? Math.floor(Math.random() * 65536) : a === 'none' ? 0 : DRAW[a][i]; }); paint(); }; [...pick, form.w].forEach(s => { s.onchange = paint; });
-    ex = explore({ id: 'rf', size: ['Whole memory', '97.2 × 56.2 µm'], label: 'The register file in 3D.', poster: 'img/rf.webp?v=37', url: 'data/rf.txt', bytes: 15412, extra: 'data/rf.json', min: .5, layers: FREE, view: { slab: 5, silicon: '#4a4a4a', die: [-1, -1, 98.4, 57.3] },
+    ex = explore({ id: 'rf', size: ['Whole memory', '97.2 × 56.2 µm'], label: 'The register file in 3D.', poster: 'img/rf.webp?v=37', url: 'data/rf.txt', bytes: 15412, extra: 'data/rf.json', photo: PHOTO45, min: .5, layers: FREE, view: { pitch: [.28, .14, .28], slab: 5, silicon: '#4a4a4a', die: [-1, -1, 98.4, 57.3] },
       spots: [{ name: 'Whole memory', cam: { x: 48.7, y: 22, width: 122, h: 83, az: -26, el: 46, sy: .06 } },
         { name: 'The parts', cam: { x: 48.7, y: 24, width: 118, h: 74, az: -14, el: 58 }, part: 'map', tags: [{ at: [6, 57.5, 2], html: '<b>Write decoder</b>, blue' }, { at: [45, 57.5, 2], html: '<b>Storage bits</b>, green' }, { at: [84, 57.5, 2], html: '<b>Read muxes</b>, gold' }] },
         { name: 'One bit', cam: { x: 45.2, y: 28.5, width: 8, h: 6.1, az: -30, el: 46 }, part: 'bit', only: { cells: /^RF_BIT$/, rects: [[43.29, 26.6, 3.78, 4.44]] }, cut: [43.29, 26.58, 47.07, 31.06], tags: [{ at: [44, 31.2, 1], html: '<b>Write switch</b>, 3 NAND gates' }, { at: [46.3, 28.4, 1.1], html: '<b>Flip-flop</b>' }] },
@@ -112,7 +112,7 @@ const PAGES = {
     load(7979, 790);
     ex = explore({ id: 'gcd', size: ['Whole die', '500 × 500 µm'], label: 'The GCD chip in 3D.', poster: 'img/gcd.webp', url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, photo: PHOTO, min: .8, layers: SKY, view: { slab: 30, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 745, h: 632, az: -32, el: 46, sy: .07 } }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 231.8, h: 158.6, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
-      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=61').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { chip = new GcdOnChip(x.view, d); x.o.spots[1].only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=64').then(m => { x.o.spots[1].only.wires = m.default; if (x.part === x.o.spots[1]) { x.view.L.only = null; x.view.show(x.o.spots[1].only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     bars($('[data-chart=gcdcycles]', page), RUNS.map(r => [`${fmt(r[0])} and ${fmt(r[1])}`, [[gcdSteps(r[0], r[1]).length - 1, '', undefined], [r[2], 'm']]]), 169);
   },
@@ -137,13 +137,13 @@ const PAGES = {
   // ============================================================ FPGA rhythm game
   'rhythm-game'({ page, demo, explore, bye }) {
     let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); const view = $('[data-view]', page);
-    import('./rhythm.js?v=61').then(m => {
+    import('./rhythm.js?v=64').then(m => {
       if (gone) return; const game = m.rhythm(demo, bye, calm);
       // the 3D window starts when it comes near
       const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); inside(game); }, { rootMargin: '700px 0px' }); io.observe(view); bye(() => io.disconnect());
     });
     async function inside(game) {
-      const [F, D] = await Promise.all([import('./fpga.js?v=61'), json('data/fpga.json')]); if (gone) return;
+      const [F, D] = await Promise.all([import('./fpga.js?v=64'), json('data/fpga.json')]); if (gone) return;
       const model = F.build(D), all = small(); let lights, mini, last = 0;
       const label = (g, what, at) => ({ at, html: `<span class="who"><i style="background:${F.GROUPS[g].color}"></i><b>${F.GROUPS[g].name}</b></span>${all ? '' : `<small>${what}</small>`}` }), [W, H] = model.size, part = g => F.GROUPS[g].parts;
       explore({ id: 'fpga', size: ['The whole game', 'under 1% of the FPGA'], ruler: false, label: 'The rhythm game inside the FPGA, in 3D.', poster: 'img/rhythm.webp?v=37', layout: model, min: 9, layers: F.LAYERS, nameAt: .9, name: (x, p) => x.view.cam.width < 300 ? model.cellAt(...p) : null, view: { ...F.VIEW, die: [-3, -3, W + 3, H + 3] },
@@ -163,7 +163,7 @@ const PAGES = {
     }
   },
   // ============================================================ plant monitor
-  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=61').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
+  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=64').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {
     demo.innerHTML = `<div class="wrap clkpanel"><div class="stackx"><h2>Make the ring longer</h2><div class="acts" role="group" aria-label="Inverters to add">${[2, 4, 8, 16].map((n, i) => `<button type="button" aria-pressed="false" data-b="${i}">Add ${n}</button>`).join('')}</div><p>The light is the signal going round the ring, slowed down more than 500 million times.</p></div>
@@ -174,7 +174,7 @@ const PAGES = {
       chart.innerHTML = svg(W, 322, 'Clock period for each of the 16 settings, from 4.479 ns to 9.814 ns in even steps.', [0, 5, 10].map(v => `<path d="M30 ${Y(v)}H${W}" stroke="var(--line)"/>` + text(22, Y(v) + 5, v, 'end')).join('') + text(0, -8, 'ns per cycle') + until(16).map(i => { const v = T[i] / 1000, on = i === code; return `<g data-c="${i}" style="cursor:pointer"><rect x="${X(i)}" y="0" width="${d}" height="280" fill="transparent"/><rect x="${X(i) + g / 2}" y="${Y(v)}" width="${d - g}" height="${250 - Y(v)}" rx="1" fill="${on ? 'var(--second)' : 'var(--accent)'}"/>${on || i === 0 || i === 15 ? text(X(i) + d / 2, Y(v) - 8, tiny ? v.toFixed(1) : v.toFixed(2), 'middle', 'class="halo"') : ''}${tiny && i % 3 ? '' : text(X(i) + d / 2, 270, i, 'middle')}</g>`; }).join('') + text(36 + 8 * d, 294, 'Setting', 'middle'), 22); };
     demo.onclick = e => { const i = e.target.closest('[data-b]')?.dataset.b; if (i !== undefined) { code ^= 1 << i; paint(); } }; chart.onclick = e => { const i = e.target.closest('[data-c]')?.dataset.c; if (i !== undefined) { code = +i; paint(); } };
     json('data/clkperiods.json').then(p => { T = p; redraw = fit(chart, draw, bye); paint(); });
-    ex = explore({ id: 'clk', size: ['Whole block', '100 × 100 µm'], label: 'The clock generator in 3D.', poster: 'img/clk.webp?v=37', url: 'data/clkgen.txt', bytes: 13796, extra: 'data/clkgen.json', min: .8, layers: SKY, view: { slab: 8, silicon: '#4a4a4a', die: [-1, -1, 101, 101] },
+    ex = explore({ id: 'clk', size: ['Whole block', '100 × 100 µm'], label: 'The clock generator in 3D.', poster: 'img/clk.webp?v=37', url: 'data/clkgen.txt', bytes: 13796, extra: 'data/clkgen.json', photo: PHOTO, min: .8, layers: SKY, view: { slab: 8, silicon: '#4a4a4a', die: [-1, -1, 101, 101] },
       spots: [{ name: 'The ring', cam: { x: 87, y: 19, width: 46, h: 43, az: -30, el: 50 }, hide: [0, 1, 2] }, { name: 'Whole block', cam: { x: 50, y: 42, width: 148, h: 125, az: -30, el: 46, sy: .06 } }, { name: 'One inverter', cam: { x: 94.07, y: 4.1, width: 6.4, h: 5.2, az: -28, el: 42 }, only: { cells: /^clkinv/, rects: [[93.38, 2.72, 1.38, 2.72]] }, cut: [93.3, 2.6, 94.84, 5.56], tags: [{ at: [94.07, 5.5, 1.75], html: '<b>Power</b>' }, { at: [94.82, 2.55, .75], html: '<b>GND</b>' }, { at: [93.5, 3.5, .95], html: '<b>In</b>' }, { at: [94.06, 4.55, 1.1], html: '<b>Out</b>' }] }, { name: 'Layers apart', cam: { x: 85, y: 16, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [70, 0, 100, 32], where: ['circuit', 100, 100] }],
       ready(x, d) { ring = new Ring(x.view, d); ring.set(code); const mid = r => [r[0] + r[2] / 2, r[1] + r[3], 2.4]; x.o.spots[0].tags = [{ at: mid(d.ring[0][0]), html: 'Start' }, ...d.ring.slice(13).map(q => ({ at: mid(q[0]), html: 'Added by the tool' }))]; x.tags(x.o.spots[0].tags); x.cutTags = true; x.live = dt => { const w = x.view.cam.width, l = x.view.lines.ring; l.hidden = w < 12 || x.lift > .2; return ring.settle(calm() ? dt * .25 : dt); }; } });
     paint();

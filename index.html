@@ -22,15 +22,15 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=61">
+<link rel="stylesheet" href="style.css?v=64">
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=61"></script>
-<link rel="modulepreload" href="js/home.js?v=61">
-<link rel="modulepreload" href="js/chip.js?v=61">
-<link rel="modulepreload" href="js/viewer.js?v=61">
-<link rel="modulepreload" href="js/models.js?v=61">
-<link rel="modulepreload" href="js/live.js?v=61">
-<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=61";document.head.append(l)}</script>
+<script type="module" src="js/app.js?v=64"></script>
+<link rel="modulepreload" href="js/home.js?v=64">
+<link rel="modulepreload" href="js/chip.js?v=64">
+<link rel="modulepreload" href="js/viewer.js?v=64">
+<link rel="modulepreload" href="js/models.js?v=64">
+<link rel="modulepreload" href="js/live.js?v=64">
+<script>/* a link to a project opens that project, without showing the front page first */if(/^#(game-of-life|register-file|gcd-accelerator|pipelined-cpu|clock-generator|rhythm-game|plant-monitor|amplifier)$/.test(location.hash)){document.documentElement.classList.add("deep");const l=document.createElement("link");l.rel="modulepreload";l.href="js/projects.js?v=64";document.head.append(l)}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 </head>
 <body>
@@ -78,14 +78,17 @@
       <h2>This chip is playing the Game of Life</h2>
       <p>Two of us designed it. This is the real layout, drawn from the file a factory would receive. Each light is one of its 1,024 cells, and they all update on the same clock tick.</p>
       <p class="fine">The green board is the same game, unfolded. Nobody told the placement software that the cells form a grid, but it kept the rows in order and folded each one back on itself. The game itself runs in your browser.</p>
+      <a class="explore" href="#game-of-life">Explore this project</a>
     </div></div>
     <div class="chapter"><div class="wrap">
       <h2>One cell takes 17 small circuits</h2>
       <p>Sixteen gates count the eight neighbors and decide who lives. One flip-flop remembers the answer until the next tick: 1 for alive, 0 for dead. Together they use 248 transistors.</p>
+      <a class="explore" href="#game-of-life">Explore this project</a>
     </div></div>
     <div class="chapter"><div class="wrap">
       <h2>One transistor switches the current</h2>
       <p>Wherever a red line crosses green silicon, there is a transistor. The line is the gate, 0.15 µm wide, about 500 times thinner than a hair. This chip has 461,199 of them.</p>
+      <a class="explore" href="#game-of-life">Explore this project</a>
     </div></div>
   </div>
 </section>
