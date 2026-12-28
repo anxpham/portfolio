@@ -1,8 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=50';
-import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=50';
-import { Life, LifeOnChip } from './live.js?v=50';
-import { spark } from './spark.js?v=50';
+import { loadChip, hex, smooth } from './chip.js?v=52';
+import { makeView, spread, flight, scaleBar, small, calm } from './viewer.js?v=52';
+import { Life, LifeOnChip } from './live.js?v=52';
+import { spark } from './spark.js?v=52';
+import { Edges } from './edges.js?v=52';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -11,12 +12,12 @@ const mix = (a, b, t) => a + (b - a) * t;
 const CUTS = [
   [/met5|via4/, 2.50, 2.88, [203.2, 577], [166, 548, 240, 600]], [/met4|via3/, 2.55, 2.92, [203.2, 577], [173, 554, 233, 595.5]], [/met3|via2/, 2.60, 2.95, [203.2, 577], [178.5, 559, 227.5, 592]],
   [/met2|^via$/, 2.66, 2.98, [203.2, 577], [183, 564.5, 223, 589.3]], [/met1|mcon/, 3.20, 3.66, [203.1, 575], [197.6, 570.8, 208.4, 577.6]], [/li1|licon/, 4.20, 4.70, [206, 574.4], [204.4, 572.8, 206.95, 575.25]]];
-const WHITE = [.93, 1, .97], MINT = [.45, 1, .80], GOLD = [1, .78, .36];
+const WHITE = [255, 250, 242], MINT = [96, 255, 190], GOLD = [255, 205, 100];
 
 export class Flight {
   constructor(root) {
     this.root = root; this.cv = root.querySelector('canvas'); this.parts = [...root.querySelectorAll('.story > *')]; this.marks = [...root.querySelectorAll('.mark')].map(el => ({ el, k: +el.dataset.k, at: el.dataset.at.split(',').map(Number) }));
-    this.jump = root.querySelector('.jump'); this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.turn = 0; this.playing = !calm(); this.clock = 0;
+    this.jump = root.querySelector('.jump'); this.cue = root.querySelector('.cue'); this.stick = root.querySelector('.stick'); this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.turn = 0; this.playing = !calm(); this.clock = 0;
     root.classList.add('live'); this.measure();
     addEventListener('resize', () => this.measure()); addEventListener('scroll', () => this.follow(), { passive: true });
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
@@ -32,8 +33,8 @@ export class Flight {
       const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
       const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, onLost: () => this.still() });
       this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
-      const f = places.one; this.cell = v.setQuads('cell', [...f.gates.map(g => box(g.slice(1), WHITE)), box(f.flop, MINT)], 1);
-      this.gate = v.setQuads('gate', [box([205.945, 574.155, .15, .65], GOLD, .285)], 1); function box(r, color, z = 1.9) { return { x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, w: r[2], h: r[3], z, color, a: 0 }; }
+      const f = places.one, frame = (r, z, color, dim) => ({ c: [[r[0], r[1], z], [r[0] + r[2], r[1], z], [r[0] + r[2], r[1] + r[3], z], [r[0], r[1] + r[3], z]], color, dim });
+      this.edges = new Edges(this.stick, this.cv); this.cell = [...f.gates.map(q => frame(q.slice(1), 1.5, WHITE, .66)), frame(f.flop, 1.5, MINT, .66)]; this.gate = [frame([205.945, 574.155, .15, .65], .285, GOLD, .24)]; // the 17 circuits of one cell, and the gate of one transistor
       this.cuts = layout.layers.map(([n]) => CUTS.findIndex(c => c[0].test(n)));
       for (let g = 0; g < 18; g++) this.life.step();
       await spread(v.bakeMap(small() ? 2048 : 4096), p => { bar.style.width = 60 + p * 40 + '%'; });
@@ -53,6 +54,7 @@ export class Flight {
   follow() {
     const y = scrollY - this.top, a = this.anchor, p = this.path; let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
     const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
+    const at = y / innerHeight; this.cue.style.opacity = (smooth(this.low ? .60 : .40, this.low ? .70 : .54, at) * (1 - smooth(this.low ? .84 : .74, this.low ? .96 : .86, at))).toFixed(3); // gone before the first text comes in
     this.goal = calm() ? (t < .5 ? k : next) : k + (next - k) * [() => smooth(.02, .96, t), () => smooth(.04, 1, t), () => smooth(.2, .86, t), () => Math.max(0, Math.min(1, (t - .14) / .76))][i]();
   }
   poses() {
@@ -79,24 +81,28 @@ export class Flight {
     const paper = getComputedStyle(document.documentElement).getPropertyValue('--room').trim() || '#ffffff', a = hex(paper), b = hex(NIGHT), d = smooth(.12, .62, k), lum = a[0] * .3 + a[1] * .6 + a[2] * .1;
     v.bg = a.map((c, n) => mix(c, b[n], d)); v.room = lum; v.edge = d; this.dark = d > .5 || lum < .5;
     const open = CUTS.map(([, from, to, c, r]) => { const s = smooth(from, to, k); return s > 0 ? r.map((q, n) => mix(c[n & 1], q, s)) : null; }); v.holes = k > 2.4 ? this.cuts.map(g => open[g] || null) : null;
-    v.dim = 1 - .45 * smooth(2.80, 2.97, k) * (1 - smooth(3.12, 3.5, k));
+    v.dim = 1;
     const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9;
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
-    const c = this.cell.data, n = c.length / 9, on = smooth(2.72, 2.95, k), live = this.life.now[22 * 32 + 23]; for (let q = 0; q < n; q++) c[q * 9 + 7] = q === n - 1 ? on * (1 - smooth(4.1, 4.4, k)) : on * .8 * (1 - smooth(3.1, 3.4, k)); this.cell.hidden = on <= 0; this.cell.through = true; if (on) v.touchQuads('cell');
-    const g = smooth(4.72, 4.95, k); this.gate.data[7] = g; this.gate.hidden = !g; this.gate.through = true; if (g) v.touchQuads('gate');
+    const live = this.life.now[22 * 32 + 23];
     this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); const p = 1 - smooth(2.02, 2.46, k); this.panel.style.setProperty('--play', p.toFixed(3)); this.panel.classList.toggle('off', p < .02); this.panel.inert = p < .5; // the game buttons fade out while the board folds away
     this.onroom?.(this.dark);
     return live;
   }
+  // the circuits in question, with sparks along their edges
+  light(dt) {
+    if (!this.edges || !this.view.VP) return; const k = this.k, v = this.view, set = (list, on) => on > .004 ? list.map(f => ({ ...f, on, p: f.c.map(q => v.project(...q)) })) : [];
+    this.edges.draw(dt, [...set(this.cell, smooth(2.70, 2.95, k) * (1 - smooth(3.05, 3.35, k))), ...set(this.gate, smooth(4.72, 4.96, k))]);
+  }
   label() {
     const v = this.view, w = this.cv.clientWidth, h = this.cv.clientHeight;
-    for (const m of this.marks) { const show = Math.abs(this.k - m.k) < .16 && this.root.classList.contains('ready'); m.el.classList.toggle('show', show); if (show) { const p = v.project(...m.at); m.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translateY(-50%)`; const left = (m.el.dataset.side === 'left' && p[0] > 190) || p[0] > w - 170; m.el.classList.toggle('left', left); if (left) m.el.style.transform += ' translateX(-100%)'; if (p[1] < 0 || p[1] > h) m.el.classList.remove('show'); } }
+    for (const m of this.marks) { const show = Math.abs(this.k - m.k) < .16 && this.root.classList.contains('ready'); m.el.classList.toggle('show', show); if (show) { const p = v.project(...m.at); m.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translateY(-50%)`; const text = this.low ? 0 : this.parts[m.k === 3 ? 2 : 3].querySelector('p').getBoundingClientRect().right, left = (m.el.dataset.side === 'left' && p[0] - 60 - m.el.offsetWidth > Math.max(130, text)) || p[0] > w - 170; m.el.classList.toggle('left', left); if (left) m.el.style.transform += ' translateX(-100%)'; if (p[1] < 0 || p[1] > h) m.el.classList.remove('show'); } }
   }
   loop() {
     let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr;
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now; if (!this.seen || document.hidden || this.paused) return;
-      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7);
+      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.light(dt);
       if (this.playing && this.k < 3.2) { this.clock += gone; if (this.clock > .12) { this.clock = 0; this.life.step(); if (this.life.gen > 520 && !this.chosen) this.life.load('Acorn'); } }
       const moving = this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty || this.spin || Math.abs(this.turn - (this.turned || 0)) > .01)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } return; }

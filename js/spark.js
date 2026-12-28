@@ -1,6 +1,6 @@
 // spark.js: the wire beside the opening scroll. It is not there at the top of the page: it comes in with the first text, and its light is on the move from the start.
 // A spark runs along it as you scroll, past one via for each stop, and it stops at the last one, the projects.
-import { calm } from './viewer.js?v=50';
+import { calm } from './viewer.js?v=52';
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = (c, a) => `rgba(${c},${a})`;
 const INK = [23, 23, 23], PALE = [255, 255, 255], RUST = [154, 61, 6], EMBER = [236, 122, 48];
