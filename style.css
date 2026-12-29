@@ -59,7 +59,7 @@ button,input,select{font:inherit;color:inherit}
 /* the name, a few words and the buttons, one under the other in the middle. The name is in the letters of the AP icon */
 .hero .wrap{text-align:center;padding-block:clamp(96px,18.2svh,278px) 48px}
 .hero h1{font:500 clamp(56px,min(5vw,10.5svh),108px)/.8 Name,var(--title);letter-spacing:-.022em;white-space:nowrap}
-.hero .lead{font-size:clamp(16px,1.07vw,18.5px);line-height:1.55;margin:clamp(18px,3.7svh,42px) auto 0;max-width:76ch;color:var(--soft);text-wrap:balance}
+.hero .lead{font-size:clamp(16px,1.07vw,18.5px);line-height:1.55;margin:clamp(18px,3.7svh,42px) auto 0;max-width:76ch;color:var(--soft);text-wrap:balance}/* three lines of nearly the same length: the block is as wide as the longest one, so both sides are even and the gaps stay small. Phones stay centered */@media(min-width:760px){.hero .lead{max-width:41em;text-align:justify;text-align-last:justify}}
 .go{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:clamp(16px,2.9svh,30px);align-items:center;justify-content:center;max-width:none}
 /* LinkedIn, Instagram and Facebook: 24 px to look at, 44 px to press. Each in its own color under the mouse */
 .soc{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px;color:var(--ink);transition:color .15s}.soc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
