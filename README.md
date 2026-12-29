@@ -60,6 +60,7 @@ Then open http://localhost:8000.
 | Path | Contents |
 |---|---|
 | `index.html` | The front page |
+| `about.html` | The About page. Its Skills and Education are also in `index.html`, so change both |
 | `game-of-life.html` and seven more | One page for each project |
 | `style.css` | How all pages look |
 | `js/` | 3D view, live demos and charts |

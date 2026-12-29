@@ -23,29 +23,29 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=152">
+<link rel="stylesheet" href="style.css?v=153">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=152"></script>
-<link rel="modulepreload" href="js/projects.js?v=152">
-<link rel="modulepreload" href="js/viewer.js?v=152">
-<link rel="modulepreload" href="js/chip.js?v=152">
-<link rel="modulepreload" href="js/point.js?v=152">
-<link rel="modulepreload" href="js/live.js?v=152">
-<link rel="modulepreload" href="js/models.js?v=152">
-<link rel="modulepreload" href="js/rtl.js?v=152">
-<link rel="modulepreload" href="js/wires-rf.js?v=152">
-<link rel="modulepreload" href="js/wires-store.js?v=152">
-<link rel="modulepreload" href="js/wires-ports.js?v=152">
-<link rel="modulepreload" href="js/wires-life.js?v=152">
-<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back"},"eagerness":"moderate"}]}</script>
+<script type="module" src="js/app.js?v=153"></script>
+<link rel="modulepreload" href="js/projects.js?v=153">
+<link rel="modulepreload" href="js/viewer.js?v=153">
+<link rel="modulepreload" href="js/chip.js?v=153">
+<link rel="modulepreload" href="js/point.js?v=153">
+<link rel="modulepreload" href="js/live.js?v=153">
+<link rel="modulepreload" href="js/models.js?v=153">
+<link rel="modulepreload" href="js/rtl.js?v=153">
+<link rel="modulepreload" href="js/wires-rf.js?v=153">
+<link rel="modulepreload" href="js/wires-store.js?v=153">
+<link rel="modulepreload" href="js/wires-ports.js?v=153">
+<link rel="modulepreload" href="js/wires-life.js?v=153">
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="name" href="./">An Pham<small>Digital VLSI / ASIC<span> - ECE, UW Seattle</span></small></a>
-  <nav aria-label="Main"><a href="./#projects" aria-current="true">Projects</a><a class="opt" href="./#skills">Skills</a><a class="opt" href="./#experience">Experience</a><a class="opt" href="./#education">Education</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
+  <nav aria-label="Main"><a href="./#projects" aria-current="true">Projects</a><a class="opt" href="./#experience">Experience</a><a class="opt" href="./#skills">Skills</a><a class="opt" href="./#education">Education</a><a href="about.html">About</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
   <a class="cv" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume</a>
 </div></header>
 <script>/* the line under "Projects" is there from the start */{const a=document.querySelector(".top nav a"),i=document.querySelector(".here");i.style.cssText="transition:none;opacity:1;width:"+a.offsetWidth+"px;transform:translateX("+a.offsetLeft+"px)"}</script>
@@ -58,7 +58,7 @@
     <p class="lede">A small analog circuit, sized to turn a 250 mV signal into one of nearly 1 V while it swings 100&nbsp;million times a second.</p>
     <dl class="nums lead"><div><dt>gain on its own, 20.2 dB</dt><dd>10.2×</dd></div><div><dt>gain-bandwidth product</dt><dd>612 MHz</dd></div><div><dt>output swing, for a goal of 1 V</dt><dd>989 mV</dd></div><div><dt>power</dt><dd>2.5 mW</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>May to June 2026</dd></div><div><dt>Process</dt><dd>GPDK045, 45 nm</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso</dd></div><div><dt>Skills</dt><dd>Analog design, transistor sizing, hand analysis, feedback, DC/AC/transient simulation</dd></div><div><dt>Status</dt><dd>Works in simulation. The project ended at the schematic. The layout shown here was not drawn by hand, it was generated later as a sketch</dd></div></dl></div>
-  <figure class="shot whole"><img src="img/ota-top.webp?v=152" width="1000" height="795" loading="lazy" alt="The whole layout sketch of the amplifier, seen from straight above. It is 33 by 26 µm."></figure></div>
+  <figure class="shot whole"><img src="img/ota-top.webp?v=153" width="1000" height="795" loading="lazy" alt="The whole layout sketch of the amplifier, seen from straight above. It is 33 by 26 µm."></figure></div>
 </div>
 <nav class="local" aria-label="Five-transistor amplifier, on this page"><div class="wrap"><button type="button" data-to="amplifier-layout">3D sketch</button><button type="button" data-to="amplifier-design">Schematic</button><button type="button" data-to="amplifier-how">How it works</button><button type="button" data-to="amplifier-bode">Frequency</button><button type="button" data-to="amplifier-results">Results</button><button type="button" data-to="amplifier-sizes">Sizes</button></div></nav>
 <div id="amplifier-layout" class="anchor card"><div data-view="ota"></div>

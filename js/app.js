@@ -5,17 +5,18 @@
 const left = 'BroadcastChannel' in window ? new BroadcastChannel('left') : null; if (left) { left.onmessage = () => {}; left.postMessage(0); }
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const top = $('.top'), home = $('#home'), page = $('.page'); let flight = null;
+const top = $('.top'), home = $('#home'), page = $('.page'), body = home || page || $('#main'); let flight = null;
 const gl = (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c && 'DecompressionStream' in window; } catch { return false; } })();
 
 // ---- the top bar: a line under the section on screen, and a glide to the one you click
-const links = $$('.top nav a'), line = $('.here'), stops = page ? [$('#contact')] : [$('#top'), ...links.map(a => document.getElementById(a.hash.slice(1)))], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// near: the names that lead to a place on this page. fixed: the name of the page itself, on every page but the front one
+const links = $$('.top nav a'), line = $('.here'), near = links.filter(a => a.getAttribute('href')[0] === '#'), fixed = home ? null : $('.top nav [aria-current]'), stops = [...home ? [$('#top')] : [], ...near.map(a => $(a.hash))], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let aimed = null, trip = 0, marked;                // aimed: the section just clicked, kept until the visitor scrolls
 function mark() {
-  let on = aimed; if (!on && !page) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
-  const a = page ? links[0] : links[stops.indexOf(on) - 1], key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
-  links.forEach(l => { if (l === a) l.setAttribute('aria-current', page ? 'true' : 'location'); else l.removeAttribute('aria-current'); });
-  if (a?.offsetWidth) { line.style.transition = was ? '' : page ? 'none' : 'opacity .3s'; line.style.width = a.offsetWidth + 'px'; line.style.transform = `translateX(${a.offsetLeft}px)`; } line.style.opacity = a?.offsetWidth ? 1 : 0;
+  let on = aimed; if (!on && home) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
+  const a = fixed || near[stops.indexOf(on) - 1], key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
+  if (home) links.forEach(l => { if (l === a) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current'); });
+  if (a?.offsetWidth) { line.style.transition = was ? '' : fixed ? 'none' : 'opacity .3s'; line.style.width = a.offsetWidth + 'px'; line.style.transform = `translateX(${a.offsetLeft}px)`; } line.style.opacity = a?.offsetWidth ? 1 : 0;
 }
 const spot = el => el.id === 'top' ? 0 : Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - parseFloat(getComputedStyle(el).scrollMarginTop)));
 // after a jump everything is at once as it should be there: the zoom of the chip, and the buttons that only belong to some places
@@ -26,14 +27,14 @@ async function cross(old, put) {
   const me = ++turn; if (calm()) { put(); return; }
   if (document.startViewTransition) { const c = document.documentElement.classList; c.add('going'); const t = document.startViewTransition(() => { c.remove('going'); put(); }); for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k].catch(() => {}); return; } // a second click cuts the first one short, which is fine
   const out = old.animate({ opacity: [1, 0] }, { duration: 130, easing: 'ease-in', fill: 'forwards' }); await out.finished.catch(() => {});
-  if (me === turn) { put(); (home || page).animate({ opacity: [0, 1] }, { duration: 240, easing: 'ease-out' }); } out.cancel();
+  if (me === turn) { put(); body.animate({ opacity: [0, 1] }, { duration: 240, easing: 'ease-out' }); } out.cancel();
 }
 async function glide(el) {
   const me = ++trip, still = () => me === trip; aimed = el; mark(); let to = spot(el);
   if (calm()) { scrollTo(0, to); return; }
   // a long way, or any way through the chip: straight to the place, so the zoom never plays at high speed
   const f = $('#top'), far = Math.abs(to - scrollY) / innerHeight, chip = !!f?.classList.contains('live') && far > .6 && Math.min(scrollY, to) < f.offsetTop + f.offsetHeight - innerHeight;
-  if (chip || far > 3.2) { cross(home || page, () => { if (still()) { scrollTo(0, spot(el)); settle(); } }); return; }
+  if (chip || far > 3.2) { cross(body, () => { if (still()) { scrollTo(0, spot(el)); settle(); } }); return; }
   const from = scrollY, ms = Math.min(1000, 480 + Math.abs(to - from) * .22); let t0 = 0;
   const step = now => { if (!still()) return; t0 ||= now; const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) ** 3; to = spot(el); scrollTo(0, from + (to - from) * (t < 1 ? e : 1)); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
@@ -75,7 +76,7 @@ function soon(go) {
   addEventListener('scroll', look, { passive: true }); look();
 }
 if (home) {
-  if (gl) import('./home.js?v=152').then(({ Flight }) => {
+  if (gl) import('./home.js?v=153').then(({ Flight }) => {
     const f = $('#top'); flight = new Flight(f); flight.onroom = d => { top.classList.toggle('dark', d); night(); }; bar(); mark();
     const start = () => flight.start().then(() => { try { sessionStorage.met = 1; } catch { /* private window */ } });
     if (scrollY < 9 && (!location.hash || location.hash === '#top')) start(); else requestAnimationFrame(() => requestAnimationFrame(() => soon(start)));
@@ -85,8 +86,10 @@ if (home) {
 }
 // ---- the page of a project: its 3D view, its demo and its charts
 let shut = null, m = null; const begin = () => { page.sides = () => sides(page); shut = m.open(page, gl); sides(page); spied = null; spy(); };
-if (page) import('./projects.js?v=152').then(p => { m = p; begin(); });
+if (page) import('./projects.js?v=153').then(p => { m = p; begin(); });
 bar(); spy(); mark();
+// ---- the About page: the wire from Vietnam to Seattle draws itself once, when it comes into the picture
+const route = $('.route'); if (route && !calm()) { route.classList.add('wait'); const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); route.classList.replace('wait', 'draw'); }, { rootMargin: '0px 0px -18% 0px', threshold: .3 }); io.observe(route); }
 // always the newest resume: a browser may keep an old copy of a file for some minutes, but not under a new address
 for (const el of $$('a[href^="files/An-Pham-Resume.pdf"]')) el.href = 'files/An-Pham-Resume.pdf?' + Math.floor(Date.now() / 6e4);
 

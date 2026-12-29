@@ -600,3 +600,40 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 @media(max-width:760px){.viewer .whole .strap{display:block;margin:4px 0 1px;font-size:12.5px}.viewer:has(.strap):not(.inpart,.touring) .tour{bottom:88px}.viewer:has(.strap):not(.inpart) .where{bottom:88px}.viewer.guided:has(.strap):not(.inpart) .where{bottom:140px}.viewer.real.lit:has(.strap):not(.inpart) .hint{bottom:86px}.viewer.real.guided.lit:has(.strap):not(.inpart) .hint{bottom:138px}}
 /* a hidden layer answers the mouse like any other, so it is clear that it can be turned on */
 .viewer .layers [aria-pressed=false]:is(:hover,:focus-visible){border-color:var(--mint);color:var(--mint)}.viewer .layers [aria-pressed=false]:is(:hover,:focus-visible) i{opacity:.75}
+
+/* the About page: a photo and a short story, then the way from Vietnam to Seattle, drawn like a wire on a chip */
+.meet{padding-block:calc(var(--bar) + clamp(26px,min(3vw,5.4svh),52px)) clamp(34px,min(3.4vw,6svh),60px)}
+.meet .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(36px,6vw,112px);align-items:center}
+.meet h1{font-family:var(--title);font-weight:400;font-size:clamp(42px,min(3.9vw,8svh),70px);letter-spacing:-.024em;line-height:1}
+.meet p{color:var(--soft);max-width:64ch}.meet p+p{margin-top:clamp(12px,1.9svh,18px)}
+.meet .first{margin-top:clamp(18px,3svh,30px);max-width:25em;font-family:var(--title);font-size:clamp(22px,min(1.78vw,3.75svh),31px);line-height:1.3;letter-spacing:-.012em;color:var(--ink)}
+.meet .first+p{margin-top:clamp(16px,2.7svh,26px)}
+.cafe{margin:0}.cafe img{height:clamp(360px,min(72svh,36vw),640px);width:auto;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:#3b2c22}
+/* the wire: metal 3 runs sideways, metal 2 runs up, and vias join them at the corners. The last bit is still ahead, so it is dashed and ends at an open pad */
+.route{--rise:clamp(36px,3.1vw,54px);--w:4px;--pad:15px;--m3:#d6a02c;--m2:#bf150c;--via:linear-gradient(var(--ink),var(--ink)) center/7px 7px no-repeat;list-style:none;margin:0 0 clamp(26px,4.4svh,44px);padding:calc(var(--pad)/2) 0 0;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.2fr) minmax(0,1.42fr)}
+.route li{position:relative;padding:21px 28px 0 24px;margin-top:calc(var(--rise)*var(--up))}.route li:nth-child(1){--up:2;padding-left:0}.route li:nth-child(2){--up:1}.route li:nth-child(3){--up:0;padding-right:0}
+.route li::before{content:"";position:absolute;left:0;right:0;top:calc(var(--w)/-2);height:var(--w);background:var(--m3)}
+.route li:last-child::before{right:calc(var(--pad) + 5px);background:linear-gradient(var(--m3),var(--m3)) left/70% 100% no-repeat,repeating-linear-gradient(90deg,#0000 0 7px,var(--m3) 7px 17px) right/30% 100% no-repeat}
+/* up to the next stop, with the lower via */.route li:not(:last-child)::after{content:"";position:absolute;right:calc(var(--pad)/-2);bottom:calc(100% - var(--pad)/2);height:calc(var(--rise) + var(--pad)/2);width:var(--pad);background:linear-gradient(var(--ink),var(--ink)) center bottom 4px/7px 7px no-repeat,linear-gradient(var(--m3),var(--m3)) center bottom/var(--pad) var(--pad) no-repeat,linear-gradient(var(--m2),var(--m2)) center top/var(--w) calc(100% - 8px) no-repeat}
+.route i{position:absolute;z-index:1;left:calc(var(--pad)/-2);top:calc(var(--pad)/-2);width:var(--pad);height:var(--pad);background:var(--via) var(--m3)}.route li:first-child i{left:0}
+.route li:last-child::after{content:"";box-sizing:border-box;position:absolute;right:0;top:calc(var(--pad)/-2);width:var(--pad);height:var(--pad);border:3px solid var(--m3)}
+.route .when{color:var(--soft);font-size:15px}.route h3{margin-top:3px;font-size:21px}.route .deg{margin-top:5px;color:var(--accent);font-weight:500;font-size:15.5px}.route p:not(.when,.deg){color:var(--soft);font-size:15.5px;margin-top:3px}
+/* it draws itself once, from Vietnam to Seattle, when it comes into the picture. See app.js */
+.route.wait li::before,.route.wait li::after{clip-path:inset(0 100% 0 0)}.route.wait li:not(:last-child)::after{clip-path:inset(100% 0 0 0)}.route.wait i{opacity:0}
+.route.draw li::before,.route.draw li::after{clip-path:inset(0);transition:clip-path var(--t,.4s) linear var(--at)}.route.draw i{transition:opacity .12s var(--at)}
+.route.draw li:nth-child(1){--at:.05s}.route.draw li:nth-child(1)::before{--t:.34s}.route.draw li:nth-child(1)::after{--at:.39s;--t:.13s}
+.route.draw li:nth-child(2){--at:.5s}.route.draw li:nth-child(2)::before{--t:.46s}.route.draw li:nth-child(2)::after{--at:.96s;--t:.13s}
+.route.draw li:nth-child(3){--at:1.07s}.route.draw li:nth-child(3)::before{--t:.62s}.route.draw li:nth-child(3)::after{--at:1.66s;--t:.1s}
+@media print{.route li::before,.route li::after{clip-path:none!important}.route i{opacity:1!important}}
+/* the page comes in like the others: title, text, then the photo */
+@media(prefers-reduced-motion:no-preference){.meet :is(h1,p,.cafe){animation:enter .5s cubic-bezier(.22,.7,.25,1) var(--at,0s) backwards}.meet .first{--at:.03s}.meet p:nth-of-type(2){--at:.06s}.meet p:nth-of-type(3){--at:.09s}.meet p:nth-of-type(4){--at:.12s}.meet .cafe{--at:.08s}}
+@media(max-width:760px){
+  .meet{padding-block:calc(var(--bar) + 26px) 38px}.meet .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.say{display:contents}.meet :is(h1,.first){order:-1}.meet h1{font-size:46px}.meet .first{font-size:23px;margin-top:16px}
+  .cafe{margin:22px 0 4px;order:-1}.cafe img{width:100%;height:auto;aspect-ratio:1/1.08;object-position:50% 38%}
+  /* the same wire, straight down */.route{grid-template-columns:minmax(0,1fr);padding:0}.route li,.route li:nth-child(1){margin-top:0;padding:0 0 26px 34px}.route li:last-child{padding-bottom:34px}
+  .route i,.route li:first-child i{left:0;top:4px}.route li::before,.route li:last-child::before{left:calc((var(--pad) - var(--w))/2);right:auto;top:8px;bottom:-6px;width:var(--w);height:auto;background:var(--m2)}
+  .route li:last-child::before{bottom:calc(var(--pad) + 4px);background:linear-gradient(var(--m2),var(--m2)) top/100% 62% no-repeat,repeating-linear-gradient(#0000 0 5px,var(--m2) 5px 12px) bottom/100% 38% no-repeat}
+  .route li:not(:last-child)::after{display:none}.route li:last-child::after{right:auto;left:0;top:auto;bottom:0;border-color:var(--m2)}
+  .route.wait li::before,.route.wait li:last-child::before{clip-path:inset(0 0 100% 0)}.route i{background:var(--via) var(--m2)}
+}
+/* a small phone has no room for the line under the name next to "About" */@media(max-width:385px){.top .name small{display:none}.top .wrap{gap:14px}.top nav{gap:16px}}

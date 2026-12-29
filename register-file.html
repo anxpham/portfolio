@@ -23,29 +23,29 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=152">
+<link rel="stylesheet" href="style.css?v=153">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=152"></script>
-<link rel="modulepreload" href="js/projects.js?v=152">
-<link rel="modulepreload" href="js/viewer.js?v=152">
-<link rel="modulepreload" href="js/chip.js?v=152">
-<link rel="modulepreload" href="js/point.js?v=152">
-<link rel="modulepreload" href="js/live.js?v=152">
-<link rel="modulepreload" href="js/models.js?v=152">
-<link rel="modulepreload" href="js/rtl.js?v=152">
-<link rel="modulepreload" href="js/wires-rf.js?v=152">
-<link rel="modulepreload" href="js/wires-store.js?v=152">
-<link rel="modulepreload" href="js/wires-ports.js?v=152">
-<link rel="modulepreload" href="js/wires-life.js?v=152">
-<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back"},"eagerness":"moderate"}]}</script>
+<script type="module" src="js/app.js?v=153"></script>
+<link rel="modulepreload" href="js/projects.js?v=153">
+<link rel="modulepreload" href="js/viewer.js?v=153">
+<link rel="modulepreload" href="js/chip.js?v=153">
+<link rel="modulepreload" href="js/point.js?v=153">
+<link rel="modulepreload" href="js/live.js?v=153">
+<link rel="modulepreload" href="js/models.js?v=153">
+<link rel="modulepreload" href="js/rtl.js?v=153">
+<link rel="modulepreload" href="js/wires-rf.js?v=153">
+<link rel="modulepreload" href="js/wires-store.js?v=153">
+<link rel="modulepreload" href="js/wires-ports.js?v=153">
+<link rel="modulepreload" href="js/wires-life.js?v=153">
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="name" href="./">An Pham<small>Digital VLSI / ASIC<span> - ECE, UW Seattle</span></small></a>
-  <nav aria-label="Main"><a href="./#projects" aria-current="true">Projects</a><a class="opt" href="./#skills">Skills</a><a class="opt" href="./#experience">Experience</a><a class="opt" href="./#education">Education</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
+  <nav aria-label="Main"><a href="./#projects" aria-current="true">Projects</a><a class="opt" href="./#experience">Experience</a><a class="opt" href="./#skills">Skills</a><a class="opt" href="./#education">Education</a><a href="about.html">About</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
   <a class="cv" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume</a>
 </div></header>
 <script>/* the line under "Projects" is there from the start */{const a=document.querySelector(".top nav a"),i=document.querySelector(".here");i.style.cssText="transition:none;opacity:1;width:"+a.offsetWidth+"px;transform:translateX("+a.offsetLeft+"px)"}</script>
@@ -58,7 +58,7 @@
     <p class="lede">The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. I led a team of three and designed the <span class="nb">208-bit</span> storage array. Every transistor is drawn by hand.</p>
     <dl class="nums lead"><div><dt>transistors, layout matched by LVS</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>wrong reads, once I fixed the clock</dt><dd>238 to 0</dd></div><div><dt>of the area we were allowed</dt><dd>39%</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso, Calibre DRC/LVS/xRC, HSPICE</dd></div><div><dt>Skills</dt><dd>Schematic and full-custom layout, DRC/LVS, parasitic extraction, post-layout simulation, clock driver design</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
-  <figure class="shot whole"><img src="img/rf-top.webp?v=152" width="1000" height="587" loading="lazy" alt="The whole register file, seen from straight above. It is 97 by 56 µm."></figure></div>
+  <figure class="shot whole"><img src="img/rf-top.webp?v=153" width="1000" height="587" loading="lazy" alt="The whole register file, seen from straight above. It is 97 by 56 µm."></figure></div>
 </div>
 <nav class="local" aria-label="45 nm register file, on this page"><div class="wrap"><button type="button" data-to="register-file-layout">3D layout</button><button type="button" data-to="register-file-specs">Specs</button><button type="button" data-to="register-file-design">Architecture</button><button type="button" data-to="register-file-how">How it works</button><button type="button" data-to="register-file-clock">Fixing the clock</button><button type="button" data-to="register-file-results">Results</button><button type="button" data-to="register-file-checks">Checks</button></div></nav>
 <div id="register-file-layout" class="anchor card"><div data-view="rf"></div>
