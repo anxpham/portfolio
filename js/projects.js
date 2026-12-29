@@ -1,19 +1,19 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm, small, PHOTO, PHOTO45, ANALOG } from './viewer.js?v=170';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=170';
-import WORD_WIRES from './wires-rf.js?v=170';
-import STORE_WIRES from './wires-store.js?v=170';
-import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=170';
-import LIFE_WIRES from './wires-life.js?v=170';
-import { otaModel } from './models.js?v=170';
-import { schematic } from './rtl.js?v=170';
+import { Explorer, calm, small, PHOTO, PHOTO45, ANALOG } from './viewer.js?v=171';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=171';
+import WORD_WIRES from './wires-rf.js?v=171';
+import STORE_WIRES from './wires-store.js?v=171';
+import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=171';
+import LIFE_WIRES from './wires-life.js?v=171';
+import { otaModel } from './models.js?v=171';
+import { schematic } from './rtl.js?v=171';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Vias', ['via4', 'via3', 'via2', 'via', 'mcon', 'licon'], 'via'], ['Poly', ['poly'], 'poly'], ['Diffusion', ['diff', 'tap'], 'diff'], ['N-well', ['nwell'], 'nwell'], ['Power grid', ['power'], 'grid']];
 const FREE = [['Metal 5', ['m5', 'via4'], 'm5'], ['Metal 4', ['m4', 'via3'], 'm4'], ['Metal 3', ['m3', 'via2'], 'm3'], ['Metal 2', ['m2', 'via1'], 'm2'], ['Metal 1', ['m1', 'cont'], 'm1'], ['Vias', ['via4', 'via3', 'via2', 'via1', 'cont'], 'via'], ['Poly', ['poly'], 'poly'], ['Diffusion', ['ndiff', 'pdiff'], 'ndiff'], ['N-well', ['nwell'], 'nwell'], ['P-well', ['pwell'], 'pwell']];
 const until = n => Array.from({ length: n }, (_, i) => i), GOLD = [1, .74, .30], MINT = [.45, 1, .80], BLUE = [.45, .78, 1];
 
-export { forget } from './chip.js?v=170';
+export { forget } from './chip.js?v=171';
 export function open(page, gl) {
   const ends = [], bye = f => ends.push(f), view = $('[data-view]', page), demo = $('[data-demo]', page);
   const explore = (o, box = view) => { const x = new Explorer(box, o); bye(() => { x.close(); box.innerHTML = ''; }); if (gl) x.start(); else x.fail(); return x; };
@@ -154,7 +154,7 @@ const PAGES = {
         { view: 'Layers apart', say: 'Pulled apart, a piece of the chip is a stack: silicon at the bottom, then six layers of wires, with the power lines on top.' }], url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, photo: PHOTO, min: .8, layers: SKY, view: { slab: 22, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 690, h: 585, az: -32, el: 46, sy: .075 } }, { name: 'Floorplan', cam: { x: 250, y: 226, width: 780, h: 650, az: -14, el: 58 }, part: 'plan', note: 'The two areas I set aside for the link, next to its pins.', tags: [{ at: [110, 492, 4], html: '<b>Link, incoming side</b>' }, { at: [452, 378, 4], html: '<b>Link, outgoing side</b>' }, { at: [277, 488, 4], html: '<b>GCD unit</b>' }] }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 212, h: 145, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', quiet: true, /* only the tour goes here */ cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
       leave(x, s) { const on = s.part === 'plan', q = (a, a1, z = 3.9) => ({ x: (a[0] + a[2]) / 2, y: (a[1] + a[3]) / 2, w: a[2] - a[0], h: a[3] - a[1], z, color: [1, .55, .2], a: a1 }), edge = ([a, b, c, d], t = 2.2) => [[a, b, c, b + t], [a, d - t, c, d], [a, b, a + t, d], [c - t, b, c, d]].map(r => q(r, .95, 4)), A = [[10, 20, 210, 480], [415, 135, 490, 365]]; const Q = x.view.setQuads('plan', on ? A.flatMap(r => [q(r, .2), ...edge(r)]) : [], 1); Q.through = true; Q.minPx = 1; },
-      ready(x, d) { regs = d; chip = new GcdOnChip(x.view, d); const logic = x.o.spots.find(s => s.name === 'The GCD logic'); logic.only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=170').then(m => { logic.only.wires = m.default; if (x.part === logic) { x.view.L.only = null; x.view.show(logic.only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { regs = d; chip = new GcdOnChip(x.view, d); const logic = x.o.spots.find(s => s.name === 'The GCD logic'); logic.only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=171').then(m => { logic.only.wires = m.default; if (x.part === logic) { x.view.L.only = null; x.view.show(logic.only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     // the RISC-V chip is only loaded when someone asks for it
     const ask = $('[data-open=riscv]', page), card = $('.riscv', page), RAM = [[450, 80, 1484.2, 200], [450, 450, 1484.2, 570], [100, 220, 302.2, 428], [1700, 220, 1902.2, 428]]; ask.hidden = false; card.hidden = true;
@@ -176,9 +176,9 @@ const PAGES = {
     const box = $('.pipe', demo), list = $('.list', demo), slide = $('.scrub input', demo), num = $('.scrub b', demo), say = $('[data-say]', demo), out = $('[data-out]', demo), play = $('[data-a=play]', demo), rtl = $('.rtl', demo);
     const at = i => { const R = all[key].rows, r = R[i] || []; return [r[0] ?? -1, r[1] ?? -1, r[2] ?? -1, R[i - 1]?.[2] ?? -1, R[i - 2]?.[2] ?? -1]; };
     const paint = () => { if (!all) return; const d = all[key], r = d.rows[c], s = at(c), drop = r[5], last = d.rows.length - 1;
-      box.innerHTML = NAME.map((n, k) => { const i = s[k], t = i < 0 ? 'empty' : d.asm[i], m = k === 2 ? [r[3] && r[4] ? 'both numbers passed forward' : r[3] || r[4] ? `passed forward from ${(r[3] || r[4]) === 1 ? 'the memory step' : 'the write back step'}` : '', drop ? 'branch taken' : ''].filter(Boolean).join(', ') : k < 2 && drop && i >= 0 ? 'thrown away' : k === 4 && r[6] >= 0 ? `X${r[6]} = ${fmt(r[7])}` : ''; return `<div class="${i < 0 ? 'void' : k < 2 && drop ? 'void' : ''}" style="--c:${i < 0 ? '#c6c6c4' : COL[i % 7]}"><h2>${n}</h2><code>${t}</code><small>${m}</small></div>`; }).join('');
+      box.innerHTML = NAME.map((n, k) => { const i = s[k], t = i < 0 ? 'empty' : d.asm[i], m = k === 2 ? [r[3] && r[4] ? 'both operands forwarded' : r[3] || r[4] ? `forwarded from ${(r[3] || r[4]) === 1 ? 'the memory stage' : 'the write back stage'}` : '', drop ? 'branch taken' : ''].filter(Boolean).join(', ') : k < 2 && drop && i >= 0 ? 'flushed' : k === 4 && r[6] >= 0 ? `X${r[6]} = ${fmt(r[7])}` : ''; return `<div class="${i < 0 ? 'void' : k < 2 && drop ? 'void' : ''}" style="--c:${i < 0 ? '#c6c6c4' : COL[i % 7]}"><h2>${n}</h2><code>${t}</code><small>${m}</small></div>`; }).join('');
       $$('li', list).forEach((li, i) => { const k = s.indexOf(i); li.className = k >= 0 ? 'at' : ''; li.style.borderLeftColor = k >= 0 ? COL[i % 7] : ''; }); const li = list.children[Math.max(0, s[2] >= 0 ? s[2] : s[0])]; if (li) list.scrollTop = li.offsetTop - list.clientHeight / 2;
-      num.textContent = c + 1; slide.max = last; slide.value = c; play.textContent = on ? 'Pause' : 'Play'; say.innerHTML = drop ? 'The branch is taken, so the two instructions behind it are <b>thrown away</b>.' : r[3] || r[4] ? 'Execute needs a number that is not saved yet, so it comes <b>straight from a later step</b>.' : 'Each instruction moves one step to the right on every clock cycle.';
+      num.textContent = c + 1; slide.max = last; slide.value = c; play.textContent = on ? 'Pause' : 'Play'; say.innerHTML = drop ? 'The branch is taken, so the two instructions behind it are <b>flushed</b>.' : r[3] || r[4] ? 'Execute needs a value that is not written back yet, so it is <b>forwarded from a later stage</b>.' : 'Each instruction moves one stage to the right on every clock cycle.';
       out.innerHTML = c >= d.cycles - 1 ? `Done after <b>${d.cycles} cycles</b> for ${d.instructions} instructions. Memory now holds <b>${d.memory.join(', ')}</b>.` : `This program ${key === 'sort' ? 'sorts 9, 4, 7, 1, 6' : 'works out the first ten Fibonacci numbers'} and leaves the result in memory.`;
       light({ s, r, asm: d.asm, color: i => COL[i % 7], v: Object.fromEntries(all.names.map((n, i) => [n, d.sig[c][i]])) }); };
     const load = (k, from = 0) => { key = k; c = from; list.innerHTML = all[k].asm.map((t, i) => `<li><span>${i}</span>${t}</li>`).join(''); $$('[data-g]', demo).forEach(b => b.classList.toggle('on', b.dataset.g === k)); paint(); };
@@ -188,13 +188,13 @@ const PAGES = {
   // ============================================================ FPGA rhythm game
   'rhythm-game'({ page, demo, explore, bye }) {
     let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); const view = $('[data-view]', page);
-    import('./rhythm.js?v=170').then(m => {
+    import('./rhythm.js?v=171').then(m => {
       if (gone) return; const game = m.rhythm(demo, bye, calm);
       // the 3D window starts when it comes near
       const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); inside(game); }, { rootMargin: '700px 0px' }); io.observe(view); bye(() => io.disconnect());
     });
     async function inside(game) {
-      const [F, D] = await Promise.all([import('./fpga.js?v=170'), json('data/fpga.json')]); if (gone) return;
+      const [F, D] = await Promise.all([import('./fpga.js?v=171'), json('data/fpga.json')]); if (gone) return;
       const model = F.build(D), all = small(); let lights, mini, last = 0;
       const label = (g, what, at) => ({ at, html: `<span class="who"><i style="background:${F.GROUPS[g].color}"></i><b>${F.GROUPS[g].name}</b></span>${all ? '' : `<small>${what}</small>`}` }), [W, H] = model.size, part = g => F.GROUPS[g].parts;
       explore({ id: 'fpga', sets: [1, 5], size: ['The whole game', 'under 1% of the FPGA'], ruler: false, label: 'The rhythm game inside the FPGA, in 3D.', poster: 'img/rhythm.webp?v=41', layout: model, min: 9, layers: F.LAYERS, nameAt: .9, name: (x, p) => x.view.cam.width < 300 ? model.cellAt(...p) : null, view: { ...F.VIEW, die: [-3, -3, W + 3, H + 3] },
@@ -214,7 +214,7 @@ const PAGES = {
     }
   },
   // ============================================================ plant monitor
-  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=170').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
+  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=171').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {
     demo.innerHTML = `<div class="wrap clkpanel"><div class="stackx"><h2>Make the ring longer</h2><div class="acts" role="group" aria-label="Inverters to add">${[2, 4, 8, 16].map((n, i) => `<button type="button" aria-pressed="false" data-b="${i}">Add ${n}</button>`).join('')}</div><p>The light is the signal going round the ring, slowed down more than 500 million times.</p></div>
@@ -245,7 +245,7 @@ const PAGES = {
     const chart = $('[data-chart=bode]', page); fit(chart, W => {
       const X = f => 34 + Math.log10(f) / 3 * (W - 44), Y = g => 24 + (Math.log10(20) - Math.log10(g)) / Math.log10(40) * 250, curve = (A, f0) => 'M' + until(121).map(i => { const f = 10 ** (i / 40), g = A / Math.hypot(1, f / f0); return g < .5 ? null : `${X(f).toFixed(1)} ${Y(g).toFixed(1)}`; }).filter(Boolean).join('L');
       const dot = (f, g, c, t, dx = 10, dy = -9, a = 'start') => `<circle cx="${X(f)}" cy="${Y(g)}" r="5" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>` + (t ? text(X(f) + dx, Y(g) + dy, t, a, 'style="fill:var(--ink)"') : '');
-      chart.innerHTML = svg(W, 322, 'Gain against frequency. Alone the amplifier has a gain of 10.2 up to 60 MHz. With feedback it has 7.19 up to 91.4 MHz and 4.85 at 100 MHz.', [1, 2, 5, 10, 20].map(g => `<path d="M30 ${Y(g)}H${W - 6}" stroke="var(--line)"/>` + text(22, Y(g) + 5, g, 'end')).join('') + [[1, '1 MHz'], [10, '10 MHz'], [100, '100 MHz'], [1000, '1 GHz']].map(([f, t], i) => `<path d="M${X(f)} 24V274" stroke="var(--line)"/>` + text(X(f), 298, t, i === 0 ? 'start' : i === 3 ? 'end' : 'middle')).join('') + text(0, 4, 'Gain, V/V') + `<path d="${curve(10.2, 60)}" fill="none" stroke="var(--second)" stroke-width="2.5"/><path d="${curve(7.19, 91.4)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>` + dot(1.6, 10.2, 'second', '10.2') + dot(60, 7.25, 'second') + dot(612, 1, 'second', '612 MHz', -10, 18, 'end') + dot(1.6, 7.19, 'accent', '7.19', 10, 20) + dot(91.4, 5.08, 'accent') + dot(100, 4.85, 'accent', '4.85 at 100 MHz', W < 480 ? -14 : 14, W < 480 ? 22 : -4, W < 480 ? 'end' : 'start'), 14); }, bye);
+      chart.innerHTML = svg(W, 322, 'Gain against frequency. In open loop the amplifier has a gain of 10.2 up to 60 MHz. In closed loop it has 7.19 up to 91.4 MHz and 4.85 at 100 MHz.', [1, 2, 5, 10, 20].map(g => `<path d="M30 ${Y(g)}H${W - 6}" stroke="var(--line)"/>` + text(22, Y(g) + 5, g, 'end')).join('') + [[1, '1 MHz'], [10, '10 MHz'], [100, '100 MHz'], [1000, '1 GHz']].map(([f, t], i) => `<path d="M${X(f)} 24V274" stroke="var(--line)"/>` + text(X(f), 298, t, i === 0 ? 'start' : i === 3 ? 'end' : 'middle')).join('') + text(0, 4, 'Gain, V/V') + `<path d="${curve(10.2, 60)}" fill="none" stroke="var(--second)" stroke-width="2.5"/><path d="${curve(7.19, 91.4)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>` + dot(1.6, 10.2, 'second', '10.2') + dot(60, 7.25, 'second') + dot(612, 1, 'second', '612 MHz', -10, 18, 'end') + dot(1.6, 7.19, 'accent', '7.19', 10, 20) + dot(91.4, 5.08, 'accent') + dot(100, 4.85, 'accent', '4.85 at 100 MHz', W < 480 ? -14 : 14, W < 480 ? 22 : -4, W < 480 ? 'end' : 'start'), 14); }, bye);
   },
 };
 // 13 rows of 16 lights, drawn as numbers

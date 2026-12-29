@@ -25,16 +25,16 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=170">
+<link rel="stylesheet" href="style.css?v=171">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=170"></script>
-<link rel="modulepreload" href="js/home.js?v=170">
-<link rel="modulepreload" href="js/chip.js?v=170">
-<link rel="modulepreload" href="js/viewer.js?v=170">
-<link rel="modulepreload" href="js/models.js?v=170">
-<link rel="modulepreload" href="js/live.js?v=170">
+<script type="module" src="js/app.js?v=171"></script>
+<link rel="modulepreload" href="js/home.js?v=171">
+<link rel="modulepreload" href="js/chip.js?v=171">
+<link rel="modulepreload" href="js/viewer.js?v=171">
+<link rel="modulepreload" href="js/models.js?v=171">
+<link rel="modulepreload" href="js/live.js?v=171">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
@@ -112,7 +112,7 @@
       <p class="kind">Full-custom layout, FreePDK45, Cadence Virtuoso</p>
       <p>A small, fast memory drawn by hand, transistor by transistor. I led a team of three and designed the <span class="nb">208-bit</span> storage array.</p>
       <p class="uses"><b>Tools</b>Cadence Virtuoso, Calibre DRC/LVS/xRC, HSPICE</p>
-      <dl class="nums"><div><dt>transistors</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>read errors, once I fixed the clock</dt><dd>238 to 0</dd></div></dl><span class="open">Open project</span></div>
+      <dl class="nums"><div><dt>transistors</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>post-layout read errors, after my clock driver fix</dt><dd>238 to 0</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="gcd-accelerator.html">
       <figure><img src="img/gcd.webp?v=158" srcset="img/gcd-small.webp?v=158 840w, img/gcd.webp?v=158 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="The whole GCD chip seen at an angle, with its logic glowing in the middle"></figure>
@@ -120,7 +120,7 @@
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A <span class="nb">32-bit</span> circuit that finds the greatest common divisor of two numbers, connected through an on-chip router and an <span class="nb">8-bit</span> link.</p>
       <p class="uses"><b>Tools</b>Verilog, VCS, Verdi, Genus, Innovus, Tempus, Conformal, Hammer, Netgen</p>
-      <dl class="nums"><div><dt>the throughput of a RISC-V core on five test pairs, estimated</dt><dd>23.6×</dd></div><div><dt>less area, GCD unit against that core</dt><dd>98.4%</dd></div><div><dt>less power, estimated</dt><dd>89.7%</dd></div></dl><span class="open">Open project</span></div>
+      <dl class="nums"><div><dt>the GCD throughput of a RISC-V core, estimated over five test pairs</dt><dd>23×</dd></div><div><dt>less area than that core, for the GCD unit alone</dt><dd>98.4%</dd></div><div><dt>less power than that core, estimated</dt><dd>89.7%</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="pipelined-cpu.html">
       <figure><img src="img/rtl.webp" srcset="img/rtl-small.webp 840w, img/rtl.webp 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Part of the processor’s datapath, with the wires in use lit in one color per instruction"></figure>
@@ -136,7 +136,7 @@
       <p class="kind">Gates to GDSII, SkyWater 130 nm</p>
       <p>A ring of inverters that makes its own clock. Switches change the length of the ring, and with it the speed.</p>
       <p class="uses"><b>Tools</b>Verilog, VCS, Genus, Innovus, Hammer</p>
-      <dl class="nums"><div><dt>speeds to choose from</dt><dd>256</dd></div><div><dt>fastest period, after layout</dt><dd>4.5 ns</dd></div><div><dt>transistors</dt><dd>625</dd></div></dl><span class="open">Open project</span></div>
+      <dl class="nums"><div><dt>clock settings</dt><dd>256</dd></div><div><dt>minimum period, post-layout</dt><dd>4.5 ns</dd></div><div><dt>transistors</dt><dd>625</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="rhythm-game.html">
       <figure><img src="img/rhythm.webp?v=41" srcset="img/rhythm-small.webp?v=41 840w, img/rhythm.webp?v=41 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="The game running on the DE1-SoC board on a dark desk: green arrows and red lines on its LED board"></figure>
@@ -144,7 +144,7 @@
       <p class="kind">RTL design, Cyclone V FPGA</p>
       <p>Arrows fall down four lanes, and you press a button as each one lands. The whole game is a circuit, with no processor and no program. You can play it on this site.</p>
       <p class="uses"><b>Tools</b>SystemVerilog, Quartus Prime, ModelSim</p>
-      <dl class="nums"><div><dt>flip-flops</dt><dd>306</dd></div><div><dt>of the FPGA’s logic in use</dt><dd>under 1%</dd></div><div><dt>clock cycles from a press to the score</dt><dd>4</dd></div></dl><span class="open">Open project</span></div>
+      <dl class="nums"><div><dt>flip-flops</dt><dd>306</dd></div><div><dt>of the FPGA’s logic used</dt><dd>under 1%</dd></div><div><dt>clock cycles from a press to the score</dt><dd>4</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="plant-monitor.html">
       <figure><img src="img/plant.webp?v=41" srcset="img/plant-small.webp?v=41 840w, img/plant.webp?v=41 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Two moments from our demo, in the dark: the red water sensor goes into a glass of water, and the glowing screen says Fern water 62 percent, Reservoir OK"></figure>
@@ -152,7 +152,7 @@
       <p class="kind">Embedded system, <span class="nb">ESP32-S3</span></p>
       <p>A monitor that sounds an alarm before a fern runs dry. I built the circuit, and found and fixed two faults on the bench: a wrong sensor pinout and a wrong water scale. My partner designed the tasks and the phone app.</p>
       <p class="uses"><b>Tools</b><span class="nb">ESP32-S3</span>, C++, FreeRTOS, I2C, Bluetooth, <span class="nb">Wi-Fi</span>, oscilloscope</p>
-      <dl class="nums"><div><dt>water readings a second</dt><dd>50</dd></div><div><dt>tasks on two cores</dt><dd>7</dd></div><div><dt>of the time spent reading the water</dt><dd>under 1%</dd></div></dl><span class="open">Open project</span></div>
+      <dl class="nums"><div><dt>water level samples per second</dt><dd>50</dd></div><div><dt>tasks on two cores</dt><dd>7</dd></div><div><dt>of one core’s time spent sampling</dt><dd>under 1%</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job wide" href="amplifier.html">
       <figure><img src="img/ota.webp?v=158" srcset="img/ota-small.webp?v=158 840w, img/ota.webp?v=158 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with dark red resistor strips behind them"></figure>
@@ -160,7 +160,7 @@
       <p class="kind">Analog design, 45 nm</p>
       <p>An analog circuit in a 45 nm process, sized with a partner to turn a 250 mV signal into one of nearly 1 V at 100 MHz. The layout in the picture was not drawn by hand. It is a sketch, generated later from the real sizes.</p>
       <p class="uses"><b>Tools</b>Cadence Virtuoso</p>
-      <dl class="nums"><div><dt>gain-bandwidth</dt><dd>612 MHz</dd></div><div><dt>open-loop gain</dt><dd>10.2×</dd></div><div><dt>power</dt><dd>2.5 mW</dd></div></dl><span class="open">Open project</span></div>
+      <dl class="nums"><div><dt>gain-bandwidth product</dt><dd>612 MHz</dd></div><div><dt>open-loop gain</dt><dd>10.2×</dd></div><div><dt>power</dt><dd>2.5 mW</dd></div></dl><span class="open">Open project</span></div>
     </a>
   </div>
 </div></section>

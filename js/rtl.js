@@ -97,6 +97,6 @@ export function schematic(box) {
     all.forEach(g => { const c = on[g.dataset.w]; g.classList.toggle('on', !!c); g.style.setProperty('--c', c || ''); }); all.filter(g => on[g.dataset.w]).forEach(g => ws.append(g));
     for (const k in bs) { bs[k].classList.toggle('lit', !!B[k]); bs[k].style.setProperty('--c', B[k] || ''); }
     vs.forEach(t => { const x = val[t.dataset.v], n = t.dataset.n; t.innerHTML = x === undefined ? n : t.dataset.two ? `${n}<tspan class="val" x="${t.getAttribute('x')}" dy="18">${x}</tspan>` : `${n} <tspan class="val">${x}</tspan>`; t.classList.toggle('on', x !== undefined); });
-    hd.forEach((h, i) => { const k = s[i], gone = k < 0 || (i < 2 && drop); h.classList.toggle('void', gone); h.style.setProperty('--c', k < 0 ? '#c6c6c4' : color(k)); h.querySelector('.as').textContent = k < 0 ? 'empty' : asm[k] + (i < 2 && drop ? ', thrown away' : ''); });
+    hd.forEach((h, i) => { const k = s[i], gone = k < 0 || (i < 2 && drop); h.classList.toggle('void', gone); h.style.setProperty('--c', k < 0 ? '#c6c6c4' : color(k)); h.querySelector('.as').textContent = k < 0 ? 'empty' : asm[k] + (i < 2 && drop ? ', flushed' : ''); });
   };
 }

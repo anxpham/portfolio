@@ -320,6 +320,8 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
 }
 @media(max-width:350px){.jump{padding:0 10px;font-size:14px}.play button{padding:0 11px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* a few lines out of the original report of a tool, as the tool wrote them */
+.logs{margin:clamp(24px,2.4vw,34px) 0 0}.logs>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.logs pre{margin:0;padding:16px 20px 17px;border:1px solid var(--line);border-radius:4px;background:var(--wash);overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;color:#2b2b2b}.logs figcaption{margin-top:12px;font-size:14.5px;color:var(--soft)}@media(max-width:1000px){.logs>div{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.logs pre{padding:13px 14px;font-size:12px}}
 @media(max-width:760px){table.checks td::before{display:none}.checks .ok{padding-left:25px}}
 .dia .cell{fill:#fcefe5;stroke:#e2b796}.dia .cell.hot{fill:#f8d9c2;stroke:#9a3d06}.dia .cell.off{fill:#f4f4f3;stroke:#b4b4b2;stroke-dasharray:4 3}.dia .cl{font-size:15px;font-weight:600;text-anchor:middle}.dia .cl.off{fill:#6a6a68}.dia .code{font:14.5px 'JetBrains Mono',monospace}.dia .code.off{fill:#8a8a88}.dia .grid{stroke:#e2e2e0;stroke-width:1}.dia .dot.fwd{fill:#9a3d06}.dia .w.dash{stroke-dasharray:5 4}
 .figh{margin-top:clamp(34px,3.4vw,48px);font-size:clamp(19px,1.5vw,21px)}.figp{margin:12px 0 26px;max-width:76ch;color:var(--soft);text-wrap:balance}.bars+.figp{margin-top:28px}.part>.dia+.note{margin-top:20px}.part>.bars{max-width:860px}
@@ -561,7 +563,7 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:var(--grip) paddi
 @keyframes enter{from{opacity:0;transform:translateY(16px)}}@keyframes appear{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){.enter .hero :is(h1,.lead,.go>*){animation:enter .62s cubic-bezier(.22,.7,.25,1) var(--at,0s) backwards}.enter .hero .lead{--at:.06s}.enter .hero .go>:nth-child(1){--at:.12s}.enter .hero .go>:nth-child(2){--at:.16s}.enter .hero .go>:nth-child(3){--at:.2s}.enter .stick .instant{animation:appear .7s ease-out .06s backwards}.enter .stick :is(.cue,.jump){animation:appear .5s ease-out .36s backwards}}
 /* a project page opens the same way, but quicker: title, text, the numbers one by one, the facts, then the picture. It plays when the page is shown */
-@media(prefers-reduced-motion:no-preference){.page :is(.back,.brief h1,.brief .lede,.brief .nums>*,.brief .facts,.brief .shot){animation:enter .5s cubic-bezier(.22,.7,.25,1) var(--at,0s) backwards}.page .brief .lede{--at:.03s}.page .brief .nums{animation:appear .36s ease-out .05s backwards}.page .brief .nums>:nth-child(1){--at:.06s}.page .brief .nums>:nth-child(2){--at:.09s}.page .brief .nums>:nth-child(3){--at:.12s}.page .brief .nums>:nth-child(4){--at:.15s}.page .brief .facts{--at:.15s}.page .brief .shot{--at:.08s}.page>.local{animation:appear .36s ease-out .1s backwards}.page>.local+*{animation:appear .4s ease-out .12s backwards}}
+/* a project page comes in once, as one piece */@media(prefers-reduced-motion:no-preference){.page>.wrap:first-child{animation:rise .28s ease-out backwards}.page>.local,.page>.local+*{animation:appear .28s ease-out backwards}}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 /* sections that took two screens for what fits on one */
 .job:not(.first) .nums.four{grid-template-columns:.62fr .9fr 1.1fr 1.3fr;gap:14px 18px}@media(max-width:1000px){.job:not(.first) .nums.four{grid-template-columns:1fr 1fr;gap:16px 20px}.job:not(.first) .nums.four div:nth-child(3){grid-column:auto}}
 .part.two>div>.scroll:first-child{margin-top:0}
@@ -623,7 +625,7 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:var(--grip) paddi
 .route :is(h3,.deg){transition:color .4s}.way.on li:not(.lit) :is(h3,.deg){color:#6e6e6c}
 @media print{.way.on li :is(h3,.deg){color:var(--ink)!important}}
 /* the page comes in like the others: title, text, then the photo */
-@media(prefers-reduced-motion:no-preference){.meet :is(h1,p,.cafe){animation:enter .5s cubic-bezier(.22,.7,.25,1) var(--at,0s) backwards}.meet h1{--at:.03s}.meet p:nth-of-type(2){--at:.06s}.meet p:nth-of-type(3){--at:.09s}.meet p:nth-of-type(4){--at:.12s}.meet p:nth-of-type(5){--at:.15s}.meet .cafe{--at:.08s}}
+@media(prefers-reduced-motion:no-preference){.meet .wrap{animation:rise .28s ease-out backwards}}
 @media(max-width:760px){
   .meet{padding-block:calc(var(--bar) + 26px) 38px}.meet .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.say{display:contents}.meet :is(.tag,h1){order:-1}.meet h1{font-size:42px}
   .cafe{width:auto;margin:22px 0 4px;order:-1}.cafe img{position:static;width:100%;height:auto;aspect-ratio:1/1.08;object-position:50% 38%}

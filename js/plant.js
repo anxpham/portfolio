@@ -1,5 +1,5 @@
 // plant.js: the hands-on part of the plant monitor. A bottle you can empty, the monitor's screen, light and buzzer, and the program behind them.
-import { Plant, schedule, CORE, LOW } from './plant-core.js?v=170';
+import { Plant, schedule, CORE, LOW } from './plant-core.js?v=171';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], now = () => performance.now(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const WATER = '#1f6fb5', AIR = '#0b7a5c', PRESS = '#9a3d06', SEND = '#6f3fae';
@@ -21,7 +21,7 @@ export function plant(demo, bye, calm) {
   const press = () => { p.press(); clearTimeout(press.t); press.up = now() + 120; if (!cap) cap = { t: p.t }; }, lift = () => { clearTimeout(press.t); press.t = setTimeout(() => p.release(), Math.max(0, press.up - now())); };
   function tell() {
     const t0 = trace.t, ok = trace.log.find(e => e.why === 'press' && e.task === 'button' && e.t > t0), draw = trace.log.find(e => e.why === 'page' && e.task === 'lcd' && ok && e.t > ok.t); thin = plot.clientWidth < 560; plot.innerHTML = tasks(trace, thin);
-    told.innerHTML = `The pin chatters for 4 ms when the contacts touch. The program looks at it every 31 ms, at the dots. The press only counts after three equal looks in a row, <b>${Math.round(ok.t - t0)}&nbsp;ms</b> after your finger.${draw ? ` The new page is on the screen after <b>${Math.round(draw.t + 8 - t0)}&nbsp;ms</b>.` : ''}`;
+    told.innerHTML = `The pin chatters for 4 ms when the contacts touch. The program looks at it every 31 ms, at the dots. To debounce it, the press only counts after three equal samples in a row, <b>${Math.round(ok.t - t0)}&nbsp;ms</b> after your finger.${draw ? ` The new page is on the screen after <b>${Math.round(draw.t + 8 - t0)}&nbsp;ms</b>.` : ''}`;
   }
   function frame() {
     raf = 0; if (!seen || document.hidden) return; const t = now(); if (t - last < (mine ? 12 : 30)) { raf = requestAnimationFrame(frame); return; } const d = Math.min(100, t - last); last = t; // about 70 pictures a second while you use it, 30 while it runs by itself
