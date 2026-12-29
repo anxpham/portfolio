@@ -38,8 +38,6 @@ uniform vec3 uSun;
 uniform sampler2D uGlow;            // light spilling from live cells
 uniform vec4 uGlowWin;
 uniform float uGlowAmt;
-uniform float uSheen;               // thousands of fine wires split the light into colours. The metal keeps its brightness and only leans a little to one colour or another
-vec3 rain(vec3 V){ vec3 c = cos(6.28318 * (dot(V.xy, vec2(1.722, -1.197)) + .14 + vec3(0., .33, .67))) * vec3(.45, .40, 1.9); return max(vec3(0), 1. + uSheen * (c - dot(c, vec3(.30, .55, .15)))); }
 uniform vec4 uFog;                  // colour, density
 float cov(vec2 p, int k, float lod){
   vec2 uv = (p - uWin.xy) * uWin.zw;
@@ -132,7 +130,7 @@ void main(){
   vec3 H = normalize(uSun + V);
   float spec = pow(clamp(dot(N, H), 0., 1.), 42.) * 1.5;
   vec3 metal = mat.rgb * (studio(R) * 1.35 * ao + .05 * ao) + mat.rgb * (ndl * .40 + spec) * sh;
-  metal += fres * .25 * ao; if (uSheen > 0. && n.z > .5) metal *= rain(V);
+  metal += fres * .25 * ao;
   vec3 dull = mat.rgb * (.20 * ao + ndl * .80 * sh) + (mat.a < 0. ? .008 : .05) * studio(R) * ao;    // below 0: fully matte
   vec3 c = mix(dull, metal, max(mat.a, 0.));
   vec3 gl = texture(uGlow, (vP.xy - uGlowWin.xy) * uGlowWin.zw).rgb * uGlowAmt;
@@ -192,7 +190,6 @@ void main(){
   if (uMapOn > .5) {
     vec3 t = m.rgb * m.rgb;
     c = t * (studio(R) * 1.6 * ao + .42 * ao + .95 * sh);
-    if (uSheen > 0.) c *= rain(V);
   } else c = uBase * (.5 * ao + .9 * sh) + studio(R) * .05 * ao;
   vec3 gl = texture(uGlow, (vP.xy - uGlowWin.xy) * uGlowWin.zw).rgb * uGlowAmt;
   c += (uMapOn > .5 ? m.rgb * .8 + .05 : uBase + .05) * gl;
@@ -700,9 +697,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
     this.slices.forEach((l, k) => { const [a, b] = this.z(l); S.set([a, b, this.usesMap() && !this.topSet.has(l) ? 0 : this.vis[l] * this.alpha[l]], k * 4); });
     const O = new Float32Array(32); this.slices.concat(this.outlined.slice(this.slices.length)).slice(0, 8).forEach((l, k) => { const h = this.holes?.[l]; O.set(h ? [(h[0] + h[2]) / 2, (h[1] + h[3]) / 2, (h[2] - h[0]) / 2, (h[3] - h[1]) / 2] : [1e5, 1e5, 0, 0], k * 4); }); gl.uniform4fv(u.uHole, O);
     gl.uniform4fv(u.uSlice, S); gl.uniform4f(u.uWin, w.x, w.y, 1 / w.S, 1 / w.S); gl.uniform1f(u.uTexel, w.texel); gl.uniform3fv(u.uEye, this.eye); gl.uniform3fv(u.uSun, norm([-.55, .42, 1.05]));
-    const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.mix > .5 && !this.o.lightsOver ? 0 : this.glowAmt); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#1f1f1f'));
-    // only from far enough away: whole when a pixel covers about 1 um and the wires run together, gone at half of that, before you can tell them apart
-    gl.uniform1f(u.uSheen, this.sheen && !this.alone ? this.sheen * smooth(.5, .95, this.cam.width / Math.max(1, this.cv.clientWidth)) * (1 - smooth(0, .12, this.lift || 0)) : 0);
+    const g = this.glowWin || [0, 0, 1, 1]; gl.uniform4f(u.uGlowWin, g[0], g[1], 1 / g[2], 1 / g[3]); gl.uniform1f(u.uGlowAmt, this.o.lightsOver ? this.glowAmt : this.glowAmt * (1 - smooth(.1, .9, this.mix || 0))); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.uniform1f(u.uLine, this.dpr); if (u.uDieCol) gl.uniform3f(u.uDieCol, ...hex(this.o.ink?.die || '#1f1f1f'));
     gl.uniform4f(u.uFog, ...this.bg, .22 / this.dist); gl.uniform1f(u.uRoom, this.room); gl.uniform1f(u.uDim, this.dim);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.cov); gl.uniform1i(u.uCov, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.glowTex); gl.uniform1i(u.uGlow, 1); gl.activeTexture(gl.TEXTURE0);
   }

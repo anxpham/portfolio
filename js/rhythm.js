@@ -1,5 +1,5 @@
 // rhythm.js: the hands-on part of the rhythm game. Draws the LED board, reads the keys, and shows the circuit while it plays.
-import { Rhythm, CLOCK, MOVE, LEVELS, IDLE, PLAY, WIN, LOSE } from './rhythm-core.js?v=139';
+import { Rhythm, CLOCK, MOVE, LEVELS, IDLE, PLAY, WIN, LOSE } from './rhythm-core.js?v=140';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], STATE = ['IDLE', 'PLAY', 'WIN', 'LOSE'], b4 = v => v.toString(2).padStart(4, '0'), sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
 const KEYS = { KeyD: 3, KeyF: 2, KeyJ: 1, KeyK: 0, ArrowLeft: 3, ArrowDown: 2, ArrowUp: 1, ArrowRight: 0 }, LETTER = ['K', 'J', 'F', 'D'], SLOW = 300, ROW = 2 ** 14; // clk_div[13] moves the LED driver to its next row
