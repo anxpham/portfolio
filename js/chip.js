@@ -164,7 +164,7 @@ const FS_PLANE = `#version 300 es
 precision highp float;
 precision highp sampler2DArray;
 in vec3 vP; in vec2 vUV;
-uniform sampler2D uMap; uniform float uMapOn; uniform float uFade; uniform vec3 uBase; uniform float uDim; uniform vec4 uDie; uniform float uSoft; uniform float uPlan; uniform float uLine; uniform vec3 uDieCol; uniform vec4 uRect; uniform vec4 uSkip; uniform vec4 uPick; uniform vec3 uInk;
+uniform sampler2D uMap; uniform float uMapOn; uniform float uFade; uniform vec3 uBase; uniform float uDim; uniform vec4 uDie; uniform float uSoft; uniform float uPlan; uniform float uLine; uniform vec3 uDieCol; uniform vec4 uRect; uniform vec4 uSkip; uniform vec4 uPick; uniform vec3 uInk; uniform float uWide;
 ${LIGHT}
 out vec4 o;
 void main(){
@@ -176,7 +176,7 @@ void main(){
     o = vec4(0, 0, 0, uFade * (.42 * exp(-max(d, 0.) / uSoft) * (1. - smoothstep(2.2, 4.2, d / uSoft)) + .30 * exp(-e / (uSoft * .16)))); return;
   }
   vec3 drawn = vec3(0); vec4 m = uMapOn > .5 ? texture(uMap, vUV) : vec4(0); float A = 1.;
-  if (dot(uPick, vec4(1)) > .5) { A = 1. - pow(1. - min(1., dot(m, uPick)), 2.6); if (A < .004) discard; m = vec4(uInk, 1); } // a single layer: how much of it covers this spot, in its own colour
+  if (dot(uPick, vec4(1)) > .5) { A = 1. - pow(1. - min(1., dot(m, uPick)), uWide); if (A < .004) discard; m = vec4(uInk, 1); } // a single layer: how much of it covers this spot, in its own colour
   if (uPlan > 0.) {
     vec2 q = min(vP.xy - uRect.xy, uRect.zw - vP.xy) / (fwidth(vP.x) * uLine);
     float k = min(1., m.a * 1.7) / max(m.a, .001);   // from far away wires thin out to a tint, so make it stronger
@@ -314,6 +314,7 @@ export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return 
 // ---------------------------------------------------------------- layout files
 // Each file is a gzipped binary written out as text (base64), so any web host will serve it.
 const cache = {};
+const SHADE = { met1: .30, li1: .46, poly: .46, diff: .50 };
 export function loadChip(url, onProgress) {
   return cache[url] ??= (async () => {
     const res = await fetch(url); if (!res.ok) throw new Error('Could not load ' + url);
@@ -598,12 +599,12 @@ export class ChipView {
     const list = ['diff', 'poly', 'li1', 'met1', 'met2', 'met3', 'ram'].flatMap(m => { const s = sets.find(q => q.names.includes(m)); return s ? [{ l: I[m], name: m, tex: s.tex, pick: [0, 1, 2, 3].map(c => +(c === s.names.indexOf(m))), low: keep.has(I[m]) }] : []; });
     this.sheets = { list, rect: [0, 0, S, S * high / N] }; return true;
   }
-  // far: how much of the wires is a picture, near: how much of the circuits
+  // far: how much of the wires is a picture, near: how much of the circuits. Under real wires they lie in the shadow, the deeper the darker
   drawSheets(u, far, near) {
     const gl = this.gl, plan = this.cam.flat || 0, ink = this.o.ink || {}; gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(u.uMapOn, 1); gl.uniform4f(u.uRect, ...this.sheets.rect);
     for (const s of this.sheets.list) {
       const a = (s.low ? Math.max(far, near) : far) * (this.vis[s.l] ? this.alpha[s.l] : 0); if (a < .004) continue; const c = srgb(this.o.palette[s.name][0]), d = plan && ink[s.name] ? srgb(ink[s.name]) : c;
-      gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform4f(u.uPick, ...s.pick); gl.uniform3f(u.uInk, ...c.map((v, i) => Math.sqrt(v + (d[i] - v) * plan) * (1 - .26 * far * (1 - plan)))); gl.uniform1f(u.uFade, a); gl.uniform1f(u.uPz, this.z(s.l)[1] - .012); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform4f(u.uPick, ...s.pick); gl.uniform3f(u.uInk, ...c.map((v, i) => Math.sqrt(v + (d[i] - v) * plan) * (1 - (far > 0 ? .26 * far : SHADE[s.name] || 0) * (1 - plan)))); gl.uniform1f(u.uWide, far > 0 ? 2.6 : 1); gl.uniform1f(u.uFade, a); gl.uniform1f(u.uPz, this.z(s.l)[1] - .012); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     gl.uniform4f(u.uPick, 0, 0, 0, 0); gl.depthMask(true); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white);
   }
