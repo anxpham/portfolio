@@ -511,7 +511,7 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
 @media(min-width:761px){
   .top a{font-size:15px}.top .name{font-size:17px}.top .name small{font-size:13px}.top .cv{min-height:36px;padding:0 15px;font-size:14.5px}
   body{font-size:15.8px}h2,.head h2,.end h2{font-size:clamp(27px,min(2.13vw,4.5svh),37px)}
-  .hero h1{font-size:clamp(52px,min(4.8vw,9.65svh),88px);line-height:.94}.hero .lead{font-size:clamp(16px,1.07vw,18.5px);margin-top:clamp(14px,2.5svh,23px);max-width:50ch;text-wrap:balance}.go{margin-top:clamp(16px,2.7svh,25px)}.portrait img{height:clamp(195px,min(36svh,29vw),370px)}
+  .hero h1{font-size:clamp(52px,min(4.8vw,9.65svh),88px);line-height:.94}.hero .lead{font-size:clamp(16px,1.07vw,18.5px);margin-top:clamp(14px,2.5svh,23px);max-width:58ch;text-wrap:balance}.go{margin-top:clamp(16px,2.7svh,25px)}.portrait img{height:clamp(195px,min(36svh,29vw),370px)}
   .btn{min-height:44px;padding:0 19px;font-size:15.5px}.go a:not(.btn){font-size:15.5px}
   .live .chapter h2{font-size:clamp(28px,min(2.55vw,5.35svh),45px)}.live .chapter p{font-size:16px}.live .explore{font-size:16px}
   .job.first h3{font-size:clamp(23.5px,min(1.8vw,3.7svh),31px)}.job h3{font-size:clamp(19.5px,1.29vw,23px)}.job .kind{font-size:15px;margin-top:4px}.job p{font-size:15.5px;margin-top:8px}.nums dt{font-size:14px}.nums dd{font-size:21px}.job.first .nums dd{font-size:clamp(21px,1.43vw,25px)}.job .open{font-size:15.5px}
@@ -528,7 +528,7 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
   .band{padding-block:clamp(32px,min(3.2vw,5.8svh),52px)}.head{margin-bottom:clamp(14px,2.2svh,20px)}
   .work{gap:clamp(14px,1.35vw,22px)}.job{padding:clamp(14px,1.2vw,20px);gap:clamp(14px,1.3vw,20px)}.job:not(.first,.wide) img{aspect-ratio:2.2/1}.job.first img,.job.wide img{aspect-ratio:1.8/1}.job.first img[src*="block."]{object-fit:contain}.job .nums{padding-top:13px;margin-top:13px}.job .open{padding-top:13px}.job .uses{margin-top:9px}
   .rows>div{padding:15px 0}.ed>div{padding:11px 0}.ed dd{font-size:15.5px}.certs li{padding-block:15px}
-  .part{padding-block:clamp(30px,2.9vw,46px)}.sh{margin-bottom:clamp(14px,1.4vw,20px)}.specs dl div{padding:10px 0}.next{padding-block:clamp(24px,2.3vw,34px)}
+  .part{padding-block:clamp(28px,2.3vw,38px)}.sh{margin-bottom:clamp(14px,1.4vw,20px)}.specs dl div{padding:10px 0}.next{padding-block:clamp(24px,2.3vw,34px)}
   .end .wrap{padding-block:clamp(40px,4vw,64px) 26px}.end .mail{margin-top:14px;font-size:clamp(18px,1.3vw,21px)}.end ul{margin-top:8px}.end .foot{margin-top:clamp(26px,2.6vw,40px);padding-top:16px;font-size:14px}
   .card .viewer .stage{height:clamp(360px,100svh - 172px - var(--tools,120px),720px)}
 }
@@ -558,3 +558,16 @@ html.bars::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-bo
 @media(prefers-reduced-motion:no-preference){.enter .hero :is(h1,.lead,.go>*,.portrait){animation:enter .62s cubic-bezier(.22,.7,.25,1) var(--at,0s) backwards}.enter .hero .lead{--at:.06s}.enter .hero .go>:nth-child(1){--at:.12s}.enter .hero .go>:nth-child(2){--at:.16s}.enter .hero .go>:nth-child(3){--at:.2s}.enter .hero .portrait{--at:.16s}.enter .stick .instant{animation:appear .7s ease-out .06s backwards}.enter .stick :is(.cue,.jump){animation:appear .5s ease-out .36s backwards}}
 /* a project page opens the same way, but quicker: title, text, the numbers one by one, the facts, then the picture. It plays when the page is shown */
 @media(prefers-reduced-motion:no-preference){.page :is(.back,.brief h1,.brief .lede,.brief .nums>*,.brief .facts,.brief .shot){animation:enter .5s cubic-bezier(.22,.7,.25,1) var(--at,0s) backwards}.page .brief .lede{--at:.03s}.page .brief .nums{animation:appear .36s ease-out .05s backwards}.page .brief .nums>:nth-child(1){--at:.06s}.page .brief .nums>:nth-child(2){--at:.09s}.page .brief .nums>:nth-child(3){--at:.12s}.page .brief .nums>:nth-child(4){--at:.15s}.page .brief .facts{--at:.15s}.page .brief .shot{--at:.08s}.page>.local{animation:appear .36s ease-out .1s backwards}.page>.local+*{animation:appear .4s ease-out .12s backwards}}
+/* sections that took two screens for what fits on one */
+.job:not(.first) .nums.four{grid-template-columns:.62fr .9fr 1.1fr 1.3fr;gap:14px 18px}@media(max-width:1000px){.job:not(.first) .nums.four{grid-template-columns:1fr 1fr;gap:16px 20px}.job:not(.first) .nums.four div:nth-child(3){grid-column:auto}}
+.part.two>div>.scroll:first-child{margin-top:0}
+@media(min-width:1001px){
+  .duet{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}.duet .dia{display:grid;align-content:center;margin:0}.duet .cad{display:contents}.duet .cad>div{grid-column:1/-1;display:grid;grid-template-columns:.8fr 1.25fr 1.3fr .9fr;gap:0 32px}.duet .cad :is(h3,p){margin:0;font-size:15px}.duet .cad h3{font-size:18px}
+  .bench{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:18px;align-items:start}.bench .photos.three{margin:0;grid-template-columns:1fr;gap:14px}.bench .photos.three figure{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:center}.bench .photos.three figcaption{margin:0;font-size:14.5px;text-wrap:balance}
+  #plant-monitor-time{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);grid-template-rows:auto auto 1fr;row-gap:16px}#plant-monitor-time>div{display:contents}#plant-monitor-time :is(h2,p){grid-column:1;margin:0}#plant-monitor-time figure{grid-column:2;grid-row:1/4;margin:0}
+  .part.two .bars>div{grid-template-columns:minmax(0,248px) minmax(0,1fr)}#rhythm-game-logic .bars{gap:11px}#rhythm-game-logic .bars dd{gap:3px}#rhythm-game-logic .bar{font-size:13.5px;line-height:17px}#rhythm-game-logic .bar i{height:13px}
+  #rhythm-game-inside{padding-bottom:0}#pipelined-cpu-checks th{white-space:nowrap}
+}
+@media(min-width:821px){.bench .pinned li:nth-child(1),.bench .pinned li:nth-child(3){left:auto!important;right:1.4%}}
+@media(min-width:1001px) and (max-width:1659px){.bench .pinned li{font-size:12.5px;padding:3px 8px 5px}.bench .pinned li b{font-size:13.5px}}
+@media(max-width:760px){.bench .photos.three{gap:12px}.bench .photos.three figure{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.bench .photos.three figcaption{margin:0;text-wrap:balance}}
