@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=136';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=136';
-import { Life, LifeOnChip } from './live.js?v=136';
-import { spark } from './spark.js?v=136';
-import { Edges, outline } from './edges.js?v=136';
+import { loadChip, hex, smooth } from './chip.js?v=137';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=137';
+import { Life, LifeOnChip } from './live.js?v=137';
+import { spark } from './spark.js?v=137';
+import { Edges, outline } from './edges.js?v=137';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -38,7 +38,7 @@ export class Flight {
     try {
       const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
       const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, gatesFrom: 200, lightsOver: true, onLost: () => this.still() });
-      this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
+      this.life = new Life(places); this.life.load('Clear'); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
       const f = places.one, box = r => [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]], gate = [205.945, 574.155, .15, .65];
       this.edges = new Edges(this.stick, this.cv); this.cell = { loops: outline([...f.gates.map(q => q.slice(1)), f.flop]), z: 1.5, tall: 2.7, dim: .68 }; this.gate = { loops: [box(gate)], z: .285, tall: .095, dim: .24 }; // the 17 circuits of one cell, and the gate of one transistor
       this.cuts = layout.layers.map(([n]) => CUTS.findIndex(c => c[0].test(n)));
@@ -131,14 +131,16 @@ export class Flight {
       const S = Math.max(v.W, v.H), e = v.eye || [v.W / 2, -S, S], m = .56 * S / Math.max(e[2], S * .3), a = calm() ? 2.2 : performance.now() / 5200; // the lamp drifts, and leans with the mouse
       v.lamp = [v.W / 2 + (v.W / 2 - e[0]) * m + S * (.42 * Math.cos(a) + this.sway[0] * .9), v.H / 2 + (v.H / 2 - e[1]) * m + S * (.42 * Math.sin(a * 1.31) - this.sway[1] * .9), S * .56];
     }
-    const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); if (L.unfold > .01 !== !!this.board) { this.board = L.unfold > .01; if (this.board) this.begin(); } L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9; if (L.hot >= 0 && L.unfold < .98) this.point(null);
-    L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * mix(.8, 1, d)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
+    const L = this.lights; L.unfold = smooth(1.12, 1.92, k) * (1 - smooth(2.06, 2.40, k)); L.threads = smooth(1.35, 1.95, k) * (1 - smooth(2.04, 2.26, k)); L.links = L.threads * .9; if (L.hot >= 0 && L.unfold < .98) this.point(null);
+    // the game belongs to the coloured chip and its board. The silicon above has no lights, and once the board has folded away the game stands still
+    const plays = k > .58 && k < 2.44; if (plays !== !!this.plays) { this.plays = plays; if (plays) this.begin(); else if (k < 1) this.life.load('Clear'); }
+    L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * smooth(.40, .62, k)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const live = this.life.now[22 * 32 + 23];
     this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.cue.classList.toggle('night', d > .3); const p = 1 - smooth(2.02, 2.46, k); this.panel.style.setProperty('--play', p.toFixed(3)); this.panel.classList.toggle('off', p < .02); this.panel.inert = p < .5; // the game buttons fade out while the board folds away
     this.onroom?.(this.dark);
     return live;
   }
-  // The game waits, standing still, until the board begins to rise from the chip. Then it starts from the beginning, each time with the next of three patterns
+  // Every time the coloured chip comes into view the game starts from the beginning, with the next of three patterns
   begin() { this.pick(['Acorn', 'Glider', 'Pulsar'][(this.turns = (this.turns ?? -1) + 1) % 3]); this.chosen = false; this.idle = 0; this.clock = -.3; }
   pick(g) { this.panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g && g !== 'Clear')); this.life.load(g); }
   // the circuits in question. Light stands on their edge, in fine rays that slowly change
@@ -159,7 +161,7 @@ export class Flight {
       const zooms = Math.abs(this.goal - this.k) > .0008, leans = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002, calmly = !zooms && !leans && !this.dirty; if (now - last < (calmly ? 30 : zooms ? each : 12)) return;
       const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now;
       const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.rest(gone);
-      const shows = this.k < 2.92; if (this.playing && this.board) { // closer in, no light of the game is in the picture any more, so nothing has to be drawn again
+      const shows = this.k < 2.92; if (this.playing && this.plays) { // closer in, no light of the game is in the picture any more, so nothing has to be drawn again
         this.clock += gone; if (this.clock > .12) { this.clock = 0; const was = this.life.now; this.life.step(); this.idle = this.life.now.some((v, i) => v !== was[i]) ? 0 : (this.idle || 0) + 1; if (!this.chosen && (this.life.gen > 520 || this.idle > 14)) this.begin(); } } // nothing moves any more: on to the next one
       const moving = shows && this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
