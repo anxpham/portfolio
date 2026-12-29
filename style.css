@@ -602,7 +602,7 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 /* a hidden layer answers the mouse like any other, so it is clear that it can be turned on */
 .viewer .layers [aria-pressed=false]:is(:hover,:focus-visible){border-color:var(--mint);color:var(--mint)}.viewer .layers [aria-pressed=false]:is(:hover,:focus-visible) i{opacity:.75}
 /* the dark room of the board above the chip */
-@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){@media not (prefers-reduced-transparency:reduce){html:has(.viewer.night){--glass:#fbfbfce3}}}.local{transition:background-color .35s}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){@media not (prefers-reduced-transparency:reduce){html:has(.page:not([hidden]) .viewer.night){--glass:#fbfbfce3}}}.local{transition:background-color .35s}
 .viewer .where,.viewer .hint,.viewer .ruler,.viewer .ruler i,.viewer .zoom button,.viewer .tour [data-t=play]{transition:background-color .35s,color .35s,border-color .35s,opacity .5s}
 .viewer.night .where,.viewer.night .hint{background:none;color:#f1f1ef}.viewer.night .ruler{background:none;color:#f1f1ef}.viewer.night .ruler i{border-color:#f1f1ef}
 .viewer.night .zoom button,.viewer.night .whole{background-color:#ffffff}.viewer.night .look .on{box-shadow:0 0 0 1px #ffffff66}
