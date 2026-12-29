@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=147';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=147';
-import { Life, LifeOnChip } from './live.js?v=147';
-import { spark } from './spark.js?v=147';
-import { Edges, outline } from './edges.js?v=147';
+import { loadChip, hex, smooth } from './chip.js?v=148';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=148';
+import { Life, LifeOnChip } from './live.js?v=148';
+import { spark } from './spark.js?v=148';
+import { Edges, outline } from './edges.js?v=148';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -82,7 +82,7 @@ export class Flight {
     this.scrolled = clear * (this.low && !first ? seen(.60, .70, .84, .96) : this.low ? seen(.02, .07, .30, .38) : seen(.02, .07, .74, .86)); this.hint(); if (this.view?.VP) this.clear();
     this.goal = calm() ? (t < .5 ? k : next) : k + (next - k) * [() => smooth(.02, .96, t), () => smooth(.04, 1, t), () => smooth(.2, .86, t), () => Math.max(0, Math.min(1, (t - .14) / .76))][i]();
   }
-  hint() { this.cue.style.opacity = Math.max(this.scrolled, this.rested || 0).toFixed(3); }
+  hint() { const o = Math.max(this.scrolled, this.rested || 0); this.cue.style.opacity = o.toFixed(3); this.cue.classList.toggle('on', o > .01); } // the line under it falls for as long as you can see it
   // the thin line under the hint always ends well above the chip
   clear() {
     if (!+this.cue.style.opacity) return; const v = this.view, W = v.W, H = v.H, x = this.cue.offsetLeft, C = [[-7, -7], [W + 7, -7], [W + 7, H + 7], [-7, H + 7]].map(q => v.project(q[0], q[1], 0)); let y = 1e9;
