@@ -25,16 +25,16 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=167">
+<link rel="stylesheet" href="style.css?v=169">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=167"></script>
-<link rel="modulepreload" href="js/home.js?v=167">
-<link rel="modulepreload" href="js/chip.js?v=167">
-<link rel="modulepreload" href="js/viewer.js?v=167">
-<link rel="modulepreload" href="js/models.js?v=167">
-<link rel="modulepreload" href="js/live.js?v=167">
+<script type="module" src="js/app.js?v=169"></script>
+<link rel="modulepreload" href="js/home.js?v=169">
+<link rel="modulepreload" href="js/chip.js?v=169">
+<link rel="modulepreload" href="js/viewer.js?v=169">
+<link rel="modulepreload" href="js/models.js?v=169">
+<link rel="modulepreload" href="js/live.js?v=169">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
@@ -73,7 +73,7 @@
       <div class="intro">
         <h1>An Pham</h1>
         <p class="lead">I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle, focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished&nbsp;layout.</p>
-        <p class="go"><a class="btn main" href="#projects">See the projects</a><a class="btn ghost" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a><a class="in" href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a></p>
+        <p class="go"><a class="btn main" href="#projects">See the projects</a><a class="btn ghost" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a><a class="soc li" href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a></p>
       </div>
     </div></div>
     <div class="chapter long"><div class="wrap">
@@ -203,7 +203,7 @@
 <footer class="end" id="contact"><div class="wrap">
   <div class="touch"><div><h2>Get in touch</h2><p class="open">I’d love to talk about internships and <span class="nb">co-ops</span> in digital IC, ASIC and physical design.</p></div><div>
   <a class="mail" href="mailto:apham153@uw.edu">apham153@uw.edu</a>
-  <ul><li><a href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li></ul></div></div>
+  <ul><li><a class="soc li" href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a></li><li><a href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li></ul></div></div>
   <div class="foot"><p>An Pham, Seattle, Washington</p><p>This website was built with the support of a Claude agent, using the final files and reports of each project, such as GDS layouts, Verilog code and verification reports.</p></div>
 </div></footer>
 <script>/* reloading at a section, like #projects, stays at that section */if(history.scrollRestoration==="manual"&&location.hash.length>1){const e=document.getElementById(location.hash.slice(1));if(e)e.scrollIntoView()}</script>

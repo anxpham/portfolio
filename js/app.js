@@ -48,7 +48,9 @@ document.addEventListener('click', e => {
 addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); document.fonts?.ready.then(mark);
 
 // past: only the last bit of the dark room is left behind the bar. It would show through as a gray stripe, with the button in it, so there the bar is solid
-function bar() { const f = $('#top'), end = f ? f.offsetTop + f.offsetHeight : 0, there = !!flight && f.classList.contains('live'), over = there && scrollY < end - 56; top.classList.toggle('over', over); top.classList.toggle('past', there && !over && scrollY < end); top.classList.toggle('solid', over && scrollY > 6); night(); }
+function bar() { const f = $('#top'), end = f ? f.offsetTop + f.offsetHeight : 0, there = !!flight && f.classList.contains('live'), over = there && scrollY < end - top.offsetHeight;
+  if (there && over !== top.classList.contains('over')) { top.classList.add('cut'); requestAnimationFrame(() => requestAnimationFrame(() => top.classList.remove('cut'))); }
+  top.classList.toggle('over', over); top.classList.toggle('past', there && !over && scrollY < end); top.classList.toggle('solid', over && scrollY > 6); f?.classList.toggle('leaving', there && scrollY > end - innerHeight * .72); night(); }
 function night() { document.documentElement.classList.toggle('night', top.matches('.over.dark')); } // the scrollbar goes dark with the room around the chip
 if (innerWidth > document.documentElement.clientWidth) { document.documentElement.classList.add('pcbar'); try { sessionStorage.bar = 1; } catch { /* private window */ } }
 // wide things on a small screen: fade the edge while there is more to the side, and say so under a diagram
@@ -78,7 +80,7 @@ function soon(go) {
   addEventListener('scroll', look, { passive: true }); look();
 }
 if (home) {
-  if (gl) import('./home.js?v=167').then(({ Flight }) => {
+  if (gl) import('./home.js?v=169').then(({ Flight }) => {
     const f = $('#top'); flight = new Flight(f); flight.onroom = d => { top.classList.toggle('dark', d); night(); }; bar(); mark();
     const start = () => flight.start().then(() => { try { sessionStorage.met = 1; } catch { /* private window */ } });
     if (scrollY < 9 && (!location.hash || location.hash === '#top')) start(); else requestAnimationFrame(() => requestAnimationFrame(() => soon(start)));
@@ -88,10 +90,10 @@ if (home) {
 }
 // ---- the page of a project: its 3D view, its demo and its charts
 let shut = null, m = null; const begin = () => { page.sides = () => sides(page); shut = m.open(page, gl); sides(page); spied = null; spy(); };
-if (page) import('./projects.js?v=167').then(p => { m = p; begin(); });
+if (page) import('./projects.js?v=169').then(p => { m = p; begin(); });
 bar(); spy(); mark();
 // ---- the About page: the line from Vietnam to Seattle, with a light that rests where today is
-const way = $('.way'); if (way) import('./way.js?v=167').then(({ Way }) => new Way(way, calm()));
+const way = $('.way'); if (way) import('./way.js?v=169').then(({ Way }) => new Way(way, calm()));
 // always the newest resume: a browser may keep an old copy of a file for some minutes, but not under a new address
 for (const el of $$('a[href^="files/An-Pham-Resume.pdf"]')) el.href = 'files/An-Pham-Resume.pdf?' + Math.floor(Date.now() / 6e4);
 
