@@ -24,15 +24,15 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=150">
+<link rel="stylesheet" href="style.css?v=151">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* a fade between two pages that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=150"></script>
-<link rel="modulepreload" href="js/home.js?v=150">
-<link rel="modulepreload" href="js/chip.js?v=150">
-<link rel="modulepreload" href="js/viewer.js?v=150">
-<link rel="modulepreload" href="js/models.js?v=150">
-<link rel="modulepreload" href="js/live.js?v=150">
+<script type="module" src="js/app.js?v=151"></script>
+<link rel="modulepreload" href="js/home.js?v=151">
+<link rel="modulepreload" href="js/chip.js?v=151">
+<link rel="modulepreload" href="js/viewer.js?v=151">
+<link rel="modulepreload" href="js/models.js?v=151">
+<link rel="modulepreload" href="js/live.js?v=151">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back"},"eagerness":"moderate"}]}</script>
 </head>
@@ -98,7 +98,7 @@
   <div class="head"><h2>Projects</h2><p>Open one to see how it works and what the results are. You can turn the finished layouts around in 3D, watch the processor run step by step, or play the FPGA game.</p></div>
   <div class="work">
     <a class="job first" href="game-of-life.html">
-      <figure><img src="img/block.webp?v=150" srcset="img/block-small.webp?v=150 840w, img/block.webp?v=150 1680w" sizes="(max-width: 760px) 64vw, (max-width: 1000px) 92vw, 760px" width="1680" height="1050" loading="lazy" alt="A small square of the Game of Life chip pulled apart into its layers, from the silicon at the bottom to the thick power wires at the top"></figure>
+      <figure><img src="img/block.webp?v=151" srcset="img/block-small.webp?v=151 840w, img/block.webp?v=151 1680w" sizes="(max-width: 760px) 64vw, (max-width: 1000px) 92vw, 760px" width="1680" height="1050" loading="lazy" alt="A small square of the Game of Life chip pulled apart into its layers, from the silicon at the bottom to the thick power wires at the top"></figure>
       <div><h3>Game of Life accelerator</h3>
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A program usually works through the Game of Life one cell at a time. This chip gives every cell its own small circuit, so the whole board updates at once. I led a team of two, from the Verilog to the finished layout.</p>
@@ -106,7 +106,7 @@
       <dl class="nums"><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>power, estimated after routing</dt><dd>40.6 mW</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="register-file.html">
-      <figure><img src="img/rf.webp?v=150" srcset="img/rf-small.webp?v=150 840w, img/rf.webp?v=150 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the register file: orange and silver wires crossing over gold and red ones"></figure>
+      <figure><img src="img/rf.webp?v=151" srcset="img/rf-small.webp?v=151 840w, img/rf.webp?v=151 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the register file: orange and silver wires crossing over gold and red ones"></figure>
       <div><h3>45 nm register file</h3>
       <p class="kind">Full-custom layout, FreePDK45, Cadence Virtuoso</p>
       <p>A small, fast memory drawn by hand, transistor by transistor. I led a team of three and designed the <span class="nb">208-bit</span> storage array.</p>
@@ -114,7 +114,7 @@
       <dl class="nums"><div><dt>transistors</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>read errors, once I fixed the clock</dt><dd>238 to 0</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="gcd-accelerator.html">
-      <figure><img src="img/gcd.webp?v=150" srcset="img/gcd-small.webp?v=150 840w, img/gcd.webp?v=150 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="The whole GCD chip seen at an angle, with its logic glowing in the middle"></figure>
+      <figure><img src="img/gcd.webp?v=151" srcset="img/gcd-small.webp?v=151 840w, img/gcd.webp?v=151 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="The whole GCD chip seen at an angle, with its logic glowing in the middle"></figure>
       <div><h3>GCD accelerator</h3>
       <p class="kind">RTL to GDSII, SkyWater 130 nm</p>
       <p>A <span class="nb">32-bit</span> circuit that finds the greatest common divisor of two numbers, connected through an on-chip router and an <span class="nb">8-bit</span> link.</p>
@@ -130,7 +130,7 @@
       <dl class="nums four"><div><dt>stages</dt><dd>5</dd></div><div><dt>logic gates</dt><dd>36,037</dd></div><div><dt>test programs correct</dt><dd>9 of 9</dd></div><div><dt>cycles per instruction, sorting</dt><dd>1.19</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job" href="clock-generator.html">
-      <figure><img src="img/clk.webp?v=150" srcset="img/clk-small.webp?v=150 840w, img/clk.webp?v=150 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the clock generator with its top metal removed and the ring of inverters glowing"></figure>
+      <figure><img src="img/clk.webp?v=151" srcset="img/clk-small.webp?v=151 840w, img/clk.webp?v=151 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Close view of the clock generator with its top metal removed and the ring of inverters glowing"></figure>
       <div><h3>Clock generator</h3>
       <p class="kind">Gates to GDSII, SkyWater 130 nm</p>
       <p>A ring of inverters that makes its own clock. Switches change the length of the ring, and with it the speed.</p>
@@ -154,7 +154,7 @@
       <dl class="nums"><div><dt>water readings a second</dt><dd>50</dd></div><div><dt>tasks on two cores</dt><dd>7</dd></div><div><dt>of the time spent reading the water</dt><dd>under 1%</dd></div></dl><span class="open">Open project</span></div>
     </a>
     <a class="job wide" href="amplifier.html">
-      <figure><img src="img/ota.webp?v=150" srcset="img/ota-small.webp?v=150 840w, img/ota.webp?v=150 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with dark red resistor strips behind them"></figure>
+      <figure><img src="img/ota.webp?v=151" srcset="img/ota-small.webp?v=151 840w, img/ota.webp?v=151 1680w" sizes="(max-width: 760px) 64vw, 620px" width="1680" height="1050" loading="lazy" alt="Sketch of the amplifier laid out as a chip: interleaved transistors inside guard rings, with dark red resistor strips behind them"></figure>
       <div><h3>Five-transistor amplifier</h3>
       <p class="kind">Analog design, 45 nm</p>
       <p>An analog circuit in a 45 nm process, sized with a partner to turn a 250 mV signal into one of nearly 1 V at 100 MHz. The layout in the picture was not drawn by hand. It is a sketch, generated later from the real sizes.</p>
