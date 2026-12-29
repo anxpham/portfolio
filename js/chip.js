@@ -296,6 +296,39 @@ void main(){
   c = c * (1. + c / 6.) / (1. + c * .75); c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
   o = vec4(c, 1.) * uFade;
 }`;
+// The same chip the way a camera sees it under a big, soft lamp: silver metal, and pale colours that change from block to block, because the wires lie closer in one place than in another
+const FS_REAL = `#version 300 es
+precision highp float;
+in vec3 vP; in vec2 vUV; uniform sampler2D uAttr, uSpec; uniform vec4 uCore; uniform vec3 uLamp, uLook, uSide[2], uPitch; uniform float uFade, uSpan; out vec4 o;
+vec3 split(float path){ return texture(uSpec, vec2(path / 3., .5)).rgb; }
+// the colours one set of lines throws. The lamp is wide, so neighbouring colours run together a little and turn pale
+vec3 rays(float amount, float pitch, float along, float across){ float p = pitch * abs(across); return amount * exp(-along * along) * (split(p) * .5 + (split(p * .93) + split(p * 1.07)) * .25); }
+vec3 glass(float thick, float r2){ return .5 + .5 * cos(6.28318 * thick * sqrt(1. - min(r2, 1.8) / 3.8) / vec3(.61, .545, .455)); }
+void main(){
+  vec2 uv = (vP.xy - uCore.xy) / uSpan, e = min(vP.xy - uCore.xy, uCore.zw - vP.xy); float in_ = min(e.x, e.y);
+  vec3 V = normalize(uLook - vP), A = normalize(uLamp - vP), B = normalize(uSide[0] - vP), C = normalize(uSide[1] - vP);
+  vec2 s = A.xy + V.xy, b = B.xy + V.xy, d = C.xy + V.xy; float r2 = dot(s, s);
+  float soft = .35 + .32 * exp(-r2 / 1.1) + .62 * exp(-r2 / .13) + .10 * exp(-dot(b, b) / .9) + .10 * exp(-dot(d, d) / .9); // a big soft lamp, and two smaller ones
+  vec3 c;
+  if (in_ > 0.) {
+    vec4 m = texture(uAttr, uv, -.8), near = texture(uAttr, uv, 2.5), wide = texture(uAttr, uv, 4.5);
+    vec3 tint = glass(2.7 + .9 * wide.g + .9 * wide.r + .7 * wide.b, r2);         // the glass on top is a little thicker where there are more wires
+    vec3 metal = m.a * vec3(.90, .895, .88) * mix(vec3(1), .72 + .56 * tint, .42);
+    // wires lie further apart where there are fewer of them, so the colours change from place to place
+    vec3 full = clamp(near.rgb * vec3(1.5, 2.2, 1.6), 0., 1.), gap = uPitch * mix(vec3(1.75), vec3(.82), full);
+    vec3 lit = vec3(0); vec2 L[3] = vec2[3](s, b, d); float W[3] = float[3](1., .8, .66);
+    for (int i = 0; i < 3; i++) { vec2 q = L[i]; lit += W[i] * (rays(m.r, gap.x, q.x, q.y) + rays(m.g, gap.y, q.x, q.y) + rays(m.b, gap.z, q.y, q.x)); }
+    float g = dot(lit, vec3(.30, .55, .15)); lit = mix(vec3(g), lit, .80);        // pale, like through glass
+    c = metal * soft * .74 + lit * 2.35;
+    c *= 1. + .35 * (m.a - near.a) * (1.3 - .5 * m.a);
+    c *= smoothstep(0., uSpan * .004, in_) * .4 + .6;
+  } else {
+    float t = -in_ / uSpan, l = smoothstep(.0009, .0, abs(t - .0034)) + .7 * smoothstep(.0009, .0, abs(t - .0066));
+    vec3 f = glass(3.12, r2); c = mix(vec3(dot(f, vec3(.33))), f, .5) * soft * .17 + .012 + l * soft * .30;
+  }
+  c = c * (1. + c / 6.) / (1. + c * .62); c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
+  o = vec4(c, 1.) * uFade;
+}`;
 function spectrum(n = 512) {                     // what the eye sees when light of one path difference (0 to 3 um) adds up, for a lamp that is not a point
   const g = (x, a, m, s, t) => a * Math.exp(-.5 * ((x - m) * (x < m ? s : t)) ** 2), F = new Float32Array(n * 3), out = new Uint8Array(n * 4); let top = 0;
   for (let i = 0; i < n; i++) for (const m of [1, 2, 3]) for (let k = -8; k <= 8; k++) {
@@ -630,7 +663,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
       if (photo) { const K = new Float32Array(68); L.layers.forEach(([n], l) => K.set(photo[n] || [.2, 0, 0, 0], l * 4)); gl.uniform4fv(u.uKind, K); gl.uniform1f(u.uFlat, this.o.analog ? 1 : 0); }
       gl.uniformMatrix4fv(u.uVP, false, new Float32Array([2 / w, 0, 0, 0, 0, 2 / w, 0, 0, 0, 0, -.05, 0, -(2 * x / w + 1), -(2 * y / w + 1), 0, 1]));
       this.budget = 1e9; for (const [t, k] of es) { const e = typeof k === 'string' ? this.tileOf(k, t) : k; if (!e) continue; /* by name, because a block can be sorted anew between two steps */ gl.uniform2f(u.uTile, (t % L.nt) * L.tile * L.unit, Math.floor(t / L.nt) * L.tile * L.unit); this.drawLayers(e, 0, L.layers.length - 1, 4, gl.TRIANGLE_STRIP); } // straight from above only the lids show
-      if (photo && this.top) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridOn, 0, L.layers.length - 1, 4); }
+      if (photo && this.top) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.shotGrid ?? this.gridOn, 0, L.layers.length - 1, 4); }
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, partF); gl.blitFramebuffer(0, 0, B, B, 0, 0, B, B, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, partF); gl.bindTexture(gl.TEXTURE_2D, map); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, i * B, j * B, 0, 0, B, Math.min(B, high - j * B)); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       free(); yield (j * n + i + 1) / (rows * n); if (gone()) return false;
@@ -639,7 +672,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
     if (photo) { this.swap?.(); if (this.shot) gl.deleteTexture(this.shot); this.shot = map; return true; } if (spot) { if (this.near) gl.deleteTexture(this.near.map); this.near = { map, rect: [X0, Y0, X0 + S, Y0 + S] }; return true; } if (this.map) { this.swap?.(); gl.deleteTexture(this.map); } this.map = map; this.mapRect = [0, 0, S, S * high / N]; this.win = null; return true;
   }
   drawShot(vp) {                                 // lamp: where the light hangs, in um. mix: how much of the photo covers the drawing
-    const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, FS_PHOTO), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
+    const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, this.o.lightsOver || this.o.analog ? FS_PHOTO : FS_REAL), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
     if (!this.spec) { this.spec = this.tex(512, 1, gl.RGBA8, gl.RGBA); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, 1, gl.RGBA, gl.UNSIGNED_BYTE, spectrum()); }
     gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform4f(u.uRect, ...d); gl.uniform1f(u.uPz, 0); gl.uniform4f(u.uCore, 0, 0, this.W, this.H); gl.uniform1f(u.uSpan, S);
     gl.uniform1f(u.uFlat, this.o.analog ? 1 : 0); gl.uniform3f(u.uPitch, ...(this.o.pitch || [.68, .42, .46])); gl.uniform3f(u.uLamp, ...this.lamp); gl.uniform3f(u.uLook, ...this.eye); { const e = this.eye, t = .6 * S / Math.max(e[2], S * .3), X = this.W / 2 + (this.W / 2 - e[0]) * t, Y = this.H / 2 + (this.H / 2 - e[1]) * t; gl.uniform3fv(u.uSide, [X + S * .1, Y + S * 1.02, S * .6, X - S * 1.15, Y - S * .1, S * .6]); } gl.uniform1f(u.uFade, this.mix);

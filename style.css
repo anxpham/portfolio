@@ -592,8 +592,10 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 .viewer .look [data-v=photo]:hover{border-color:#6f6a86;color:#171717;background:linear-gradient(100deg,#d3cbea,#c2d8ec 30%,#bde3d6 58%,#e5e3b6 82%,#eccdb9)}
 .viewer .look [data-v=photo].on{border-color:#2b2836;background:linear-gradient(100deg,#40335f,#2d4a68 30%,#23594f 58%,#56562a 82%,#663a26);color:#ffffff}
 .viewer .look button{white-space:nowrap}
-/* the power grid is off at first, and the chip says so, with a way to turn it on */
-.viewer .whole button{display:none;min-height:0;margin:0 0 0 12px;padding:0 0 0 12px;border:0;border-left:1px solid #c9c9c6;border-radius:0;background:none;color:var(--pale);font-size:inherit;line-height:inherit;pointer-events:auto}.viewer .whole u{margin-left:5px;color:var(--accent);text-underline-offset:3px}.viewer .whole button:hover{color:var(--ink)}
-.viewer.nogrid:not(.inpart) .whole button{display:inline}
+/* the power grid is off at first, and a quiet note in a soft red says so */
+.viewer .whole .off{display:none;margin:-7px -13px -8px 13px;padding:7px 13px 8px;border-left:1px solid #e8d2cc;border-radius:0 2px 2px 0;background:#fbeeea;color:#9a3323;transition:opacity .4s,display .4s allow-discrete;opacity:0}
+.viewer.nogrid:not(.inpart) .whole .off{display:inline-block;opacity:1}
 @media(min-width:761px) and (max-width:1300px){.viewer.nogrid:not(.inpart,.touring) .tour{padding-left:270px}}
-@media(max-width:760px){.viewer.nogrid:not(.inpart) .whole button{display:block;margin:1px 0 0;padding:0;border:0}.viewer.nogrid:not(.inpart,.touring) .tour{bottom:80px}.viewer.nogrid:not(.inpart) .where{bottom:80px}.viewer.nogrid.guided:not(.inpart) .where{bottom:132px}.viewer.real.nogrid.lit:not(.inpart) .hint{bottom:78px}.viewer.real.nogrid.guided.lit:not(.inpart) .hint{bottom:130px}}
+@media(max-width:760px){.viewer.nogrid:not(.inpart) .whole .off{display:block;margin:5px -10px -6px;padding:3px 10px 5px;border:0;border-top:1px solid #e8d2cc;border-radius:0 0 2px 2px}.viewer.nogrid:not(.inpart,.touring) .tour{bottom:80px}.viewer.nogrid:not(.inpart) .where{bottom:80px}.viewer.nogrid.guided:not(.inpart) .where{bottom:132px}.viewer.real.nogrid.lit:not(.inpart) .hint{bottom:78px}.viewer.real.nogrid.guided.lit:not(.inpart) .hint{bottom:130px}}
+/* a hidden layer answers the mouse like any other, so it is clear that it can be turned on */
+.viewer .layers [aria-pressed=false]:is(:hover,:focus-visible){border-color:var(--mint);color:var(--mint)}.viewer .layers [aria-pressed=false]:is(:hover,:focus-visible) i{opacity:.75}
