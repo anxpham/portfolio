@@ -1,5 +1,5 @@
 // app.js: decides which page is showing and starts the 3D views when they are needed.
-import { Flight } from './home.js?v=137';
+import { Flight } from './home.js?v=139';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const top = $('.top'), home = $('#home'), pages = $$('.page'), title = document.title; let flight = null, open = null, back = 0;
@@ -17,7 +17,7 @@ function mark() {
 const spot = el => el.id === 'top' ? 0 : Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - parseFloat(getComputedStyle(el).scrollMarginTop)));
 // after a jump everything is at once as it should be there: the zoom of the chip, and the buttons that only belong to some places
 const settle = () => { home.classList.add('cut'); setTimeout(() => home.classList.remove('cut'), 120); if (flight?.view) { flight.follow(); flight.k = flight.goal; flight.dirty = true; } };
-// one picture dissolves straight into the next, so the screen is never empty in between. put: what changes the page. An older browser fades the old one out, then the new one in
+// the page you leave fades out, then the next one fades in, in about a quarter of a second. put: what changes the page, and stops everything that ran on the old one
 let turn = 0;
 async function cross(old, put) {
   const me = ++turn; if (calm()) { put(); return; }
@@ -51,7 +51,7 @@ function show(first) {
     if (!open && page) back = scrollY;
     if (open) { open.hidden = true; open.close?.(); }
     home.hidden = !!page; document.documentElement.classList.remove('deep'); if (flight) flight.paused = !!page;
-    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; page.built = import('./projects.js?v=137').then(m => { if (open === page) { page.sides = () => sides(page); page.close = m.open(page, gl); sides(page); } }); }
+    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; page.built = import('./projects.js?v=139').then(m => { if (open === page) { page.sides = () => sides(page); page.close = m.open(page, gl); sides(page); } }); }
     else { document.title = title; if (!flight && gl) startFlight(); }
     // keyboard and screen reader users continue from the new page's title, or from the card they came from
     const at = first ? null : page ? $('h1', page) : open && $(`.job[href="#${open.id}"]`); if (page) $('h1', page).tabIndex = -1; at?.focus({ preventScroll: true });

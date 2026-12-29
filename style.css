@@ -551,7 +551,9 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 /* one page dissolves into the next, see cross() in app.js */
 ::view-transition{pointer-events:none}.top{view-transition-name:bar}::view-transition-old(bar){display:none}::view-transition-new(bar){animation:none}
 :root:active-view-transition .top:not(.over){--glass:#fbfbfc;--pane:none}
-::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
+/* the page you leave is gone before the next one comes in, so two pages never lie on top of each other */
+::view-transition{background:var(--bg)}::view-transition-group(root){animation-duration:.28s}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+::view-transition-old(root){animation:leave .09s ease-in both}::view-transition-new(root){animation:appear .19s ease-out .09s both}@keyframes leave{to{opacity:0}}
 /* opening the front page: the name, then the text, the buttons one by one, then the photo, and the chip fades in behind them. Once, and only with
    position and opacity, so the graphics card does it without redrawing anything */
 @keyframes enter{from{opacity:0;transform:translateY(16px)}}@keyframes appear{from{opacity:0}}
@@ -585,3 +587,8 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 .end .wrap h2{font-family:inherit;font-size:16px;font-weight:500;letter-spacing:0;color:var(--soft)}
 .end .open{margin:10px 0 0;max-width:21em;font-family:var(--title);font-size:clamp(26px,min(2.13vw,4.5svh),37px);line-height:1.22;letter-spacing:-.018em;text-wrap:balance}
 @media(min-width:861px){.end .touch{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}.end .touch>div:last-child{flex:none}.end .touch .mail{margin-top:0}}
+/* the realistic look has the sheen of the silicon it shows: pale while it waits, deep when it is chosen */
+.viewer .look [data-v=photo]{border-color:#b3b0bf;background:linear-gradient(100deg,#e3dff0,#d6e3ef 30%,#d3eae2 58%,#ecebcf 82%,#f0dfd2);color:#171717;font-weight:500}
+.viewer .look [data-v=photo]:hover{border-color:#6f6a86;color:#171717;background:linear-gradient(100deg,#d3cbea,#c2d8ec 30%,#bde3d6 58%,#e5e3b6 82%,#eccdb9)}
+.viewer .look [data-v=photo].on{border-color:#2b2836;background:linear-gradient(100deg,#40335f,#2d4a68 30%,#23594f 58%,#56562a 82%,#663a26);color:#ffffff}
+.viewer .look button{white-space:nowrap}
