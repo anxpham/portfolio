@@ -4,7 +4,7 @@
 
 export class Boxes {                             // looks like a chip layout to the 3D view
   constructor(size, layers, list, parts) {
-    this.size = size; this.layers = layers; this.unit = 1; this.tile = size[0]; this.nt = 1; this.cells = []; this.parts = parts;
+    this.size = size; this.layers = layers; this.unit = 1; this.tile = size[0]; this.nt = 1; this.cells = []; this.parts = parts; this.reach = Array(4).fill(Math.max(...size)); // one tile holds it all, so nothing is left out at the edge of the picture
     this.index = Object.fromEntries(layers.map((l, i) => [l[0], i])); this.list = list.map(b => [this.index[b[0]], ...b.slice(1)]);
   }
   expand(t, kind, keep) {

@@ -381,6 +381,8 @@ class Layout {
     // where each cell's boxes start, and which runs belong to each tile
     let at = 0;
     this.cells = h.cells.map(([name, runs, bb]) => { const c = { name, bb, runs: runs.map(([l, m]) => { const o = [l, at, m]; at += m; return o; }) }; return c; });
+    // how far, in um, a cell can stand out over the left, lower, right and upper side of the tile it is stored in. Some are turned around, and the write decoder is one cell as tall as its memory
+    const R = this.reach = [1, 1, 9.5, 9.5]; for (const c of new Set(this.rc)) { const b = this.cells[c >> 2].bb, x = c & 1 ? [-b[2], -b[0]] : [b[0], b[2]], y = c & 2 ? [-b[3], -b[1]] : [b[1], b[3]]; R[0] = Math.max(R[0], -x[0]); R[1] = Math.max(R[1], -y[0]); R[2] = Math.max(R[2], x[1]); R[3] = Math.max(R[3], y[1]); }
     const T = h.nt * h.nt;
     this.tileRuns = Array.from({ length: T }, () => []); this.tileWires = Array.from({ length: T }, () => []);
     for (let r = 0, s = 0; r < h.nRuns; s += this.rn[r++]) this.tileRuns[this.rt[r]].push([this.rc[r] >> 2, this.rc[r] & 3, s, this.rn[r]]);
@@ -602,8 +604,8 @@ export class ChipView {
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.cov); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   tilesIn(x0, y0, x1, y1) {
-    const T = this.L.tile * this.L.unit, n = this.L.nt, o = [], m = 9;
-    for (let j = Math.max(0, Math.floor((y0 - m) / T)); j <= Math.min(n - 1, Math.floor(y1 / T)); j++) for (let i = Math.max(0, Math.floor((x0 - m) / T)); i <= Math.min(n - 1, Math.floor(x1 / T)); i++) o.push(j * n + i);
+    const T = this.L.tile * this.L.unit, n = this.L.nt, o = [], R = this.L.reach;
+    for (let j = Math.max(0, Math.floor((y0 - R[3]) / T)); j <= Math.min(n - 1, Math.floor((y1 + R[1]) / T)); j++) for (let i = Math.max(0, Math.floor((x0 - R[2]) / T)); i <= Math.min(n - 1, Math.floor((x1 + R[0]) / T)); i++) o.push(j * n + i);
     return o;
   }
   get alone() { return !!(this.L.only || this.cut); } // a part or a cut-out block, never drawn over the far picture of the whole chip
@@ -618,7 +620,7 @@ export class ChipView {
     const part = this.tex(B, B, gl.RGBA8, gl.RGBA), partF = this.fbo(part), ms = gl.createFramebuffer(), rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), gl.RGBA8, B, B); gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const clean = () => { gl.deleteFramebuffer(ms); gl.deleteRenderbuffer(rb); gl.deleteFramebuffer(partF); gl.deleteTexture(part); }, gone = () => { if (this.loads === loads && !this.lost) return false; clean(); for (const s of sets) gl.deleteTexture(s.tex); return true; };
     for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
-      const x = i * w, y = j * w, tiles = this.tilesIn(x - 20, y - 20, x + w, y + w), cells = [], free = () => { for (const [, e] of cells) { gl.deleteBuffer(e.b); gl.deleteVertexArray(e.vao); } };
+      const x = i * w, y = j * w, tiles = this.tilesIn(x, y, x + w, y + w), cells = [], free = () => { for (const [, e] of cells) { gl.deleteBuffer(e.b); gl.deleteVertexArray(e.vao); } };
       for (const t of tiles) { cells.push([t, this.upload(L.expand(t, 'gates', l => keep.has(l)))]); yield; if (gone()) { free(); return false; } }
       const { p, u } = this.ones ??= this.build(VS_BOX, `#version 300 es\nprecision highp float; out vec4 o; void main(){ o = vec4(1.); }`), was = this.mapVis; this.budget = 1e9;
       for (const s of sets) {
@@ -662,7 +664,7 @@ export class ChipView {
     const w = S / n, loads = this.loads, clean = () => { gl.deleteFramebuffer(ms); gl.deleteRenderbuffer(rb); gl.deleteRenderbuffer(db); gl.deleteFramebuffer(partF); gl.deleteTexture(part); gl.deleteFramebuffer(out); };
     const gone = () => { if (this.loads === loads && !this.lost) return false; clean(); gl.deleteTexture(map); return true; };
     for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
-      const x = X0 + i * w, y = Y0 + j * w, tiles = this.tilesIn(x - 20, y - 20, x + w, y + w);
+      const x = X0 + i * w, y = Y0 + j * w, tiles = this.tilesIn(x, y, x + w, y + w);
       const es = [], once = [], free = () => { for (const e of once) { gl.deleteBuffer(e.b); gl.deleteVertexArray(e.vao); } }; // the circuits are only needed for this picture, so their blocks go away right after it
       for (const t of tiles) { this.budget = 1e9; this.tileOf('wires', t); es.push([t, 'wires']); if (photo && !this.map) { this.tileOf('gates', t); es.push([t, 'gates']); } if (!photo && all) { const e = this.upload(this.L.expand(t, 'gates', l => !this.topSet.has(l) && !/well$/.test(L.layers[l][0]))); once.push(e); es.push([t, e]); } if (es.length % 4 === 0) { yield (j * n + i) / (rows * n); if (gone()) { free(); return false; } } }
       gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, B, B); gl.clearColor(...(photo ? this.o.analog || [0, .025, .045, .17] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
@@ -683,7 +685,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
     if (photo) { this.swap?.(); if (this.shot) gl.deleteTexture(this.shot); this.shot = map; return true; } if (spot) { if (this.near) gl.deleteTexture(this.near.map); this.near = { map, rect: [X0, Y0, X0 + S, Y0 + S] }; return true; } if (this.map) { this.swap?.(); gl.deleteTexture(this.map); } this.map = map; this.mapRect = [0, 0, S, S * high / N]; this.win = null; return true;
   }
   drawShot(vp) {                                 // lamp: where the light hangs, in um. mix: how much of the photo covers the drawing
-    const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, this.o.analog ? FS_PHOTO : FS_REAL), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
+    const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, this.o.lightsOver || this.o.analog ? FS_PHOTO : FS_REAL), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
     if (!this.spec) { this.spec = this.tex(512, 1, gl.RGBA8, gl.RGBA); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, 1, gl.RGBA, gl.UNSIGNED_BYTE, spectrum()); }
     gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform4f(u.uRect, ...d); gl.uniform1f(u.uPz, 0); gl.uniform4f(u.uCore, 0, 0, this.W, this.H); gl.uniform1f(u.uSpan, S);
     gl.uniform1f(u.uFlat, this.o.analog ? 1 : 0); gl.uniform3f(u.uPitch, ...(this.o.pitch || [.68, .42, .46])); gl.uniform3f(u.uLamp, ...this.lamp); gl.uniform3f(u.uLook, ...this.eye); { const e = this.eye, t = .6 * S / Math.max(e[2], S * .3), X = this.W / 2 + (this.W / 2 - e[0]) * t, Y = this.H / 2 + (this.H / 2 - e[1]) * t; gl.uniform3fv(u.uSide, [X + S * .1, Y + S * 1.02, S * .6, X - S * 1.15, Y - S * .1, S * .6]); } gl.uniform1f(u.uFade, this.mix);
@@ -764,7 +766,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
     gl.bindVertexArray(q.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.n);
   }
   bakeGlow() {
-    const q = this.quads.glow; if (!q?.n || !this.glowAmt) return; const gl = this.gl, w = this.glowWin ??= [0, 0, this.W, this.H];
+    const q = this.quads.feet?.hidden === false ? this.quads.feet : this.quads.glow; if (!q?.n || !this.glowAmt) return; const gl = this.gl, w = this.glowWin ??= [0, 0, this.W, this.H];
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.glowFbo); gl.viewport(0, 0, 256, 256); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     this.drawQuads(q, new Float32Array([2 / w[2], 0, 0, 0, 0, 2 / w[3], 0, 0, 0, 0, 0, 0, -1 - 2 * w[0] / w[2], -1 - 2 * w[1] / w[3], 0, 1]), [256, 256], 256 / w[2], 3.2, .5);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -812,7 +814,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
     const near = t => Math.hypot(((t % L.nt) + .5) * u0 - this.eye[0], (Math.floor(t / L.nt) + .5) * u0 - this.eye[1]);
     const geo = !real && (!this.map || this.alone || c.width < this.o.mapFrom * 1.02), showGates = this.alone || c.width < (this.o.gatesFrom || 1e9);
     const tops = L.layers.map((_, l) => this.z(l)), roof = Math.max(...tops.map(z => z[1])) + 1;
-    const inView = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0; return this.sees(x - 1, y - 1, -1, x + u0 + 10, y + u0 + 10, roof); };
+    const area = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0, R = L.reach; return [x - R[0], y - R[1], x + u0 + R[2], y + u0 + R[3]]; }, inView = t => { const a = area(t); return this.sees(a[0], a[1], -1, a[2], a[3], roof); };
     const tiles = geo ? this.tilesIn(...box).filter(inView).sort((a, b) => near(a) - near(b)) : [], wires = [], gates = [];
     // far away, where the side of a wire is thinner than half a pixel, only its top is drawn
     const thick = Math.max(...tops.map(z => z[1] - z[0])), lean = Math.cos(clamp(c.el, 3, 89.9) * Math.PI / 180), sides = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0, d = Math.hypot(this.eye[0] - clamp(this.eye[0], x, x + u0 + 9), this.eye[1] - clamp(this.eye[1], y, y + u0 + 9), this.eye[2]); return thick * lean * this.pxum * this.dist / Math.max(d, 1e-3) < .5 ? 4 : 16; };
@@ -827,7 +829,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
     const { p, u } = this.prog.box; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uUnit, L.unit); this.setLayers(u); this.setLight(u); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uNear, 1 - smooth(20, 90, c.width));
     if (this.o.slab) { gl.uniform2f(u.uTile, 0, 0); this.slab ??= this.upload({ data: new Float32Array([...(this.o.die || [0, 0, this.W, this.H]).map(v => v / L.unit), 16]), n: 1, range: [[0, 1]] }); this.cutTo(u, false, true); if (this.deep()) { const c = this.cut, e = (c[2] - c[0]) * .0012; gl.uniform4f(u.uCut, c[0] + e, c[1] + e, c[2] - e, c[3] - e); } this.bindRange(this.slab, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 16, 1); this.cutTo(u); }
     if (this.top && !L.only && !real) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16, u); }
-    const area = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0; return [x - 1, y - 1, x + u0 + 10, y + u0 + 10]; }, lowest = c.width > (this.o.fineBelow || 1e9) ? L.index[this.o.fineFrom] : 0;
+    const lowest = c.width > (this.o.fineBelow || 1e9) ? L.index[this.o.fineFrom] : 0;
     const up = Math.max(this.eye[2], 1), tilt = [(this.eye[0] - c.x) / up * .8, (this.eye[1] - c.y) / up * .8]; gl.uniform2f(u.uLean, 0, 0);
     const by = (e, rows, from, most, t, x, y) => { for (let hi = nl - 1, lo; hi >= from; hi = lo - 1) { lo = hi; while (lo > from && rows[lo - 1] === rows[hi]) lo--; if (rows[hi]) gl.uniform2f(u.uLean, ...(Math.min(rows[hi], most) === 4 ? tilt : [0, 0])); if (rows[hi]) this.carve(u, e, lo, hi, Math.min(rows[hi], most), gl.TRIANGLE_STRIP, area(t), x, y); } };
     // from further away a thin wire is lower than a pixel, so only its top is drawn, and nobody sees the vias between two of them
