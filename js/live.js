@@ -51,11 +51,11 @@ export class LifeOnChip {
     const b = this.board(i), t = ease(this.unfold * 1.35 - .35 * ((i * 37) % 101) / 101); return [d.x[i] + (b[0] - d.x[i]) * t, d.y[i] + (b[1] - d.y[i]) * t, z0 + (b[2] - z0) * t, 7.8 + (b[3] - 7.8) * t, 2.72 + (b[3] - 2.72) * t];
   }
   draw(strength = 1) {
-    const night = this.night, INK = night ? [.22, .92, .68] : DAY, RUST = night ? [1, .60, .28] : BRICK; // brighter lines on a dark ground
+    const night = +this.night || 0, lit = (a, b) => a.map((c, n) => c + (b[n] - c) * night), INK = lit(DAY, [.22, .92, .68]), RUST = lit(BRICK, [1, .60, .28]); // the darker the room (0 to 1), the brighter the lines
     const F = this.q.data, g = this.life.glow, near = this.v.cam.width < 190, idle = .035 * this.unfold;
     for (let i = 0, k = 0; i < 1024; i++, k += 9) { const p = this.place(i), a = (i === this.hot ? Math.max(g[i], .4) : g[i]) * strength; F[k] = p[0]; F[k + 1] = p[1]; F[k + 2] = p[3] / 2; F[k + 3] = p[4] / 2; F[k + 4] = MINT[0] + (INK[0] - MINT[0]) * this.unfold; F[k + 5] = MINT[1] + (INK[1] - MINT[1]) * this.unfold; F[k + 6] = MINT[2] + (INK[2] - MINT[2]) * this.unfold; F[k + 7] = Math.max(a * (near ? .95 : 1), idle * 2); F[k + 8] = p[2]; }
-    this.q.through = !near; this.q.hidden = !!this.v.cut; this.v.touchQuads('glow'); this.v.glowAmt = 1.7 * strength * (1 - this.unfold * (night ? .55 : .85));
-    const up = this.unfold > 0 && !this.v.cut; this.feet.hidden = !up; if (up) { const D = this.feet.data, d = this.life.d, quiet = strength * (1 - (night ? .25 : .4) * Math.min(1, this.unfold * 4)); this.feet.pad = night ? 1.6 : 1.2; // the board is the star, so these are small and soft
+    this.q.through = !near; this.q.hidden = !!this.v.cut; this.v.touchQuads('glow'); this.v.glowAmt = 1.7 * strength * (1 - this.unfold * (.85 - .30 * night));
+    const up = this.unfold > 0 && !this.v.cut; this.feet.hidden = !up; if (up) { const D = this.feet.data, d = this.life.d, quiet = strength * (1 - (.4 - .15 * night) * Math.min(1, this.unfold * 4)); this.feet.pad = 1.2 + .4 * night; // the board is the star, so these are small and soft
       for (let i = 0, k = 0; i < 1024; i++, k += 9) { D[k] = d.x[i]; D[k + 1] = d.y[i]; D[k + 2] = 3.9; D[k + 3] = 1.36; D[k + 4] = MINT[0]; D[k + 5] = MINT[1]; D[k + 6] = MINT[2]; D[k + 7] = (i === this.hot ? Math.max(g[i], .4) : g[i]) * quiet; D[k + 8] = near ? 1.12 : 3.8; } this.feet.through = !near; this.v.touchQuads('feet'); }
     const on = this.threads > .002; this.v.lines.threads.hidden = !on;
     if (on) { const T = this.ln, d = this.life.d; for (let i = 0, k = 0; i < 1024; i++, k += 10) { const p = this.place(i), a = (.07 + .55 * g[i]) * this.threads; T[k] = d.x[i]; T[k + 1] = d.y[i]; T[k + 2] = 3.8; T[k + 3] = p[0]; T[k + 4] = p[1]; T[k + 5] = p[2]; T[k + 6] = INK[0]; T[k + 7] = INK[1]; T[k + 8] = INK[2]; T[k + 9] = a; } this.v.touchLines('threads'); }

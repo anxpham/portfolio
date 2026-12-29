@@ -601,3 +601,10 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 @media(max-width:760px){.viewer .whole .strap{display:block;margin:4px 0 1px;font-size:12.5px}.viewer:has(.strap):not(.inpart,.touring) .tour{bottom:88px}.viewer:has(.strap):not(.inpart) .where{bottom:88px}.viewer.guided:has(.strap):not(.inpart) .where{bottom:140px}.viewer.real.lit:has(.strap):not(.inpart) .hint{bottom:86px}.viewer.real.guided.lit:has(.strap):not(.inpart) .hint{bottom:138px}}
 /* a hidden layer answers the mouse like any other, so it is clear that it can be turned on */
 .viewer .layers [aria-pressed=false]:is(:hover,:focus-visible){border-color:var(--mint);color:var(--mint)}.viewer .layers [aria-pressed=false]:is(:hover,:focus-visible) i{opacity:.75}
+/* the dark room of the board above the chip */
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){@media not (prefers-reduced-transparency:reduce){html:has(.viewer.night){--glass:#fbfbfce3}}}.local{transition:background-color .35s}
+.viewer .where,.viewer .hint,.viewer .ruler,.viewer .ruler i,.viewer .zoom button,.viewer .tour [data-t=play]{transition:background-color .35s,color .35s,border-color .35s,opacity .5s}
+.viewer.night .where,.viewer.night .hint{background:none;color:#f1f1ef}.viewer.night .ruler{background:none;color:#f1f1ef}.viewer.night .ruler i{border-color:#f1f1ef}
+.viewer.night .zoom button,.viewer.night .whole{background-color:#ffffff}.viewer.night .look .on{box-shadow:0 0 0 1px #ffffff66}
+.viewer.night .point span{background:#ffffff;color:#171717}@media(max-width:760px){.viewer.night .where,.viewer.night .hint{background:#0d0d0dc7}}
+.viewer.night .tour [data-t=play]{background:#ffffff;color:#171717}.viewer.night .tour [data-t=play]:hover{background:var(--accent);color:#ffffff}

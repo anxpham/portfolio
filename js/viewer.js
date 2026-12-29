@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=145';
-import { ChipView, loadChip, smooth } from './chip.js?v=145';
+import { Pointer } from './point.js?v=146';
+import { ChipView, loadChip, smooth } from './chip.js?v=146';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#a01222', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -126,6 +126,11 @@ export class Explorer {
     if (this.path || this.then || this.opening) return; const v = this.view, w = v.cam.width; if (this.tour) { this.was = w; this.hold = false; return; } const was = this.was ?? w; this.was = w; if (this.hold) { this.hold = false; return; }
     if (this.top || this.part || this.lift > .02) { this.soon = false; return; } const S = Math.max(v.W, v.H), b = this.real ? 0 : this.blend(); this.soon = !this.photo && w > this.home() * .96;
     if (this.photo ? this.real ? w < S : b < .4 : this.real ? was <= S * 1.2 && w > S * 1.2 : b > .5) { const used = this.root.classList.contains('used'); this.photo = !this.photo; this.mode(false); this.root.classList.toggle('used', used); this.draw(); }
+  }
+  // a view can turn the lights in the room down, so that what glows in it really glows. 0: the light room, 1: as dark as the opening of the front page
+  dusk(n) {
+    const v = this.view; if (n === (this.night || 0)) return false; this.night = n; const [bg, room] = this.day ??= [v.bg, v.room];
+    v.bg = bg.map(c => c + (.1216 - c) * n); v.room = room + (.12 - room) * n; v.edge = n; this.root.classList.toggle('night', n > .5); return true;
   }
   whole() { const S = this.o.spots; let w = -1; S.forEach((q, i) => { if (!q.lift && !q.board && !q.cut && !q.only && !q.part && (w < 0 || q.cam.width > S[w].cam.width)) w = i; }); return w; }
   mode(top) {

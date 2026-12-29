@@ -853,11 +853,11 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
       if (this.sheets && (apart > 0 || whole < 1 && low > 0)) this.drawSheets(P.u, apart > 0 ? whole : 0, low); if (f > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.u.uMapOn, 1); gl.uniform1f(P.u.uFade, f); gl.uniform4f(P.u.uRect, ...this.mapRect); gl.uniform1f(P.u.uPz, this.z(L.index[this.o.mapAt])[1] + (this.cam.flat > .5 ? 0 : .03)); if (f < 1 && !(this.cam.flat > .5)) gl.depthMask(false); const n = this.near; if (n) gl.uniform4f(P.u.uSkip, ...n.rect); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (n) { gl.uniform4f(P.u.uSkip, 0, 0, 0, 0); gl.uniform4f(P.u.uRect, ...n.rect); gl.bindTexture(gl.TEXTURE_2D, n.map); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindTexture(gl.TEXTURE_2D, this.map); } gl.depthMask(true); } }
     if (!real) this.fading();
     // lights and lines
-    const shot = this.shot && this.mix > .003; if (shot && this.o.lightsOver) this.drawShot(vp);
+    const shot = this.shot && this.mix > .003, over = this.o.lightsOver || this.over; if (shot && over) this.drawShot(vp); // over: the lights float above the chip, so its realistic look lies behind them
     gl.enable(gl.BLEND); gl.depthMask(false); const view = [this.cv.width, this.cv.height];
     if (!this.alone) for (const q of Object.values(this.lines)) if (q.n && !q.hidden) { const { p, u } = this.prog.line; gl.useProgram(p); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform2f(u.uView, ...view); gl.uniform1f(u.uPx, q.px * this.dpr); gl.uniform1f(u.uPlan, this.cam.flat || 0); gl.bindVertexArray(q.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.n); }
     for (const [k, q] of Object.entries(this.quads)) if (!q.hidden) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (q.through) gl.disable(gl.DEPTH_TEST); this.drawQuads(q, vp, view, this.pxum, q.mode ? .1 : (q.pad ?? 1.5), q.mode ? 0 : (q.minPx ?? 1.6) * this.dpr); gl.enable(gl.DEPTH_TEST); }
-    gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); if (shot && !this.o.lightsOver) this.drawShot(vp);
+    gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); if (shot && !over) this.drawShot(vp);
     return this.pending;
   }
 }
