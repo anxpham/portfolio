@@ -4,7 +4,7 @@
 
 ![An Pham, Digital VLSI](img/an-pham-card.jpg)
 
-I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle, focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished layout.
+I’m an Electrical and Computer Engineering senior at the University of Washington, Seattle, specializing in digital VLSI and computer architecture. My interests span RTL design, verification, and physical implementation, from SystemVerilog to GDSII.
 
 This repository is my website. You can turn the real layouts around in 3D, look at them straight from the top like in a layout tool or under a lamp like a finished chip, zoom from a whole chip down to one transistor, try each design in the browser, and play a game that runs on an FPGA.
 
