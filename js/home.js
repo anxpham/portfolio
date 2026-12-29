@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=148';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=148';
-import { Life, LifeOnChip } from './live.js?v=148';
-import { spark } from './spark.js?v=148';
-import { Edges, outline } from './edges.js?v=148';
+import { loadChip, hex, smooth } from './chip.js?v=150';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=150';
+import { Life, LifeOnChip } from './live.js?v=150';
+import { spark } from './spark.js?v=150';
+import { Edges, outline } from './edges.js?v=150';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -43,7 +43,7 @@ export class Flight {
       this.edges = new Edges(this.stick, this.cv); this.cell = { loops: outline([...f.gates.map(q => q.slice(1)), f.flop]), z: 1.5, tall: 2.7, dim: .68 }; this.gate = { loops: [box(gate)], z: .285, tall: .095, dim: .24 }; // the 17 circuits of one cell, and the gate of one transistor
       this.cuts = layout.layers.map(([n]) => CUTS.findIndex(c => c[0].test(n)));
       await this.paint(p => { bar.style.width = 60 + p * 40 + '%'; });
-      this.loop(); spark(this); addEventListener('hashchange', () => { for (const ms of [60, 700]) setTimeout(() => this.fold(), ms); }); // the page needs a moment to change
+      this.loop(); spark(this);
     } catch (e) { console.warn('3D view unavailable:', e.message); this.still(); }
   }
   // the drawing of the whole chip, the same twice as sharp around the place the zoom goes to, and the real silicon look. False if someone left meanwhile
@@ -57,12 +57,9 @@ export class Flight {
   }
   shrink() { const e = this.edges; for (const c of [this.cv, e?.cv, e?.soft?.canvas, e?.wall?.canvas, e?.rays?.cv]) if (c) c.width = c.height = 1; if (e) { e.live = false; e.key = ''; } this.dirty = true; }
   wake() { if (!this.view || this.view.lost || this.asleep || this.cv.width > 1 || !this.cv.clientWidth) return; this.follow(); this.k = this.goal; this.update(0); this.view.render(); this.light(0); this.dirty = true; }
-  // a project page has no use for the chip of the opening. Its screens are given back at once, its pictures after a few seconds. Both are made again on the way back
-  fold() {
-    clearTimeout(this.nap); const v = this.view; if (!v || v.lost) return; if (this.cv.clientWidth) { if (this.asleep) this.paint(); return; }
-    this.shrink();
-    this.nap = setTimeout(() => { if (this.cv.clientWidth) return; this.turnNo = (this.turnNo || 0) + 1; this.asleep = true; this.root.classList.remove('ready'); v.letGo(); }, 4000);
-  }
+  // a project page has no use for the chip of the opening, so everything big is given back at once when you open one. The browser may keep this page for the way back; then the chip is made again
+  leave() { const v = this.view; if (!v || v.lost) return; this.shrink(); this.turnNo = (this.turnNo || 0) + 1; this.asleep = true; this.root.classList.remove('ready'); v.letGo(); }
+  back() { if (this.asleep && this.view && !this.view.lost) this.paint(); }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
   measure() { const vh = innerHeight; this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
     // a chapter is "on" when its text sits in the middle of a wide screen, or near the bottom of a phone

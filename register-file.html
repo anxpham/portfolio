@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>45 nm register file, An Pham</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. I led a team of three and designed the 208-bit storage array. Every transistor is drawn by hand.">
+<link rel="canonical" href="https://anxpham.github.io/portfolio/register-file.html">
+<meta property="og:site_name" content="An Pham - Engineering Portfolio">
+<meta property="og:title" content="45 nm register file - An Pham">
+<meta property="og:description" content="The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. I led a team of three and designed the 208-bit storage array. Every transistor is drawn by hand.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anxpham.github.io/portfolio/register-file.html">
+<meta property="og:image" content="https://anxpham.github.io/portfolio/img/an-pham-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="An Pham, Digital VLSI Design, over a close view of the metal wires of the register file">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9.5' fill='%23171717'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='17' fill='%23fff'%3EAP%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="img/icon.png?v=111" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=150">
+<script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* a fade between two pages that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
+<noscript><style>[data-view],[data-demo]{display:none}</style></noscript>
+<script type="module" src="js/app.js?v=150"></script>
+<link rel="modulepreload" href="js/projects.js?v=150">
+<link rel="modulepreload" href="js/viewer.js?v=150">
+<link rel="modulepreload" href="js/chip.js?v=150">
+<link rel="modulepreload" href="js/point.js?v=150">
+<link rel="modulepreload" href="js/live.js?v=150">
+<link rel="modulepreload" href="js/models.js?v=150">
+<link rel="modulepreload" href="js/rtl.js?v=150">
+<link rel="modulepreload" href="js/wires-rf.js?v=150">
+<link rel="modulepreload" href="js/wires-store.js?v=150">
+<link rel="modulepreload" href="js/wires-ports.js?v=150">
+<link rel="modulepreload" href="js/wires-life.js?v=150">
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="name" href="./">An Pham<small>Digital VLSI / ASIC<span> - ECE, UW Seattle</span></small></a>
+  <nav aria-label="Main"><a href="./#projects" aria-current="true">Projects</a><a class="opt" href="./#skills">Skills</a><a class="opt" href="./#experience">Experience</a><a class="opt" href="./#education">Education</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
+  <a class="cv" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+</div></header>
+<script>/* the line under "Projects" is there from the start */{const a=document.querySelector(".top nav a"),i=document.querySelector(".here");i.style.cssText="transition:none;opacity:1;width:"+a.offsetWidth+"px;transform:translateX("+a.offsetLeft+"px)"}</script>
+
+<main id="main">
+<article class="page" id="register-file">
+<div class="wrap">
+  <a class="back" href="./#projects">All projects</a>
+  <div class="brief"><div><h1>45 nm register file</h1>
+    <p class="lede">The small, fast memory a processor works from: 13 words of 16 bits, with two ports to read and one to write. I led a team of three and designed the <span class="nb">208-bit</span> storage array. Every transistor is drawn by hand.</p>
+    <dl class="nums lead"><div><dt>transistors, layout matched by LVS</dt><dd>11,368</dd></div><div><dt>clock, in post-layout simulation</dt><dd>1 GHz</dd></div><div><dt>wrong reads, once I fixed the clock</dt><dd>238 to 0</dd></div><div><dt>of the area we were allowed</dt><dd>39%</dd></div></dl>
+    <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Cadence Virtuoso, Calibre DRC/LVS/xRC, HSPICE</dd></div><div><dt>Skills</dt><dd>Schematic and full-custom layout, DRC/LVS, parasitic extraction, post-layout simulation, clock driver design</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
+  <figure class="shot whole"><img src="img/rf-top.webp?v=150" width="1000" height="587" loading="lazy" alt="The whole register file, seen from straight above. It is 97 by 56 µm."></figure></div>
+</div>
+<nav class="local" aria-label="45 nm register file, on this page"><div class="wrap"><button type="button" data-to="register-file-layout">3D layout</button><button type="button" data-to="register-file-specs">Specs</button><button type="button" data-to="register-file-design">Architecture</button><button type="button" data-to="register-file-how">How it works</button><button type="button" data-to="register-file-clock">Fixing the clock</button><button type="button" data-to="register-file-results">Results</button><button type="button" data-to="register-file-checks">Checks</button></div></nav>
+<div id="register-file-layout" class="anchor card"><div data-view="rf"></div>
+<div class="panel" data-demo="rf"></div></div>
+<div class="wrap">
+<section class="part" id="register-file-specs"><div class="sh"><h2>Specs</h2></div><div class="specs"><section><h3>Memory</h3><dl><div><dt>Size</dt><dd>13 words of 16 bits, 208 in all</dd></div><div><dt>Ports</dt><dd>2 read, 1 write</dd></div><div><dt>Storage bit</dt><dd><span class="nb">Flip-flop</span> with a write switch, 42 transistors</dd></div><div><dt>Read mux</dt><dd>13 to 1, from transmission gates</dd></div><div><dt>Write decoder</dt><dd>13 five-input gates</dd></div></dl></section><section><h3>Layout</h3><dl><div><dt>Process</dt><dd>FreePDK45, 45 nm</dd></div><div><dt>Size</dt><dd>97.2 by 56.2 µm</dd></div><div><dt>Storage</dt><dd>13 × 16 bits, 92.2 by 54.8 µm with the read muxes in between</dd></div><div><dt>Area</dt><dd>5,464 µm²</dd></div><div><dt>Clock</dt><dd>1 GHz, with 40 fF on every output</dd></div><div><dt>Energy</dt><dd>31.1 pJ to read, 16.7 pJ to write</dd></div></dl></section></div></section>
+<section class="part" id="register-file-design"><div class="sh"><h2>Architecture</h2><p>Three hand-drawn blocks that line up edge to edge, so almost no wiring is needed between them.</p></div><figure class="dia"><div class="scroll"><svg viewBox="0 0 1200 520" role="img" aria-label="Block diagram: a write decoder picks one of 13 words in the storage array, and two read muxes pick a word for each read port"><rect class="b out" x="14" y="150" width="172" height="70" rx="3"/><text class="t" x="100.0" y="181.5">Write address</text><text class="s" x="100.0" y="201.5">4 bits, and write on</text><rect class="b team" x="236" y="120" width="154" height="130" rx="3"/><text class="t" x="313.0" y="172">Write decoder</text><text class="s" x="313.0" y="192">13 gates</text><text class="s" x="313.0" y="211">5 inputs each</text><rect class="b own hot" x="500" y="90" width="300" height="190" rx="3"/><text class="t" x="650.0" y="172">Storage array</text><text class="s" x="650.0" y="192">13 words of 16 bits</text><text class="s" x="650.0" y="211">208 flip-flops</text><rect class="b out" x="14" y="34" width="172" height="60" rx="3"/><text class="t" x="100.0" y="60.5">Write data</text><text class="s" x="100.0" y="80.5">16 bits</text><rect class="b team" x="890" y="90" width="150" height="80" rx="3"/><text class="t" x="965.0" y="126.5">Read mux A</text><text class="s" x="965.0" y="146.5">13 to 1, per bit</text><rect class="b team" x="890" y="200" width="150" height="80" rx="3"/><text class="t" x="965.0" y="236.5">Read mux B</text><text class="s" x="965.0" y="256.5">13 to 1, per bit</text><path class="w " d="M186 185L236 185"/><path class="a " d="M236 185L227 189.6L227 180.4Z"/><path class="w " d="M390 185L500 185"/><path class="a " d="M500 185L491 189.6L491 180.4Z"/><path class="w " d="M186 64L650 64L650 90"/><path class="a " d="M650 90L654.6 81L645.4 81Z"/><path class="w " d="M800 130L890 130"/><path class="a " d="M890 130L881 134.6L881 125.4Z"/><path class="w " d="M800 240L890 240"/><path class="a " d="M890 240L881 244.6L881 235.4Z"/><path class="w " d="M1040 130L1180 130"/><path class="a " d="M1180 130L1171 134.6L1171 125.4Z"/><path class="w " d="M1040 240L1180 240"/><path class="a " d="M1180 240L1171 244.6L1171 235.4Z"/><rect class="b out" x="14" y="330" width="172" height="60" rx="3"/><text class="t" x="100.0" y="356.5">Clock</text><text class="s" x="100.0" y="376.5">1 GHz</text><rect class="b own" x="280" y="312" width="222" height="44" rx="3"/><text class="t" x="391.0" y="340">2 inverters in parallel</text><rect class="b own" x="280" y="372" width="222" height="44" rx="3"/><text class="t" x="391.0" y="400">2 inverters in parallel</text><path class="w " d="M186 360L233 360L233 334L280 334"/><path class="a " d="M280 334L271 338.6L271 329.4Z"/><path class="w " d="M233 360L233 394L280 394"/><path class="a " d="M280 394L271 398.6L271 389.4Z"/><path class="w " d="M502 334L590 334L590 280"/><path class="a " d="M590 280L585.4 289L594.6 289Z"/><path class="w " d="M502 394L710 394L710 280"/><path class="a " d="M710 280L705.4 289L714.6 289Z"/><path class="zoom" d="M800 280L1180 330M790 280L800 330"/><rect class="grp own" x="800" y="330" width="380" height="176" rx="4"/><text class="gt" x="814" y="354">One bit</text><rect class="b own" x="826" y="388" width="128" height="70" rx="3"/><text class="t" x="890.0" y="419.5">Write switch</text><text class="s" x="890.0" y="439.5">3 NAND gates</text><rect class="b own hot" x="1020" y="388" width="128" height="70" rx="3"/><text class="t" x="1084.0" y="419.5">Flip-flop</text><text class="s" x="1084.0" y="439.5">the stored bit</text><path class="w " d="M954 423L1020 423"/><path class="a " d="M1020 423L1011 427.6L1011 418.4Z"/><path class="w " d="M1084 458L1084 486L890 486L890 458"/><path class="a " d="M890 458L885.4 467L894.6 467Z"/><path class="w " d="M740 440L826 440"/><path class="a " d="M826 440L817 444.6L817 435.4Z"/><text class="l " x="445" y="176" text-anchor="middle">word select</text><text class="l " x="1112" y="120" text-anchor="middle">port A, 16 bits</text><text class="l " x="1112" y="230" text-anchor="middle">port B, 16 bits</text><text class="l " x="545" y="326" text-anchor="middle">6 words</text><text class="l " x="605" y="386" text-anchor="middle">7 words</text><text class="l " x="987" y="480" text-anchor="middle">keep the old value</text><text class="l " x="776" y="460" text-anchor="middle">new data</text></svg></div><figcaption><span class="own">Designed by me</span><span class="team">Designed by teammates</span></figcaption></figure></section>
+<section class="part" id="register-file-how"><div class="sh"><h2>How it works</h2><p>The buttons in the 3D view show each of these parts on its own.</p></div><ol class="steps n3"><li><h3>Choose a word</h3><p>Each of the 13 gates in the write decoder checks the four address bits and the write signal, and switches on only for its own word.</p></li><li><h3>Write it</h3><p>In the chosen word, the switch in front of each <span class="nb">flip-flop</span> lets the new value in. Every other bit feeds its old value back and keeps it.</p></li><li><h3>Read two</h3><p>Each bit column has a tall, thin mux for each read port. It narrows 13 words down to one through layers of transmission gates.</p></li></ol></section>
+<section class="part two" id="register-file-clock"><h2>Fixing the clock</h2><div>
+    <p>The circuit passed its test at 1 GHz as a drawing. Once the real wires were included, 238 reads came back wrong. One clock signal had to drive all 208 <span class="nb">flip-flops</span>, and it was too weak to do it&nbsp;in&nbsp;time.</p>
+    <p>Splitting the clock into two branches, for six and seven words, only brought the count down to 222. Doubling the inverters that drive each branch brought it&nbsp;to&nbsp;zero.</p>
+    <dl class="bars" data-chart="clockfix"></dl>
+    <p class="note">Wrong read values in the same test at 1 GHz, simulated with the&nbsp;wiring&nbsp;included.</p>
+  </div></section>
+<section class="part two" id="register-file-results"><h2>What the wires cost</h2><div>
+    <p>Wires cost energy. Including them nearly doubled the energy of every read&nbsp;and&nbsp;write.</p>
+    <dl class="bars" data-chart="rfenergy"></dl>
+    <p class="key"><span class="m">Circuit alone</span><span>With its wiring</span></p>
+    
+  </div></section>
+<section class="part" id="register-file-checks"><div class="sh"><h2>Checks</h2></div><div class="scroll"><table class="checks stack"><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">How</th></tr></thead><tbody><tr><td><b>Simulation</b>, before layout</td><td data-l="Result"><span class="ok">0 wrong reads</span></td><td data-l="How">HSPICE at 1 GHz</td></tr><tr><td><b>Simulation</b>, after layout</td><td data-l="Result"><span class="ok">0 wrong reads</span></td><td data-l="How">HSPICE at 1 GHz with extracted wiring and 40 fF on every output</td></tr><tr><td><b>DRC</b>, design rules</td><td data-l="Result"><span class="ok">167 of 167 pass</span></td><td data-l="How">Calibre</td></tr><tr><td><b>LVS</b>, layout against schematic</td><td data-l="Result"><span class="ok">Match, 11,368 transistors in both</span></td><td data-l="How">Calibre</td></tr></tbody></table></div></section>
+</div>
+<a class="next" href="gcd-accelerator.html"><div class="wrap"><span>Next project</span><strong>GCD accelerator</strong></div></a>
+</article>
+</main>
+
+<footer class="end" id="contact"><div class="wrap">
+  <div class="touch"><div><h2>Get in touch</h2><p class="open">I’d love to talk about internships and <span class="nb">co-ops</span> in digital IC, ASIC and physical design.</p></div><div>
+  <a class="mail" href="mailto:apham153@uw.edu">apham153@uw.edu</a>
+  <ul><li><a href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li></ul></div></div>
+  <div class="foot"><p>An Pham, Seattle, Washington</p><p>This website was built with the support of a Claude agent, using the final files and reports of each project, such as GDS layouts, Verilog code and verification reports.</p></div>
+</div></footer>
+</body>
+</html>

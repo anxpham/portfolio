@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clock generator, An Pham</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Join an odd number of inverters in a ring and the signal can never settle. That is all it takes to make a clock.">
+<link rel="canonical" href="https://anxpham.github.io/portfolio/clock-generator.html">
+<meta property="og:site_name" content="An Pham - Engineering Portfolio">
+<meta property="og:title" content="Clock generator - An Pham">
+<meta property="og:description" content="Join an odd number of inverters in a ring and the signal can never settle. That is all it takes to make a clock.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anxpham.github.io/portfolio/clock-generator.html">
+<meta property="og:image" content="https://anxpham.github.io/portfolio/img/an-pham-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="An Pham, Digital VLSI Design, over a close view of the metal wires of the register file">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9.5' fill='%23171717'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='17' fill='%23fff'%3EAP%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="img/icon.png?v=111" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=150">
+<script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* a fade between two pages that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
+<noscript><style>[data-view],[data-demo]{display:none}</style></noscript>
+<script type="module" src="js/app.js?v=150"></script>
+<link rel="modulepreload" href="js/projects.js?v=150">
+<link rel="modulepreload" href="js/viewer.js?v=150">
+<link rel="modulepreload" href="js/chip.js?v=150">
+<link rel="modulepreload" href="js/point.js?v=150">
+<link rel="modulepreload" href="js/live.js?v=150">
+<link rel="modulepreload" href="js/models.js?v=150">
+<link rel="modulepreload" href="js/rtl.js?v=150">
+<link rel="modulepreload" href="js/wires-rf.js?v=150">
+<link rel="modulepreload" href="js/wires-store.js?v=150">
+<link rel="modulepreload" href="js/wires-ports.js?v=150">
+<link rel="modulepreload" href="js/wires-life.js?v=150">
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="name" href="./">An Pham<small>Digital VLSI / ASIC<span> - ECE, UW Seattle</span></small></a>
+  <nav aria-label="Main"><a href="./#projects" aria-current="true">Projects</a><a class="opt" href="./#skills">Skills</a><a class="opt" href="./#experience">Experience</a><a class="opt" href="./#education">Education</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
+  <a class="cv" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+</div></header>
+<script>/* the line under "Projects" is there from the start */{const a=document.querySelector(".top nav a"),i=document.querySelector(".here");i.style.cssText="transition:none;opacity:1;width:"+a.offsetWidth+"px;transform:translateX("+a.offsetLeft+"px)"}</script>
+
+<main id="main">
+<article class="page" id="clock-generator">
+<div class="wrap">
+  <a class="back" href="./#projects">All projects</a>
+  <div class="brief"><div><h1>Clock generator</h1>
+    <p class="lede">Join an odd number of inverters in a ring and the signal can never settle. That is all it takes to make a clock.</p>
+    <dl class="nums lead"><div><dt>speeds to choose from</dt><dd>256</dd></div><div><dt>fastest period, after layout</dt><dd>4.479 ns</dd></div><div><dt>added by each step</dt><dd>0.36 ns</dd></div><div><dt>transistors</dt><dd>625</dd></div></dl>
+    <dl class="facts"><div><dt>Date</dt><dd>Oct to Nov 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Hammer</dd></div><div><dt>Skills</dt><dd>Gate-level design, logic synthesis, place and route, simulation before and after layout</dd></div><div><dt>Status</dt><dd>Layout finished and simulated, not manufactured</dd></div></dl></div>
+  <figure class="shot whole"><img src="img/clk-top.webp?v=150" width="1000" height="1000" loading="lazy" alt="The whole clock generator, seen from straight above. It is 100 by 100 µm."></figure></div>
+</div>
+<nav class="local" aria-label="Clock generator, on this page"><div class="wrap"><button type="button" data-to="clock-generator-layout">3D layout</button><button type="button" data-to="clock-generator-specs">Specs</button><button type="button" data-to="clock-generator-design">Architecture</button><button type="button" data-to="clock-generator-how">How it works</button><button type="button" data-to="clock-generator-steps">Results</button></div></nav>
+<div id="clock-generator-layout" class="anchor card"><div data-view="clk"></div>
+<div class="panel" data-demo="clk"></div></div>
+<div class="wrap">
+<section class="part" id="clock-generator-specs"><div class="sh"><h2>Specs</h2></div><div class="specs"><section><h3>Circuit</h3><dl><div><dt>Ring</dt><dd>Up to 30 extra inverters, in four sections</dd></div><div><dt>Select</dt><dd>8 bits: 4 for the ring, 4 for the divider</dd></div><div><dt>Periods</dt><dd>4.479 ns to 294.4 ns</dd></div></dl></section><section><h3>Layout</h3><dl><div><dt>Process</dt><dd>SkyWater SKY130, 130 nm</dd></div><div><dt>Size</dt><dd>100 by 100 µm</dd></div><div><dt>Standard cells</dt><dd>81</dd></div></dl></section></div></section>
+<section class="part" id="clock-generator-design"><div class="sh"><h2>Architecture</h2><p>I built the ring gate by gate. The divider after it comes from the open-source BaseJump library.</p></div><figure class="dia"><div class="scroll"><svg viewBox="0 0 1200 400" role="img" aria-label="Block diagram: a ring of inverters with four optional sections, followed by a divider"><rect class="grp own" x="20" y="30" width="866" height="300" rx="4"/><text class="gt" x="34" y="54">Ring</text><rect class="b own" x="44" y="130" width="108" height="84" rx="3"/><text class="t" x="98.0" y="168.5">Reset</text><text class="s" x="98.0" y="188.5">2 NOR gates</text><rect class="b own hot" x="186" y="112" width="112" height="120" rx="3"/><text class="t" x="242.0" y="159">+2</text><text class="s" x="242.0" y="179">inverters,</text><text class="s" x="242.0" y="198">or skip them</text><path class="w " d="M152 172L186 172"/><path class="a " d="M186 172L177 176.6L177 167.4Z"/><rect class="b own hot" x="332" y="112" width="112" height="120" rx="3"/><text class="t" x="388.0" y="159">+4</text><text class="s" x="388.0" y="179">inverters,</text><text class="s" x="388.0" y="198">or skip them</text><path class="w " d="M298 172L332 172"/><path class="a " d="M332 172L323 176.6L323 167.4Z"/><rect class="b own hot" x="478" y="112" width="112" height="120" rx="3"/><text class="t" x="534.0" y="159">+8</text><text class="s" x="534.0" y="179">inverters,</text><text class="s" x="534.0" y="198">or skip them</text><path class="w " d="M444 172L478 172"/><path class="a " d="M478 172L469 176.6L469 167.4Z"/><rect class="b own hot" x="624" y="112" width="112" height="120" rx="3"/><text class="t" x="680.0" y="159">+16</text><text class="s" x="680.0" y="179">inverters,</text><text class="s" x="680.0" y="198">or skip them</text><path class="w " d="M590 172L624 172"/><path class="a " d="M624 172L615 176.6L615 167.4Z"/><rect class="b own" x="770" y="130" width="92" height="84" rx="3"/><text class="t" x="816.0" y="168.5">3 more</text><text class="s" x="816.0" y="188.5">inverters</text><path class="w " d="M736 172L770 172"/><path class="a " d="M770 172L761 176.6L761 167.4Z"/><path class="w " d="M816 214L816 284L98 284L98 214"/><path class="a " d="M98 214L93.4 223L102.6 223Z"/><path class="w " d="M862 172L916 172"/><path class="a " d="M916 172L907 176.6L907 167.4Z"/><rect class="b lib" x="916" y="130" width="146" height="84" rx="3"/><text class="t" x="989.0" y="168.5">Divider</text><text class="s" x="989.0" y="188.5">off, or 15 speeds</text><path class="w " d="M1062 172L1190 172"/><path class="a " d="M1190 172L1181 176.6L1181 167.4Z"/><path class="w sel" d="M242 232V248M388 232V248M534 232V248M680 232V248"/><path class="w sel" d="M989 214V338"/><text class="l " x="434" y="276" text-anchor="middle">comes back inverted, so it never settles</text><text class="l " x="1126" y="163" text-anchor="middle">clock out</text><text class="l" x="434" y="360" text-anchor="middle">Lower 4 select bits choose which sections join the ring</text><text class="l" x="989" y="360" text-anchor="middle">Upper 4 bits set the divider</text></svg></div><figcaption><span class="own">Designed by me</span><span class="lib">Open-source BaseJump library</span></figcaption></figure></section>
+<section class="part" id="clock-generator-how"><div class="sh"><h2>How it works</h2></div><ol class="steps n3"><li><h3>Go round</h3><p>A signal goes round the ring and comes back as its own opposite, so it goes round again. Two trips make one clock cycle.</p></li><li><h3>Change the length</h3><p>Four switches add 2, 4, 8 or 16 more inverters. A longer ring means a longer trip and a slower clock, which gives 16 speeds.</p></li><li><h3>Divide</h3><p>After the ring, a divider can slow the clock down further, for 256 settings in all.</p></li></ol></section>
+<section class="part two" id="clock-generator-steps"><h2>Sixteen even steps</h2><div>
+    <p>Each step adds about 0.36 ns. These are the periods of the finished layout, wiring included, before&nbsp;the&nbsp;divider.</p>
+    <div data-chart="periods"></div>
+  </div></section>
+<section class="part two" id="clock-generator-layout-note"><h2>What the layout added</h2><div>
+    <p>While building the clock tree, the layout tool put two large inverters of its own inside the ring. They are part of the loop now, so they add the same small delay to every setting. The view of the ring above&nbsp;marks&nbsp;them.</p>
+  </div></section>
+</div>
+<a class="next" href="rhythm-game.html"><div class="wrap"><span>Next project</span><strong>FPGA rhythm game</strong></div></a>
+</article>
+</main>
+
+<footer class="end" id="contact"><div class="wrap">
+  <div class="touch"><div><h2>Get in touch</h2><p class="open">I’d love to talk about internships and <span class="nb">co-ops</span> in digital IC, ASIC and physical design.</p></div><div>
+  <a class="mail" href="mailto:apham153@uw.edu">apham153@uw.edu</a>
+  <ul><li><a href="https://www.linkedin.com/in/apham153/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li></ul></div></div>
+  <div class="foot"><p>An Pham, Seattle, Washington</p><p>This website was built with the support of a Claude agent, using the final files and reports of each project, such as GDS layouts, Verilog code and verification reports.</p></div>
+</div></footer>
+</body>
+</html>

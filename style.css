@@ -340,8 +340,6 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
 .dia svg.ckt{min-width:0;max-width:760px;margin-inline:auto}.ckt .l,.ckt .t2{font-size:16px}
 @media(max-width:760px){.ckt .l{font-size:21px}.ckt .t2{font-size:22px}}
 svg .halo{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}
-/* opening a project from a link: no flash of the front page */
-.deep #home{display:none}
 /* room for the 3D view and the live diagram before they are built, so nothing below them jumps */
 .anchor>[data-view]:empty{height:calc(min(74vh,760px) + 148px);background:var(--plate)}.anchor>[data-demo]:empty{min-height:260px}.anchor>[data-demo=cpu]:empty{min-height:max(560px,100svh)}
 /* wide diagrams on small screens: a soft edge and a short hint show that there is more to the side */
@@ -549,7 +547,7 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 /* the gutter changes nothing you can see, but it makes Chrome draw the scrollbar anew */html.pcbar.night{scrollbar-gutter:stable}html.pcbar.night::-webkit-scrollbar-track{background:#050505}html.pcbar.night::-webkit-scrollbar-thumb{background-color:#5c5c5c}html.pcbar.night::-webkit-scrollbar-thumb:hover{background-color:#8a8a8a}
 @supports not selector(::-webkit-scrollbar){html{scrollbar-color:#a9a9a7 #fbfbfc}html.night{scrollbar-color:#5c5c5c #050505}}
 /* one page dissolves into the next, see cross() in app.js */
-::view-transition{pointer-events:none}.top{view-transition-name:bar}::view-transition-old(bar){display:none}::view-transition-new(bar){animation:none}
+/* from one page to the next, the old one fades out and the new one fades in, and the top bar stays where it is */@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}::view-transition{pointer-events:none}.top{view-transition-name:bar}::view-transition-old(bar){display:none}::view-transition-new(bar){animation:none}
 :root:active-view-transition .top:not(.over){--glass:#fbfbfc;--pane:none}
 /* the page you leave is gone before the next one comes in, so two pages never lie on top of each other */
 ::view-transition{background:var(--bg)}::view-transition-group(root){animation-duration:.28s}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
@@ -601,10 +599,3 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 @media(max-width:760px){.viewer .whole .strap{display:block;margin:4px 0 1px;font-size:12.5px}.viewer:has(.strap):not(.inpart,.touring) .tour{bottom:88px}.viewer:has(.strap):not(.inpart) .where{bottom:88px}.viewer.guided:has(.strap):not(.inpart) .where{bottom:140px}.viewer.real.lit:has(.strap):not(.inpart) .hint{bottom:86px}.viewer.real.guided.lit:has(.strap):not(.inpart) .hint{bottom:138px}}
 /* a hidden layer answers the mouse like any other, so it is clear that it can be turned on */
 .viewer .layers [aria-pressed=false]:is(:hover,:focus-visible){border-color:var(--mint);color:var(--mint)}.viewer .layers [aria-pressed=false]:is(:hover,:focus-visible) i{opacity:.75}
-/* the dark room of the board above the chip */
-@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){@media not (prefers-reduced-transparency:reduce){html:has(.page:not([hidden]) .viewer.night){--glass:#fbfbfce3}}}.local{transition:background-color .35s}
-.viewer .where,.viewer .hint,.viewer .ruler,.viewer .ruler i,.viewer .zoom button,.viewer .tour [data-t=play]{transition:background-color .35s,color .35s,border-color .35s,opacity .5s}
-.viewer.night .where,.viewer.night .hint{background:none;color:#f1f1ef}.viewer.night .ruler{background:none;color:#f1f1ef}.viewer.night .ruler i{border-color:#f1f1ef}
-.viewer.night .zoom button,.viewer.night .whole{background-color:#ffffff}.viewer.night .look .on{box-shadow:0 0 0 1px #ffffff66}
-.viewer.night .point span{background:#ffffff;color:#171717}@media(max-width:760px){.viewer.night .where,.viewer.night .hint{background:#0d0d0dc7}}
-.viewer.night .tour [data-t=play]{background:#ffffff;color:#171717}.viewer.night .tour [data-t=play]:hover{background:var(--accent);color:#ffffff}

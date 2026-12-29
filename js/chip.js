@@ -351,6 +351,7 @@ export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return 
 const cache = {};
 const TUNE = { deep: 1.8, lod: 2.8, wide: 2.2, li1: .22 };
 const SHADE = { met1: 0, li1: .2, poly: .46, diff: .50 };
+export const forget = () => { for (const k in cache) delete cache[k]; }; // the layouts that were read, for a page that is left
 export function loadChip(url, onProgress) {
   return cache[url] ??= (async () => {
     const res = await fetch(url); if (!res.ok) throw new Error('Could not load ' + url);

@@ -1,7 +1,7 @@
 // live.js lights up the layouts. Each class turns a small simulation into lights at real places on a chip.
 
 const MINT = [.45, 1, .80], PALE = [.78, 1, .93], WARM = [1, .62, .30];
-const DAY = [.02, .50, .38], BRICK = [.72, .36, .08];                          // lines, which must show on a light ground
+const DAY = [.02, .50, .38], BRICK = [.72, .36, .08], BRIGHT = [0, .74, .50];                          // lines, which must show on a light ground
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 
 // ---------------------------------------------------------------- Conway's Game of Life, 32 x 32, dead border
@@ -51,7 +51,7 @@ export class LifeOnChip {
     const b = this.board(i), t = ease(this.unfold * 1.35 - .35 * ((i * 37) % 101) / 101); return [d.x[i] + (b[0] - d.x[i]) * t, d.y[i] + (b[1] - d.y[i]) * t, z0 + (b[2] - z0) * t, 7.8 + (b[3] - 7.8) * t, 2.72 + (b[3] - 2.72) * t];
   }
   draw(strength = 1) {
-    const night = +this.night || 0, lit = (a, b) => a.map((c, n) => c + (b[n] - c) * night), INK = lit(DAY, [.22, .92, .68]), RUST = lit(BRICK, [1, .60, .28]); // the darker the room (0 to 1), the brighter the lines
+    const night = +this.night || 0, lit = (a, b) => a.map((c, n) => c + (b[n] - c) * night), INK = lit(BRIGHT, [.22, .92, .68]), RUST = lit(BRICK, [1, .60, .28]); // the darker the room (0 to 1), the brighter the lines
     const F = this.q.data, g = this.life.glow, near = this.v.cam.width < 190, idle = .035 * this.unfold;
     for (let i = 0, k = 0; i < 1024; i++, k += 9) { const p = this.place(i), a = (i === this.hot ? Math.max(g[i], .4) : g[i]) * strength; F[k] = p[0]; F[k + 1] = p[1]; F[k + 2] = p[3] / 2; F[k + 3] = p[4] / 2; F[k + 4] = MINT[0] + (INK[0] - MINT[0]) * this.unfold; F[k + 5] = MINT[1] + (INK[1] - MINT[1]) * this.unfold; F[k + 6] = MINT[2] + (INK[2] - MINT[2]) * this.unfold; F[k + 7] = Math.max(a * (near ? .95 : 1), idle * 2); F[k + 8] = p[2]; }
     this.q.through = !near; this.q.hidden = !!this.v.cut; this.v.touchQuads('glow'); this.v.glowAmt = 1.7 * strength * (1 - this.unfold * (.85 - .30 * night));
