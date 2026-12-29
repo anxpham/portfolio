@@ -571,3 +571,8 @@ html.bars::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-bo
 @media(min-width:821px){.bench .pinned li:nth-child(1),.bench .pinned li:nth-child(3){left:auto!important;right:1.4%}}
 @media(min-width:1001px) and (max-width:1659px){.bench .pinned li{font-size:12.5px;padding:3px 8px 5px}.bench .pinned li b{font-size:13.5px}}
 @media(max-width:760px){.bench .photos.three{gap:12px}.bench .photos.three figure{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.bench .photos.three figcaption{margin:0;text-wrap:balance}}
+/* the floorplan of the GCD chip, and of the RISC-V chip beside it */
+.plans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(24px,2.6vw,42px);align-items:start}.plans figure{margin:0}.plans h3{font-size:20px;margin:0 0 6px}.plans p+h3{margin-top:clamp(20px,1.8vw,28px)}.plans p+p{margin-top:10px}
+.plan svg{display:block;width:100%;height:auto}.plan .die{fill:none;stroke:#8d8d8a;stroke-width:3}.plan .pins{fill:none;stroke:#3c3c3c;stroke-width:5}.plan .fence{fill:none;stroke:#9a3d06;stroke-width:5}.plan .key{margin-top:12px}.key .lk::before{background:#d08a5e}.key .gu::before{background:#2d9a78}
+.innovus{margin-top:16px!important}.innovus img{display:block;width:100%;height:auto;border-radius:4px}.innovus figcaption{margin-top:8px;font-size:14.5px;color:var(--soft)}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
