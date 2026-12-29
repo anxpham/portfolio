@@ -23,13 +23,13 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/park.webp" as="image" type="image/webp" imagesrcset="img/park-small.webp 640w, img/park.webp 1120w" imagesizes="(max-width: 760px) 92vw, 540px">
-<link rel="stylesheet" href="style.css?v=162">
+<link rel="preload" href="img/about.webp" as="image" type="image/webp" imagesrcset="img/about-small.webp 640w, img/about.webp 1200w" imagesizes="(max-width: 760px) 92vw, 540px">
+<link rel="stylesheet" href="style.css?v=164">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
-<script type="module" src="js/app.js?v=162"></script>
-<link rel="modulepreload" href="js/way.js?v=162">
-<link rel="modulepreload" href="js/trace.js?v=162">
+<script type="module" src="js/app.js?v=164"></script>
+<link rel="modulepreload" href="js/way.js?v=164">
+<link rel="modulepreload" href="js/trace.js?v=164">
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -48,10 +48,10 @@
     <h1>How an idea becomes hardware.</h1>
     <p>I’m An Pham, a Vietnamese international student and a senior in Electrical and Computer Engineering at the University of Washington. What sparks something in me is seeing an idea come into the physical world: first a thought, then code, then gates and wires that really do&nbsp;it.</p>
     <p>I started in computer science and loved how quickly software turns an idea into something that works. I wanted to know what the code runs on, so I transferred to UW. Digital circuits showed me that a whole game can run on logic alone, computer architecture took me inside the processor, and analog design took me down to five&nbsp;transistors.</p>
-    <p>VLSI brought it all together. In fall 2026 I led two designs to a finished layout: a Game of Life accelerator of 29,479 standard cells, taken from RTL to GDSII in <span class="nb">130 nm</span> with timing closed at <span class="nb">100 MHz</span>, and a full-custom <span class="nb">45 nm</span> register file, drawn transistor by&nbsp;transistor.</p>
-    <p>What interests me most is what happens once the real wires are in. The register file read correctly at <span class="nb">1 GHz</span> as a schematic, but after parasitic extraction 238 reads came back wrong. I redesigned its clock network, and the errors went to zero. Next, I want to take a design past the layout, to silicon I can hold in my&nbsp;hand.</p>
+    <p>That is how I found chip design. It keeps what I love about software, because it still begins with an idea and some code. Then the code becomes something physical, where every wire has a length and every fraction of a nanosecond&nbsp;counts.</p>
+    <p>I am still early in digital VLSI, and I know how much there is to learn. I want to go as deep as I can into RTL design, verification and physical design, and to learn from people who do this work every day. I am also interested in embedded systems, where hardware and software meet&nbsp;again.</p>
   </div>
-  <figure class="cafe"><img src="img/park.webp" srcset="img/park-small.webp 640w, img/park.webp 1120w" sizes="(max-width: 760px) 92vw, 540px" width="1120" height="1200" alt="An Pham sitting on a white bench under a big tree in a sunny park, in glasses, a dark blue shirt and white shoes"></figure>
+  <figure class="cafe"><img src="img/about.webp" srcset="img/about-small.webp 640w, img/about.webp 1200w" sizes="(max-width: 760px) 92vw, 540px" width="1200" height="1500" alt="An Pham at a café table, in a white shirt and glasses, with coffee and breakfast in front of him"></figure>
 </div></section>
 
 <section class="band wash" id="education"><div class="wrap">

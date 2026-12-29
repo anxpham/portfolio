@@ -58,10 +58,10 @@ button,input,select{font:inherit;color:inherit}
 .go .main{margin-right:-10px}.go span{display:inline-flex;gap:22px}.go a:not(.btn){font-size:16px;padding:10px 0}
 .btn.main{background:var(--ink);color:var(--bg)}
 .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
-/* the photo on the front page. --zoom: 1 shows the whole picture, a bigger number comes closer. With 1.42 it can move: --right and --down from -20% to 20% */
-.portrait{--zoom:1.42; --right:1%; --down:-6%;
+/* the photo on the front page. --zoom: 1 shows the whole picture, a bigger number comes closer. With 1.3 it can move: --right and --down from -15% to 15% */
+.portrait{--zoom:1.3; --right:1%; --down:4%;
   margin:0;width:fit-content;overflow:hidden;border-radius:3px}
-.portrait img{height:clamp(230px,min(43svh,36vw),490px);width:auto;aspect-ratio:4/5;object-fit:cover;transform:translate(var(--right),var(--down)) scale(var(--zoom))}
+.portrait img{height:clamp(230px,min(43svh,36vw),490px);width:auto;aspect-ratio:31/36;object-fit:cover;transform:translate(var(--right),var(--down)) scale(var(--zoom))}
 .chapter{display:none}
 .chapter p{margin-top:18px;color:var(--soft)}.chapter .fine{font-size:15px}
 .still{width:100%}
@@ -508,7 +508,7 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
 @media(min-width:761px){
   .top a{font-size:15px}.top .name{font-size:17px}.top .name small{font-size:13px}.top .cv{min-height:36px;padding:0 15px;font-size:14.5px}
   body{font-size:15.8px}h2,.head h2,.end h2{font-size:clamp(27px,min(2.13vw,4.5svh),37px)}
-  .hero h1{font-size:clamp(52px,min(4.8vw,9.65svh),88px);line-height:.94}.hero .lead{font-size:clamp(16px,1.07vw,18.5px);margin-top:clamp(14px,2.5svh,23px);max-width:58ch;text-wrap:balance}.go{margin-top:clamp(16px,2.7svh,25px)}.portrait{margin-top:-26px}.portrait img{height:clamp(220px,min(43.5svh,33vw),450px)}
+  .hero h1{font-size:clamp(52px,min(4.8vw,9.65svh),88px);line-height:.94}.hero .lead{font-size:clamp(16px,1.07vw,18.5px);margin-top:clamp(14px,2.5svh,23px);max-width:58ch;text-wrap:balance}.go{margin-top:clamp(16px,2.7svh,25px)}.portrait img{height:clamp(208px,min(40.3svh,30.6vw),418px)}
   .btn{min-height:44px;padding:0 19px;font-size:15.5px}.go a:not(.btn){font-size:15.5px}
   .live .chapter h2{font-size:clamp(28px,min(2.55vw,5.35svh),45px)}.live .chapter p{font-size:16px}.live .explore{font-size:16px}
   .job.first h3{font-size:clamp(23.5px,min(1.8vw,3.7svh),31px)}.job h3{font-size:clamp(19.5px,1.29vw,23px)}.job .kind{font-size:15px;margin-top:4px}.job p{font-size:15.5px;margin-top:8px}.nums dt{font-size:14px}.nums dd{font-size:21px}.job.first .nums dd{font-size:clamp(21px,1.43vw,25px)}.job .open{font-size:15.5px}
