@@ -1,19 +1,19 @@
 // projects.js: the 3D view, the hands-on part and the charts of each project page.
-import { Explorer, calm, small, PHOTO, PHOTO45, ANALOG } from './viewer.js?v=173';
-import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=173';
-import WORD_WIRES from './wires-rf.js?v=173';
-import STORE_WIRES from './wires-store.js?v=173';
-import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=173';
-import LIFE_WIRES from './wires-life.js?v=173';
-import { otaModel } from './models.js?v=173';
-import { schematic } from './rtl.js?v=173';
+import { Explorer, calm, small, PHOTO, PHOTO45, ANALOG } from './viewer.js?v=174';
+import { Life, LifeOnChip, PATTERNS, GcdOnChip, gcdSteps, RegisterFile, Ring } from './live.js?v=174';
+import WORD_WIRES from './wires-rf.js?v=174';
+import STORE_WIRES from './wires-store.js?v=174';
+import { MUX_WIRES, DEC_WIRES } from './wires-ports.js?v=174';
+import LIFE_WIRES from './wires-life.js?v=174';
+import { otaModel } from './models.js?v=174';
+import { schematic } from './rtl.js?v=174';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], fmt = n => Math.round(n).toLocaleString('en-US'), json = u => fetch(u).then(r => r.json());
 const SKY = [['Metal 5', ['met5', 'via4'], 'met5'], ['Metal 4', ['met4', 'via3'], 'met4'], ['Metal 3', ['met3', 'via2'], 'met3'], ['Metal 2', ['met2', 'via'], 'met2'], ['Metal 1', ['met1', 'mcon'], 'met1'], ['Local interconnect (li1)', ['li1', 'licon'], 'li1'], ['Vias', ['via4', 'via3', 'via2', 'via', 'mcon', 'licon'], 'via'], ['Poly', ['poly'], 'poly'], ['Diffusion', ['diff', 'tap'], 'diff'], ['N-well', ['nwell'], 'nwell'], ['Power grid', ['power'], 'grid']];
 const FREE = [['Metal 5', ['m5', 'via4'], 'm5'], ['Metal 4', ['m4', 'via3'], 'm4'], ['Metal 3', ['m3', 'via2'], 'm3'], ['Metal 2', ['m2', 'via1'], 'm2'], ['Metal 1', ['m1', 'cont'], 'm1'], ['Vias', ['via4', 'via3', 'via2', 'via1', 'cont'], 'via'], ['Poly', ['poly'], 'poly'], ['Diffusion', ['ndiff', 'pdiff'], 'ndiff'], ['N-well', ['nwell'], 'nwell'], ['P-well', ['pwell'], 'pwell']];
 const until = n => Array.from({ length: n }, (_, i) => i), GOLD = [1, .74, .30], MINT = [.45, 1, .80], BLUE = [.45, .78, 1];
 
-export { forget } from './chip.js?v=173';
+export { forget } from './chip.js?v=174';
 export function open(page, gl) {
   const ends = [], bye = f => ends.push(f), view = $('[data-view]', page), demo = $('[data-demo]', page);
   const explore = (o, box = view) => { const x = new Explorer(box, o); bye(() => { x.close(); box.innerHTML = ''; }); if (gl) x.start(); else x.fail(); return x; };
@@ -154,7 +154,7 @@ const PAGES = {
         { view: 'Layers apart', say: 'Pulled apart, a piece of the chip is a stack: silicon at the bottom, then six layers of wires, with the power lines on top.' }], url: 'data/gcd.txt', bytes: 635056, extra: 'data/gcd.json', map: true, photo: PHOTO, min: .8, layers: SKY, view: { slab: 22, silicon: '#4a4a4a', die: [-5, -5, 505, 505] },
       spots: [{ name: 'Whole chip', cam: { x: 250, y: 222, width: 690, h: 585, az: -32, el: 46, sy: .075 } }, { name: 'Floorplan', cam: { x: 250, y: 226, width: 780, h: 650, az: -14, el: 58 }, part: 'plan', note: 'The two areas I set aside for the link, next to its pins.', tags: [{ at: [110, 492, 4], html: '<b>Link, incoming side</b>' }, { at: [452, 378, 4], html: '<b>Link, outgoing side</b>' }, { at: [277, 488, 4], html: '<b>GCD unit</b>' }] }, { name: 'The GCD logic', cam: { x: 277, y: 402, width: 212, h: 145, az: -24, el: 50 }, note: '762 gates and the 737 wires that join them. Wires to the rest of the chip, the clock and power are left out.', cut: [209.5, 327, 341, 478], part: 1, tags: [] }, { name: 'Up close', quiet: true, /* only the tour goes here */ cam: { x: 277, y: 400, width: 26, h: 17.5, az: -28, el: 44 }, hide: [0, 1, 2] }, { name: 'Layers apart', cam: { x: 277, y: 400, width: 58, h: 60, az: -32, el: 24 }, lift: 1, cut: [261, 384, 293, 416], where: ['chip', 500, 500] }],
       leave(x, s) { const on = s.part === 'plan', q = (a, a1, z = 3.9) => ({ x: (a[0] + a[2]) / 2, y: (a[1] + a[3]) / 2, w: a[2] - a[0], h: a[3] - a[1], z, color: [1, .55, .2], a: a1 }), edge = ([a, b, c, d], t = 2.2) => [[a, b, c, b + t], [a, d - t, c, d], [a, b, a + t, d], [c - t, b, c, d]].map(r => q(r, .95, 4)), A = [[10, 20, 210, 480], [415, 135, 490, 365]]; const Q = x.view.setQuads('plan', on ? A.flatMap(r => [q(r, .2), ...edge(r)]) : [], 1); Q.through = true; Q.minPx = 1; },
-      ready(x, d) { regs = d; chip = new GcdOnChip(x.view, d); const logic = x.o.spots.find(s => s.name === 'The GCD logic'); logic.only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=173').then(m => { logic.only.wires = m.default; if (x.part === logic) { x.view.L.only = null; x.view.show(logic.only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
+      ready(x, d) { regs = d; chip = new GcdOnChip(x.view, d); const logic = x.o.spots.find(s => s.name === 'The GCD logic'); logic.only = { cells: /./, rects: [...d.gates, ...d.A, ...d.B] }; import('./wires-gcd.js?v=174').then(m => { logic.only.wires = m.default; if (x.part === logic) { x.view.L.only = null; x.view.show(logic.only); x.draw(); } }); chip.show(steps[n].a, steps[n].b); x.live = dt => chip.settle(dt); run(); },
       name(x, p) { if (x.view.cam.width < 130) return x.view.L.cellAt(p[0], p[1]); const [a, b] = p; if (a < 0 || b < 0 || a > 500 || b > 500) return null; return a > 214 && a < 339 && b > 329 && b < 476 ? { text: 'The GCD logic' } : a > 10 && a < 210 && b > 20 && b < 480 ? { text: 'Link, incoming side' } : a > 415 && a < 490 && b > 135 && b < 365 ? { text: 'Link, outgoing side' } : { text: 'Router and control logic' }; } });
     // the RISC-V chip is only loaded when someone asks for it
     const ask = $('[data-open=riscv]', page), card = $('.riscv', page), RAM = [[450, 80, 1484.2, 200], [450, 450, 1484.2, 570], [100, 220, 302.2, 428], [1700, 220, 1902.2, 428]]; ask.hidden = false; card.hidden = true;
@@ -188,13 +188,13 @@ const PAGES = {
   // ============================================================ FPGA rhythm game
   'rhythm-game'({ page, demo, explore, bye }) {
     let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); const view = $('[data-view]', page);
-    import('./rhythm.js?v=173').then(m => {
+    import('./rhythm.js?v=174').then(m => {
       if (gone) return; const game = m.rhythm(demo, bye, calm);
       // the 3D window starts when it comes near
       const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); inside(game); }, { rootMargin: '700px 0px' }); io.observe(view); bye(() => io.disconnect());
     });
     async function inside(game) {
-      const [F, D] = await Promise.all([import('./fpga.js?v=173'), json('data/fpga.json')]); if (gone) return;
+      const [F, D] = await Promise.all([import('./fpga.js?v=174'), json('data/fpga.json')]); if (gone) return;
       const model = F.build(D), all = small(); let lights, mini, last = 0;
       const label = (g, what, at) => ({ at, html: `<span class="who"><i style="background:${F.GROUPS[g].color}"></i><b>${F.GROUPS[g].name}</b></span>${all ? '' : `<small>${what}</small>`}` }), [W, H] = model.size, part = g => F.GROUPS[g].parts;
       explore({ id: 'fpga', sets: [1, 5], size: ['The whole game', 'under 1% of the FPGA'], ruler: false, label: 'The rhythm game inside the FPGA, in 3D.', poster: 'img/rhythm.webp?v=41', layout: model, min: 9, layers: F.LAYERS, nameAt: .9, name: (x, p) => x.view.cam.width < 300 ? model.cellAt(...p) : null, view: { ...F.VIEW, die: [-3, -3, W + 3, H + 3] },
@@ -214,7 +214,7 @@ const PAGES = {
     }
   },
   // ============================================================ plant monitor
-  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=173').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
+  'plant-monitor'({ demo, bye }) { let gone = false; bye(() => { gone = true; demo.innerHTML = ''; }); import('./plant.js?v=174').then(m => { if (!gone) m.plant(demo, bye, calm); }); },
   // ============================================================ clock generator
   'clock-generator'({ page, demo, explore, bye }) {
     demo.innerHTML = `<div class="wrap clkpanel"><div class="stackx"><h2>Make the ring longer</h2><div class="acts" role="group" aria-label="Inverters to add">${[2, 4, 8, 16].map((n, i) => `<button type="button" aria-pressed="false" data-b="${i}">Add ${n}</button>`).join('')}</div><p>The light is the signal going round the ring, slowed down more than 500 million times.</p></div>

@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=173';
-import { ChipView, loadChip, smooth } from './chip.js?v=173';
+import { Pointer } from './point.js?v=174';
+import { ChipView, loadChip, smooth } from './chip.js?v=174';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#a01222', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -319,6 +319,8 @@ export class Explorer {
   // the lamp hangs over the pointer. Left alone, it wanders
   lamp(dt, now) {
     const v = this.view, S = Math.max(v.W, v.H), far = Math.max(0, Math.min(1, (v.cam.width / S - .85) / .30)), aim = this.opening ? 1 : this.real ? this.photo ? far * far * (3 - 2 * far) : 0 : this.blend(), want = v.shot ? aim : 0, was = v.mix || 0;
+    // the closer you get, the less rainbow the metal throws, down to 40% when the 3D drawing takes over
+    const home = this.home(), bow = this.opening ? 1 : 1 - .6 * (1 - (this.real ? smooth(Math.min(S, home * .8), home, v.cam.width) : smooth(home * 1.02, home * 1.45, v.cam.width))); v.bow ??= bow; v.bow = was ? v.bow + (bow - v.bow) * (calm() ? 1 : 1 - Math.exp(-dt * (this.soft ? 0 : 7))) : bow;
     v.mix = was + (want - was) * (calm() ? 1 : 1 - Math.exp(-dt * 7)); if (this.soft) { const t = this.soft = Math.min(1, this.soft + dt / 1.3), left = 1 - t * t * (3 - 2 * t); v.mix = Math.max(want, left); if (want >= left) this.soft = 0; } if (Math.abs(want - v.mix) < .004) { v.mix = want; this.soft = 0; } this.fading = v.mix !== want; if (!v.mix && !was) return false;
     const a = (this.turn = (this.turn ?? 2.2) + (calm() ? 0 : dt * .32)), idle = !this.hand || now - this.handAt > 4000, e = v.eye || [v.W / 2, v.H / 2, S], m = .56 * S / Math.max(e[2], S * .3), X = v.W / 2 + (v.W / 2 - e[0]) * m, Y = v.H / 2 + (v.H / 2 - e[1]) * m, // from here the lamp shines off the middle of the chip straight into the camera, from any side
       to = idle ? [X + v.W * .78 * Math.cos(a), Y + v.H * .78 * Math.sin(a * 1.31)] : [X + (this.hand[0] - v.W / 2) * 1.7, Y + (this.hand[1] - v.H / 2) * 1.7]; v.lamp ??= [to[0], to[1], S * .56];
