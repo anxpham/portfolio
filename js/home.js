@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=171';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=171';
-import { Life, LifeOnChip } from './live.js?v=171';
-import { spark } from './spark.js?v=171';
-import { Edges, outline } from './edges.js?v=171';
+import { loadChip, hex, smooth } from './chip.js?v=172';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=172';
+import { Life, LifeOnChip } from './live.js?v=172';
+import { spark } from './spark.js?v=172';
+import { Edges, outline } from './edges.js?v=172';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -133,7 +133,7 @@ export class Flight {
     const plays = k > .58 && k < 2.44; if (plays !== !!this.plays) { this.plays = plays; if (plays) this.begin(); else if (k < 1) this.life.load('Clear'); }
     L.draw(mix(1, 0, smooth(3.05, 3.75, k)) * smooth(.40, .62, k)); if (v.quads.glow) v.quads.glow.hidden = k > 3.85;
     const live = this.life.now[22 * 32 + 23];
-    this.root.style.setProperty('--dark', d.toFixed(3)); this.root.classList.toggle('dark', this.dark); this.cue.classList.toggle('night', d > .3); const p = 1 - smooth(2.02, 2.46, k); this.panel.style.setProperty('--play', p.toFixed(3)); this.panel.classList.toggle('off', p < .02); this.panel.inert = p < .5; // the game buttons fade out while the board folds away
+    { const s = d.toFixed(3); if (s !== this.darkWas) { this.darkWas = s; for (const el of this.shades ??= [this.stick, this.root.querySelector('.hero'), this.root.querySelector('.ruler')]) el.style.setProperty('--dark', s); } } /* only the three things that use it, so nothing else gets a new style */ this.root.classList.toggle('dark', this.dark); this.cue.classList.toggle('night', d > .3); const p = 1 - smooth(2.02, 2.46, k); this.panel.style.setProperty('--play', p.toFixed(3)); this.panel.classList.toggle('off', p < .02); if (this.panel.inert !== p < .5) this.panel.inert = p < .5; // the game buttons fade out while the board folds away
     this.onroom?.(this.dark);
     return live;
   }
