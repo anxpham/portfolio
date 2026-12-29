@@ -542,6 +542,12 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
 @media(min-width:761px) and (max-width:1335px){.card .viewer .tools{grid-template-columns:1fr}.card .viewer .lift{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}.card .viewer .lift input{width:200px}}
 /* a screenshot of the real tool, with a few words beside it */
 .cad{display:grid;grid-template-columns:minmax(0,820px) minmax(0,1fr);gap:clamp(22px,3vw,48px);align-items:start;margin-top:clamp(22px,2.4vw,34px)}.cad a{display:block;border-radius:4px;overflow:hidden;background:#000000}.cad img{display:block;width:100%;height:auto}.cad h3{margin-top:2px}.cad p{margin-top:10px;font-size:16px;line-height:1.55;color:var(--soft)}@media(max-width:900px){.cad{grid-template-columns:1fr;gap:16px}}
+/* the scrollbar goes dark together with the room around the chip */
+/* drawn by the page itself: with scrollbar-color alone, Chrome on Windows can keep showing the old, white one. "bars": the scrollbar takes up room, unlike on a phone or most Macs */
+html.bars::-webkit-scrollbar{width:15px}html.bars::-webkit-scrollbar-track{background:#fbfbfc}
+html.bars::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-box;border:4px solid transparent;border-radius:8px}html.bars::-webkit-scrollbar-thumb:hover{background-color:#7d7d7b}
+/* the gutter changes nothing you can see, but it makes Chrome draw the scrollbar anew */html.bars.night{scrollbar-gutter:stable}html.bars.night::-webkit-scrollbar-track{background:#050505}html.bars.night::-webkit-scrollbar-thumb{background-color:#5c5c5c}html.bars.night::-webkit-scrollbar-thumb:hover{background-color:#8a8a8a}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:#a9a9a7 #fbfbfc}html.night{scrollbar-color:#5c5c5c #050505}}
 /* one page dissolves into the next, see cross() in app.js */
 ::view-transition{pointer-events:none}.top{view-transition-name:bar}::view-transition-old(bar){display:none}::view-transition-new(bar){animation:none}
 :root:active-view-transition .top:not(.over){--glass:#fbfbfc;--pane:none}
