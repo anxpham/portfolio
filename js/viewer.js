@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=158';
-import { ChipView, loadChip, smooth } from './chip.js?v=158';
+import { Pointer } from './point.js?v=161';
+import { ChipView, loadChip, smooth } from './chip.js?v=161';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#a01222', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],

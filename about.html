@@ -23,13 +23,13 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/about.webp" as="image" type="image/webp" imagesrcset="img/about-small.webp 640w, img/about.webp 1200w" imagesizes="(max-width: 760px) 92vw, 470px">
-<link rel="stylesheet" href="style.css?v=158">
+<link rel="preload" href="img/park.webp" as="image" type="image/webp" imagesrcset="img/park-small.webp 640w, img/park.webp 1120w" imagesizes="(max-width: 760px) 92vw, 540px">
+<link rel="stylesheet" href="style.css?v=161">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
-<script type="module" src="js/app.js?v=158"></script>
-<link rel="modulepreload" href="js/way.js?v=158">
-<link rel="modulepreload" href="js/trace.js?v=158">
+<script type="module" src="js/app.js?v=161"></script>
+<link rel="modulepreload" href="js/way.js?v=161">
+<link rel="modulepreload" href="js/trace.js?v=161">
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -44,13 +44,14 @@
 <main id="main"><div class="about">
 <section class="meet"><div class="wrap">
   <div class="say">
-    <h1>About me</h1>
-    <p class="first">I’m An Pham, a Vietnamese international student and a senior in Electrical and Computer Engineering at the University of Washington in&nbsp;Seattle.</p>
-    <p>I started in computer science, and I loved how quickly software turns an idea into something that works. But what really sparks something in me is seeing an idea come into the physical world, as a real thing I can touch. So I transferred to UW, into Electrical and Computer&nbsp;Engineering.</p>
-    <p>There, every course took me one step closer to the silicon. In digital circuits, I built a game that runs with no software at all. In computer architecture, I built the processor that software runs on. In analog IC design, a whole project came down to five&nbsp;transistors.</p>
-    <p>Then came VLSI, where all of it meets. A few files of Verilog became almost thirty thousand cells, placed and wired in a square less than a millimeter wide. That is when I knew I wanted to design&nbsp;chips.</p>
+    <p class="tag">About me</p>
+    <h1>How an idea becomes hardware.</h1>
+    <p>I’m An Pham, a Vietnamese international student and a senior in Electrical and Computer Engineering at the University of Washington. What sparks something in me is seeing an idea come into the physical world: first a thought, then code, then gates and wires that really do&nbsp;it.</p>
+    <p>I started in computer science and loved how quickly software turns an idea into something that works. I wanted to know what the code runs on, so I transferred to UW. Digital circuits showed me that a whole game can run on logic alone, computer architecture took me inside the processor, and analog design took me down to five&nbsp;transistors.</p>
+    <p>VLSI brought it all together. In fall 2026 I led two designs to a finished layout: a Game of Life accelerator of 29,479 standard cells, taken from RTL to GDSII in <span class="nb">130 nm</span> with timing closed at <span class="nb">100 MHz</span>, and a full-custom <span class="nb">45 nm</span> register file, drawn transistor by&nbsp;transistor.</p>
+    <p>What interests me most is what happens once the real wires are in. The register file read correctly at <span class="nb">1 GHz</span> as a schematic, but after parasitic extraction 238 reads came back wrong. I redesigned its clock network, and the errors went to zero. Next, I want to take a design past the layout, to silicon I can hold in my&nbsp;hand.</p>
   </div>
-  <figure class="cafe"><img src="img/about.webp" srcset="img/about-small.webp 640w, img/about.webp 1200w" sizes="(max-width: 760px) 92vw, 470px" width="1200" height="1500" alt="An Pham at a café table, in a white shirt and glasses, with coffee and breakfast in front of him"></figure>
+  <figure class="cafe"><img src="img/park.webp" srcset="img/park-small.webp 640w, img/park.webp 1120w" sizes="(max-width: 760px) 92vw, 540px" width="1120" height="1200" alt="An Pham sitting on a white bench under a big tree in a sunny park, in glasses, a dark blue shirt and white shoes"></figure>
 </div></section>
 
 <section class="band wash" id="education"><div class="wrap">
