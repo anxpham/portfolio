@@ -11,7 +11,7 @@
   --side:max(20px,5vw);--wide:min(1390px,max(980px,min(77.3vw,100vw - 318px))); /* how wide the text gets: a little over three quarters of the window, with room on the left for the names of the stops */
   --title:"Times New Roman",Times,Tinos,serif} /* the big titles. Tinos has the same shapes, for phones that lack Times New Roman */
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:calc(var(--bar) + 16px);-webkit-text-size-adjust:100%}
+html{scroll-padding-top:calc(var(--bar) + 16px);-webkit-text-size-adjust:100%;overflow-y:scroll/* the scrollbar has its place from the first moment, so nothing moves aside when it comes */}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:500;letter-spacing:-.035em;line-height:1.06;margin:0;text-wrap:balance}
 /* sizes, big to small: name 140, project 66, zoom 54, section 46, part 33, card 27, text 17 */
@@ -548,7 +548,8 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 @supports not selector(::-webkit-scrollbar){html{scrollbar-color:#a9a9a7 #fbfbfc}html.night{scrollbar-color:#5c5c5c #050505}}
 /* one page dissolves into the next, see cross() in app.js */
 /* from one page to the next, the old one fades out and the new one fades in, and the top bar stays where it is */@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}::view-transition{pointer-events:none}.top{view-transition-name:bar}::view-transition-old(bar){display:none}::view-transition-new(bar){animation:none}
-:root:active-view-transition .top:not(.over){--glass:#fbfbfc;--pane:none}
+/* going: the picture of the page you leave is being taken. The bar is part of it as it is, with its blur. On the page you come to it is solid from the first moment */.going .top{view-transition-name:none}
+:root:not(.going):active-view-transition .top:not(.over),.top.past{--glass:#fbfbfc;--pane:none}:root:not(.going):active-view-transition .top:not(.over){transition:none}
 /* the page you leave is gone before the next one comes in, so two pages never lie on top of each other */
 ::view-transition{background:var(--bg)}::view-transition-group(root){animation-duration:.28s}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
 ::view-transition-old(root){animation:leave .09s ease-in both}::view-transition-new(root){animation:appear .19s ease-out .09s both}@keyframes leave{to{opacity:0}}
@@ -594,7 +595,7 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
 .viewer .whole .strap{display:inline-block;min-width:12.15em;text-align:left;min-height:0;margin:-3px -6px -3px 12px;padding:3px 9px 4px;border:1px solid #ecd3cc;border-radius:3px;background:#fbeeea;color:#9a3323;font-size:12.8px;line-height:1.3;pointer-events:auto;transition:background-color .25s,border-color .25s,color .25s}
 .viewer .whole .strap[aria-pressed=true]{border-color:#c5dfcc;background:#e8f4eb;color:#1b6637}
 .viewer .whole .strap:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
-.viewer.inpart .whole .strap{display:none}
+.viewer:is(.inpart,.flat) .whole .strap{display:none}
 @media(min-width:761px) and (max-width:1300px){.viewer:has(.strap):not(.inpart,.touring) .tour{padding-left:270px}}
 @media(max-width:760px){.viewer .whole .strap{display:block;margin:4px 0 1px;font-size:12.5px}.viewer:has(.strap):not(.inpart,.touring) .tour{bottom:88px}.viewer:has(.strap):not(.inpart) .where{bottom:88px}.viewer.guided:has(.strap):not(.inpart) .where{bottom:140px}.viewer.real.lit:has(.strap):not(.inpart) .hint{bottom:86px}.viewer.real.guided.lit:has(.strap):not(.inpart) .hint{bottom:138px}}
 /* a hidden layer answers the mouse like any other, so it is clear that it can be turned on */

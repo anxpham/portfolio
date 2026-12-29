@@ -24,7 +24,7 @@ const settle = () => { home?.classList.add('cut'); setTimeout(() => home?.classL
 let turn = 0;
 async function cross(old, put) {
   const me = ++turn; if (calm()) { put(); return; }
-  if (document.startViewTransition) { const t = document.startViewTransition(put); for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k].catch(() => {}); return; } // a second click cuts the first one short, which is fine
+  if (document.startViewTransition) { const c = document.documentElement.classList; c.add('going'); const t = document.startViewTransition(() => { c.remove('going'); put(); }); for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k].catch(() => {}); return; } // a second click cuts the first one short, which is fine
   const out = old.animate({ opacity: [1, 0] }, { duration: 130, easing: 'ease-in', fill: 'forwards' }); await out.finished.catch(() => {});
   if (me === turn) { put(); (home || page).animate({ opacity: [0, 1] }, { duration: 240, easing: 'ease-out' }); } out.cancel();
 }
@@ -44,7 +44,8 @@ document.addEventListener('click', e => {
 });
 addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); document.fonts?.ready.then(mark);
 
-function bar() { const f = $('#top'), over = !!flight && scrollY < f.offsetTop + f.offsetHeight - 80 && f.classList.contains('live'); top.classList.toggle('over', over); top.classList.toggle('solid', over && scrollY > 6); night(); }
+// past: only the last bit of the dark room is left behind the bar. It would show through as a gray stripe, with the button in it, so there the bar is solid
+function bar() { const f = $('#top'), end = f ? f.offsetTop + f.offsetHeight : 0, there = !!flight && f.classList.contains('live'), over = there && scrollY < end - 56; top.classList.toggle('over', over); top.classList.toggle('past', there && !over && scrollY < end); top.classList.toggle('solid', over && scrollY > 6); night(); }
 function night() { document.documentElement.classList.toggle('night', top.matches('.over.dark')); } // the scrollbar goes dark with the room around the chip
 if (innerWidth > document.documentElement.clientWidth) { document.documentElement.classList.add('pcbar'); try { sessionStorage.bar = 1; } catch { /* private window */ } }
 // wide things on a small screen: fade the edge while there is more to the side, and say so under a diagram
@@ -74,7 +75,7 @@ function soon(go) {
   addEventListener('scroll', look, { passive: true }); look();
 }
 if (home) {
-  if (gl) import('./home.js?v=151').then(({ Flight }) => {
+  if (gl) import('./home.js?v=152').then(({ Flight }) => {
     const f = $('#top'); flight = new Flight(f); flight.onroom = d => { top.classList.toggle('dark', d); night(); }; bar(); mark();
     const start = () => flight.start().then(() => { try { sessionStorage.met = 1; } catch { /* private window */ } });
     if (scrollY < 9 && (!location.hash || location.hash === '#top')) start(); else requestAnimationFrame(() => requestAnimationFrame(() => soon(start)));
@@ -84,7 +85,7 @@ if (home) {
 }
 // ---- the page of a project: its 3D view, its demo and its charts
 let shut = null, m = null; const begin = () => { page.sides = () => sides(page); shut = m.open(page, gl); sides(page); spied = null; spy(); };
-if (page) import('./projects.js?v=151').then(p => { m = p; begin(); });
+if (page) import('./projects.js?v=152').then(p => { m = p; begin(); });
 bar(); spy(); mark();
 // always the newest resume: a browser may keep an old copy of a file for some minutes, but not under a new address
 for (const el of $$('a[href^="files/An-Pham-Resume.pdf"]')) el.href = 'files/An-Pham-Resume.pdf?' + Math.floor(Date.now() / 6e4);

@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=151';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=151';
-import { Life, LifeOnChip } from './live.js?v=151';
-import { spark } from './spark.js?v=151';
-import { Edges, outline } from './edges.js?v=151';
+import { loadChip, hex, smooth } from './chip.js?v=152';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=152';
+import { Life, LifeOnChip } from './live.js?v=152';
+import { spark } from './spark.js?v=152';
+import { Edges, outline } from './edges.js?v=152';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -68,7 +68,7 @@ export class Flight {
     // From one cell (3) it goes straight through to one transistor (5).
     const [, one, two, three] = this.anchor, [up, down] = this.low ? [.24, .05] : [.28, Math.max(.04, Math.min(.12, (vh - 480) / 3300))]; // in a low window the text stays clear of the top bar
     this.path = [[0, 0], [one - up * vh, 1], [one + down * vh, 2], [two, 3], [three, 5]]; this.stops = [0, one + down * vh, two, three];
-    const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.stand(); this.follow(); this.dirty = true; }
+    const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.root.classList.toggle('scrolled', scrollY - this.top > vh * .45); /* someone who comes back to the projects never sees the first picture */ this.stand(); this.follow(); this.dirty = true; }
   follow() {
     const y = scrollY - this.top, a = this.anchor, p = this.path; let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
     const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
