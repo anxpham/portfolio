@@ -1,6 +1,6 @@
 // way.js: the line under "Education" on the About page, from Vietnam to Seattle. It is the line of the front page: the light runs along it as you scroll, and
 // rests where today is between the first and the last day at UW. The dates stand in about.html, on the last stop: data-from and data-to, so the light moves on by itself.
-import { Trace } from './trace.js?v=156';
+import { Trace } from './trace.js?v=158';
 const EDGE = 40, clamp = v => Math.max(0, Math.min(1, v)); // EDGE: room around the line for the glow
 
 export class Way {

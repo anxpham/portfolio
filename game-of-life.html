@@ -23,22 +23,22 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=156">
+<link rel="stylesheet" href="style.css?v=158">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=156"></script>
-<link rel="modulepreload" href="js/projects.js?v=156">
-<link rel="modulepreload" href="js/viewer.js?v=156">
-<link rel="modulepreload" href="js/chip.js?v=156">
-<link rel="modulepreload" href="js/point.js?v=156">
-<link rel="modulepreload" href="js/live.js?v=156">
-<link rel="modulepreload" href="js/models.js?v=156">
-<link rel="modulepreload" href="js/rtl.js?v=156">
-<link rel="modulepreload" href="js/wires-rf.js?v=156">
-<link rel="modulepreload" href="js/wires-store.js?v=156">
-<link rel="modulepreload" href="js/wires-ports.js?v=156">
-<link rel="modulepreload" href="js/wires-life.js?v=156">
+<script type="module" src="js/app.js?v=158"></script>
+<link rel="modulepreload" href="js/projects.js?v=158">
+<link rel="modulepreload" href="js/viewer.js?v=158">
+<link rel="modulepreload" href="js/chip.js?v=158">
+<link rel="modulepreload" href="js/point.js?v=158">
+<link rel="modulepreload" href="js/live.js?v=158">
+<link rel="modulepreload" href="js/models.js?v=158">
+<link rel="modulepreload" href="js/rtl.js?v=158">
+<link rel="modulepreload" href="js/wires-rf.js?v=158">
+<link rel="modulepreload" href="js/wires-store.js?v=158">
+<link rel="modulepreload" href="js/wires-ports.js?v=158">
+<link rel="modulepreload" href="js/wires-life.js?v=158">
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -58,7 +58,7 @@
     <p class="lede">A chip that gives every cell of Conway’s Game of Life its own small circuit, so that all 1,024 update on the same clock tick.</p>
     <dl class="nums lead"><div><dt>core clock, timing met</dt><dd>100 MHz</dd></div><div><dt>tests passed on the routed design</dt><dd>336 of 336</dd></div><div><dt>standard cells, placed and routed</dt><dd>29,479</dd></div><div><dt>power, estimated after routing</dt><dd>40.6 mW</dd></div></dl>
     <dl class="facts"><div><dt>Date</dt><dd>Nov to Dec 2026</dd></div><div><dt>Tools</dt><dd>Verilog, VCS, Genus, Innovus, Hammer, Magic, Netgen</dd></div><div><dt>Skills</dt><dd>RTL design, verification, logic synthesis, place and route, static timing analysis, power estimation, DRC/LVS</dd></div><div><dt>Status</dt><dd>Layout finished and checked, not manufactured</dd></div></dl></div>
-  <figure class="shot whole"><img src="img/life-top.webp?v=156" width="1000" height="1000" loading="lazy" alt="The whole Game of Life chip, seen from straight above. It is 725 by 725 µm."></figure></div>
+  <figure class="shot whole"><img src="img/life-top.webp?v=158" width="1000" height="1000" loading="lazy" alt="The whole Game of Life chip, seen from straight above. It is 725 by 725 µm."></figure></div>
 </div>
 <nav class="local" aria-label="Game of Life accelerator, on this page"><div class="wrap"><button type="button" data-to="game-of-life-layout">3D layout</button><button type="button" data-to="game-of-life-specs">Specs</button><button type="button" data-to="game-of-life-design">Architecture</button><button type="button" data-to="game-of-life-how">How it works</button><button type="button" data-to="game-of-life-results">Results</button><button type="button" data-to="game-of-life-checks">Checks</button></div></nav>
 <div id="game-of-life-layout" class="anchor card"><div data-view="life"></div>
