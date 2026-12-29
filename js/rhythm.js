@@ -1,5 +1,5 @@
 // rhythm.js: the hands-on part of the rhythm game. Draws the LED board, reads the keys, and shows the circuit while it plays.
-import { Rhythm, CLOCK, MOVE, LEVELS, IDLE, PLAY, WIN, LOSE } from './rhythm-core.js?v=126';
+import { Rhythm, CLOCK, MOVE, LEVELS, IDLE, PLAY, WIN, LOSE } from './rhythm-core.js?v=127';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], STATE = ['IDLE', 'PLAY', 'WIN', 'LOSE'], b4 = v => v.toString(2).padStart(4, '0'), sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
 const KEYS = { KeyD: 3, KeyF: 2, KeyJ: 1, KeyK: 0, ArrowLeft: 3, ArrowDown: 2, ArrowUp: 1, ArrowRight: 0 }, LETTER = ['K', 'J', 'F', 'D'], SLOW = 300, ROW = 2 ** 14; // clk_div[13] moves the LED driver to its next row
@@ -10,7 +10,7 @@ export function rhythm(demo, bye, calm) {
     <div class="wrap gamegrid"><div class="side">
       <div class="board"><div class="read"><svg viewBox="0 0 74 54" class="hex" role="img" aria-label="Score"></svg><b class="delta" aria-hidden="true"></b><code class="st"></code></div>
         <div class="face"><canvas role="img" aria-label="The LED board, 16 by 16. Green arrows fall down four lanes toward a red line near the bottom."></canvas><i class="aim" aria-hidden="true"></i></div>
-        <div class="pads">${[3, 2, 1, 0].map(i => `<button type="button" data-k="${i}" aria-label="Lane ${4 - i}, key ${LETTER[i]}"><b>${LETTER[i]}</b><small>KEY[${i}]</small></button>`).join('')}</div></div>
+        <div class="pads">${[3, 2, 1, 0].map(i => `<button type="button" data-k="${i}" aria-label="${LETTER[i]} KEY[${i}], lane ${4 - i}"><b>${LETTER[i]}</b> <small>KEY[${i}]</small></button>`).join('')}</div></div>
       <div class="words"><h2>Press a key when its arrow reaches the red line</h2><p>On the line is <b>+2</b>. One row early or late is <b>+1</b>. A wrong press, or an arrow that gets away, is <b>−2</b>. You start with 10 points, win at 50 and lose at 0.</p><p class="slowly" hidden>Time now runs 300 times slower. The lights turn out to be on <b>one row at a time</b>. At full speed the whole board is drawn 191 times a second, too fast to see.</p></div>
       </div><div class="side"><div class="rtl live" tabindex="0" aria-label="The live circuit, scroll sideways to see all of it"></div>
       <div class="wave"><h2>Your last press, clock by clock</h2><p data-press></p><div class="plot"></div></div></div>

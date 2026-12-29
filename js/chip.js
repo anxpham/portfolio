@@ -571,7 +571,7 @@ export class ChipView {
   usesMap() { return !!this.map && !this.alone && this.cam.width > this.o.mapFrom * 1.02; }
 
   // ---- a flat picture of the full chip for the far view, painted once from the same boxes. Gives up, and says so, when a part is shown by itself meanwhile
-  *bakeMap(N = 4096, photo, spot) { // spot: x, y and size of one square of the chip, for a sharper picture that lies on top of the big one
+  *bakeMap(N = 4096, photo, spot, all) { // spot: x, y and size of one square of the chip, for a sharper picture that lies on top of the big one. all: with the poly, the diffusion and the first wires too
     const gl = this.gl, L = this.L, B = 1024, S = spot ? spot[2] : Math.max(this.W, this.H), X0 = spot ? spot[0] : 0, Y0 = spot ? spot[1] : 0; N = Math.min(N, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     const map = this.tex(N, N, gl.RGBA8, gl.RGBA, true), out = this.fbo(map), part = this.tex(B, B, gl.RGBA8, gl.RGBA), partF = this.fbo(part);
     const ms = gl.createFramebuffer(), rb = gl.createRenderbuffer(), db = gl.createRenderbuffer(), smp = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
@@ -581,11 +581,13 @@ export class ChipView {
     const gone = () => { if (this.loads === loads && !this.lost) return false; clean(); gl.deleteTexture(map); return true; };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = X0 + i * w, y = Y0 + j * w, tiles = this.tilesIn(x - 20, y - 20, x + w, y + w);
-      const es = []; for (const t of tiles) { this.budget = 1e9; es.push([t, this.tileOf('wires', t)]); if (photo && !this.map) es.push([t, this.tileOf('gates', t)]); if (es.length % 4 === 0) { yield (j * n + i) / (n * n); if (gone()) return false; } }
+      const es = [], once = [], free = () => { for (const e of once) { gl.deleteBuffer(e.b); gl.deleteVertexArray(e.vao); } }; // the circuits are only needed for this picture, so their blocks go away right after it
+      for (const t of tiles) { this.budget = 1e9; es.push([t, this.tileOf('wires', t)]); if (photo && !this.map) es.push([t, this.tileOf('gates', t)]); if (!photo && all) { const e = this.upload(this.L.expand(t, 'gates', l => !this.topSet.has(l) && !/well$/.test(L.layers[l][0]))); once.push(e); es.push([t, e]); } if (es.length % 4 === 0) { yield (j * n + i) / (n * n); if (gone()) { free(); return false; } } }
       gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.viewport(0, 0, B, B); gl.clearColor(...(photo ? this.o.analog || [0, .025, .045, .17] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
       const { p, u } = photo ? this.attr ??= this.build(VS_BOX, FS_ATTR) : this.flat ??= this.build(VS_BOX, `#version 300 es
 precision highp float; in vec3 vP; in float vL; uniform vec4 uCol[17]; uniform vec4 uZ[17]; uniform float uPlan; out vec4 o;
-void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1. / 2.2)) : sqrt(uCol[L].rgb) * mix(.62, 1., smoothstep(1.2, 3.7, uZ[L].y)), 1.); }`);
+void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diffusion and the first wires lie in the shadow of the metal, so from far away they are there, but quiet
+  o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1. / 2.2)) * mix(1., .45, low) : sqrt(uCol[L].rgb) * mix(mix(.62, 1., smoothstep(1.2, 3.7, uZ[L].y)), .33, low), 1.); }`);
       gl.useProgram(p); gl.uniform1f(u.uUnit, L.unit); if (u.uPlan) gl.uniform1f(u.uPlan, this.paintPlan ? 1 : 0); this.setLayers(u, true);
       if (photo) { const K = new Float32Array(68); L.layers.forEach(([n], l) => K.set(photo[n] || [.2, 0, 0, 0], l * 4)); gl.uniform4fv(u.uKind, K); gl.uniform1f(u.uFlat, this.o.analog ? 1 : 0); }
       gl.uniformMatrix4fv(u.uVP, false, new Float32Array([2 / w, 0, 0, 0, 0, 2 / w, 0, 0, 0, 0, -.05, 0, -(2 * x / w + 1), -(2 * y / w + 1), 0, 1]));
@@ -593,10 +595,10 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
       if (photo && this.top) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridOn, 0, L.layers.length - 1, 4); }
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, partF); gl.blitFramebuffer(0, 0, B, B, 0, 0, B, B, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, partF); gl.bindTexture(gl.TEXTURE_2D, map); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, i * B, j * B, 0, 0, B, B); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      yield (j * n + i + 1) / (n * n); if (gone()) return false;
+      free(); yield (j * n + i + 1) / (n * n); if (gone()) return false;
     }
     gl.bindTexture(gl.TEXTURE_2D, map); gl.generateMipmap(gl.TEXTURE_2D); clean();
-    if (photo) { this.swap?.(); if (this.shot) gl.deleteTexture(this.shot); this.shot = map; return true; } if (spot) { if (this.near) gl.deleteTexture(this.near.map); this.near = { map, rect: [X0, Y0, X0 + S, Y0 + S] }; return true; } if (this.map) gl.deleteTexture(this.map); this.map = map; this.mapRect = [0, 0, S, S]; this.win = null; return true;
+    if (photo) { this.swap?.(); if (this.shot) gl.deleteTexture(this.shot); this.shot = map; return true; } if (spot) { if (this.near) gl.deleteTexture(this.near.map); this.near = { map, rect: [X0, Y0, X0 + S, Y0 + S] }; return true; } if (this.map) { this.swap?.(); gl.deleteTexture(this.map); } this.map = map; this.mapRect = [0, 0, S, S]; this.win = null; return true;
   }
   drawShot(vp) {                                 // lamp: where the light hangs, in um. mix: how much of the photo covers the drawing
     const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, FS_PHOTO), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
@@ -745,7 +747,10 @@ void main(){ int L = int(vL + .5); o = vec4(uPlan > .5 ? pow(uCol[L].rgb, vec3(1
     if (this.top && !L.only && !real) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16, u); }
     const area = t => { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0; return [x - 1, y - 1, x + u0 + 10, y + u0 + 10]; }, lowest = c.width > (this.o.fineBelow || 1e9) ? L.index[this.o.fineFrom] : 0;
     for (const [t, e] of wires) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, 0, nl - 1, sides(t), gl.TRIANGLE_STRIP, area(t), (t % L.nt) * u0, Math.floor(t / L.nt) * u0); }
-    for (const [t, e] of gates) { gl.uniform2f(u.uTile, (t % L.nt) * u0, Math.floor(t / L.nt) * u0); this.carve(u, e, lowest, nl - 1, sides(t), gl.TRIANGLE_STRIP, area(t), (t % L.nt) * u0, Math.floor(t / L.nt) * u0); }
+    // further out, the sides of the thin layers are about one pixel, so only their tops are drawn, and the contacts under the metal are left out
+    const plain = !this.alone && c.width > (this.o.plainFrom || 1e9), rows = plain ? L.layers.map(([n], l) => /^(licon|mcon|cont|via)/.test(n) ? 0 : tops[l][1] - tops[l][0] < .2 ? 4 : 16) : null;
+    for (const [t, e] of gates) { const x = (t % L.nt) * u0, y = Math.floor(t / L.nt) * u0; gl.uniform2f(u.uTile, x, y); if (!plain) { this.carve(u, e, lowest, nl - 1, sides(t), gl.TRIANGLE_STRIP, area(t), x, y); continue; }
+      for (let hi = nl - 1, lo; hi >= lowest; hi = lo - 1) { lo = hi; while (lo > lowest && rows[lo - 1] === rows[hi]) lo--; if (rows[hi]) this.carve(u, e, lo, hi, Math.min(rows[hi], sides(t)), gl.TRIANGLE_STRIP, area(t), x, y); } }
     this.fading = () => { const some = [...new Set(this.alpha.filter((a, l) => this.vis[l] && a > .01 && a < .999))], half = this.grid && !L.only && this.gridA > .01 && this.gridA < .999; if (!some.length && !half) return;
       const { p, u } = this.prog.box; gl.useProgram(p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.setLight(u);
       for (const a of some) { this.setLayers(u, false, a); gl.uniform1f(u.uFade, a); if (this.top && !L.only) { gl.uniform2f(u.uTile, 0, 0); this.tops(this.gridA > .999, 0, nl - 1, 16); }

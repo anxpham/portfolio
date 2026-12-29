@@ -2,7 +2,7 @@
 
 **Live site: https://anxpham.github.io/portfolio/**
 
-![An Pham, Digital VLSI](img/share.png)
+![An Pham, Digital VLSI](img/an-pham-card.jpg)
 
 I’m a senior student in Electrical and Computer Engineering at the University of Washington, Seattle, focused on digital VLSI. I am interested in designing digital chips, from the first line of Verilog to the finished layout.
 

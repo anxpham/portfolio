@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=126';
-import { makeView, spread, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=126';
-import { Life, LifeOnChip } from './live.js?v=126';
-import { spark } from './spark.js?v=126';
-import { Edges, outline } from './edges.js?v=126';
+import { loadChip, hex, smooth } from './chip.js?v=127';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=127';
+import { Life, LifeOnChip } from './live.js?v=127';
+import { spark } from './spark.js?v=127';
+import { Edges, outline } from './edges.js?v=127';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -28,6 +28,8 @@ export class Flight {
     // a click on the flat board adds a cell or takes one away. The game waits half a second after the last click, so there is time for the next one
     this.cv.addEventListener('click', e => { const i = this.point(e); if (i < 0) return; this.life.flip(i >> 5, i & 31); this.chosen = this.playing = this.dirty = true; this.clock = -.5; }); this.cv.addEventListener('pointerleave', () => this.point(null));
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
+    // further down the page the chip's screens are given back, and made again just before they come into the picture
+    new IntersectionObserver(([e]) => { clearTimeout(this.far); if (e.isIntersecting) this.wake(); else this.far = setTimeout(() => this.shrink(), 3000); }, { rootMargin: '90% 0px' }).observe(root);
   }
   // the cell under the mouse, while the board is out
   point(e) { const L = this.lights; if (!L) return -1; const r = this.cv.getBoundingClientRect(), i = e && !this.low ? L.at(e.clientX - r.left, e.clientY - r.top) : -1; if (i !== L.hot) { L.hot = i; this.dirty = true; this.cv.style.cursor = i < 0 ? '' : 'pointer'; } return i; }
@@ -35,7 +37,7 @@ export class Flight {
     const bar = this.root.querySelector('.load i');
     try {
       const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
-      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, lightsOver: true, onLost: () => this.still() });
+      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, gatesFrom: 200, lightsOver: true, onLost: () => this.still() });
       this.life = new Life(places); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
       const f = places.one, box = r => [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]], gate = [205.945, 574.155, .15, .65];
       this.edges = new Edges(this.stick, this.cv); this.cell = { loops: outline([...f.gates.map(q => q.slice(1)), f.flop]), z: 1.5, tall: 2.7, dim: .68 }; this.gate = { loops: [box(gate)], z: .285, tall: .095, dim: .24 }; // the 17 circuits of one cell, and the gate of one transistor
@@ -52,12 +54,14 @@ export class Flight {
     await spread(v.bakeMap(2048, PHOTO), p => step?.(.55 + p * .45)); if (off()) return;
     v.drop(203, 579, 260); // the zoom only ever goes to the chosen cell
     this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) { await new Promise(requestAnimationFrame); if (off()) return; } // finish the first picture before showing it
-    this.asleep = false; this.dirty = true; this.root.classList.add('ready'); v.warm(203, 579, 200, 95); // get the blocks around the chosen cell ready before anyone scrolls there
+    this.asleep = false; this.dirty = true; this.root.classList.add('ready', 'met'); v.warm(203, 579, 200, 115); // get the blocks around the chosen cell ready before anyone scrolls there
   }
+  shrink() { const e = this.edges; for (const c of [this.cv, e?.cv, e?.soft?.canvas, e?.wall?.canvas, e?.rays?.cv]) if (c) c.width = c.height = 1; if (e) { e.live = false; e.key = ''; } this.dirty = true; }
+  wake() { if (!this.view || this.view.lost || this.asleep || this.cv.width > 1 || !this.cv.clientWidth) return; this.follow(); this.k = this.goal; this.update(0); this.view.render(); this.light(0); this.dirty = true; }
   // a project page has no use for the chip of the opening. Its screens are given back at once, its pictures after a few seconds. Both are made again on the way back
   fold() {
-    clearTimeout(this.nap); const e = this.edges, v = this.view; if (!v || v.lost) return; if (this.cv.clientWidth) { if (this.asleep) this.paint(); return; }
-    for (const c of [this.cv, e?.cv, e?.soft?.canvas, e?.wall?.canvas, e?.rays?.cv]) if (c) c.width = c.height = 1; if (e) { e.live = false; e.key = ''; } this.dirty = true;
+    clearTimeout(this.nap); const v = this.view; if (!v || v.lost) return; if (this.cv.clientWidth) { if (this.asleep) this.paint(); return; }
+    this.shrink();
     this.nap = setTimeout(() => { if (this.cv.clientWidth) return; this.turnNo = (this.turnNo || 0) + 1; this.asleep = true; this.root.classList.remove('ready'); v.letGo(); }, 4000);
   }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
@@ -146,11 +150,11 @@ export class Flight {
     for (const m of this.marks) { const show = Math.abs(this.k - m.k) < .16 && this.root.classList.contains('ready'); m.el.classList.toggle('show', show); if (show) { const p = v.project(...m.at); m.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translateY(-50%)`; const text = this.low ? 0 : this.parts[m.k === 3 ? 2 : 3].querySelector('p').getBoundingClientRect().right, left = (m.el.dataset.side === 'left' && p[0] - 60 - m.el.offsetWidth > Math.max(130, text)) || p[0] > w - 170; m.el.classList.toggle('left', left); if (left) m.el.style.transform += ' translateX(-100%)'; if (p[1] < 0 || p[1] > h) m.el.classList.remove('show'); } }
   }
   loop() {
-    let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr;
+    let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr, beat = pace();
     const tick = now => {
-      this.raf = requestAnimationFrame(tick); if (!this.seen || document.hidden || this.paused || this.asleep) { last = now; return; }
-      // 30 pictures a second are plenty while only the game plays, and about 70 while the view only leans with the mouse. A scroll gets every picture the screen can show
-      const zooms = Math.abs(this.goal - this.k) > .0008, leans = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002, calmly = !zooms && !leans && !this.dirty; if (now - last < (calmly ? 30 : zooms ? 0 : 12)) return;
+      this.raf = requestAnimationFrame(tick); const each = beat(now); if (!this.seen || document.hidden || this.paused || this.asleep) { last = now; return; }
+      // 30 pictures a second are plenty while only the game plays, and about 70 while the view only leans with the mouse. A scroll gets all a normal screen can show, see pace
+      const zooms = Math.abs(this.goal - this.k) > .0008, leans = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002, calmly = !zooms && !leans && !this.dirty; if (now - last < (calmly ? 30 : zooms ? each : 12)) return;
       const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now;
       const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.rest(gone);
       const shows = this.k < 2.92; if (this.playing && shows) { // closer in, no light of the game is in the picture any more, so nothing has to be drawn again

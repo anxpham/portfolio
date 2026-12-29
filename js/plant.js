@@ -1,15 +1,15 @@
 // plant.js: the hands-on part of the plant monitor. A bottle you can empty, the monitor's screen, light and buzzer, and the program behind them.
-import { Plant, schedule, CORE, LOW } from './plant-core.js?v=126';
+import { Plant, schedule, CORE, LOW } from './plant-core.js?v=127';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], now = () => performance.now(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const WATER = '#1f6fb5', AIR = '#0b7a5c', PRESS = '#9a3d06', SEND = '#6f3fae';
 
 export function plant(demo, bye, calm) {
   demo.innerHTML = `<div class="wrap gamebar"><button type="button" class="main" data-a="dry">Empty it</button><button type="button" data-a="fill">Fill it up</button><div class="speeds" role="group" aria-label="Water scale"><button type="button" data-s="1">First scale</button><button type="button" data-s="0">My scale</button></div><button type="button" data-a="sound" aria-pressed="false">Sound</button><p data-say aria-live="polite"></p></div>
-    <div class="wrap gamegrid"><div class="side">
+    <div class="wrap gamegrid fern"><div class="side">
       <div class="board unit"><canvas class="lcd" role="img" aria-label="The screen"></canvas><div class="parts"><span class="lamp"><i></i><small>LED</small></span><span class="beep"><svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="11" cy="15" r="10"/><circle class="hole" cx="11" cy="15" r="2.500"/><path d="M26 8q5 7 0 14M32 4q8 11 0 22"/></svg><small>Buzzer</small></span><button type="button" data-a="page">Page</button></div></div>
-      <div class="scene"><div class="world"></div><label>Water in the bottle <b data-n="level"></b><input type="range" data-i="level" min="0" max="100"></label><label>Air temperature <b data-n="temp"></b><input type="range" data-i="temp" min="10" max="38" step=".1"></label><label>Air humidity <b data-n="rh"></b><input type="range" data-i="rh" min="15" max="90"></label></div>
-      </div><div class="side"><div><div class="rtl live" tabindex="0" aria-label="The program while it runs, scroll sideways to see all of it"></div><p class="key two"><span>Built or fixed by me</span><span class="c">Designed by my partner</span></p></div>
+      <div class="scene"><div class="world"></div><div class="knobs"><label>Water in the bottle <b data-n="level"></b><input type="range" data-i="level" min="0" max="100"></label><label>Air temperature <b data-n="temp"></b><input type="range" data-i="temp" min="10" max="38" step=".1"></label><label>Air humidity <b data-n="rh"></b><input type="range" data-i="rh" min="15" max="90"></label></div></div>
+      </div><div class="side"><div class="map"><div class="rtl live" tabindex="0" aria-label="The program while it runs, scroll sideways to see all of it"></div><p class="key two"><span>Built or fixed by me</span><span class="c">Designed by my partner</span></p></div>
       <div class="wave"><h2>Your last press of the Page button, task by task</h2><p data-press></p><div class="plot"></div></div></div>
     </div>`;
   const p = new Plant(), say = $('[data-say]', demo), lamp = $('.lamp', demo), beep = $('.beep', demo), told = $('[data-press]', demo), plot = $('.plot', demo), lcd = new Lcd($('.lcd', demo)), map = program($('.rtl', demo)), pot = world($('.world', demo)), inputs = $$('[data-i]', demo), out = Object.fromEntries($$('[data-n]', demo).map(e => [e.dataset.n, e]));
