@@ -25,16 +25,16 @@
 <link rel="preload" href="fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=161">
+<link rel="stylesheet" href="style.css?v=162">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=161"></script>
-<link rel="modulepreload" href="js/home.js?v=161">
-<link rel="modulepreload" href="js/chip.js?v=161">
-<link rel="modulepreload" href="js/viewer.js?v=161">
-<link rel="modulepreload" href="js/models.js?v=161">
-<link rel="modulepreload" href="js/live.js?v=161">
+<script type="module" src="js/app.js?v=162"></script>
+<link rel="modulepreload" href="js/home.js?v=162">
+<link rel="modulepreload" href="js/chip.js?v=162">
+<link rel="modulepreload" href="js/viewer.js?v=162">
+<link rel="modulepreload" href="js/models.js?v=162">
+<link rel="modulepreload" href="js/live.js?v=162">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"An Pham","url":"https://anxpham.github.io/portfolio/","image":"https://anxpham.github.io/portfolio/img/an-pham-wide.jpg","description":"Electrical and Computer Engineering senior at the University of Washington, Seattle, focused on digital VLSI","affiliation":{"@type":"CollegeOrUniversity","name":"University of Washington"},"knowsAbout":["Digital VLSI","RTL design","Physical design","SystemVerilog","Static timing analysis"],"sameAs":["https://www.linkedin.com/in/apham153/"]}}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
@@ -50,7 +50,7 @@
 <main id="main">
 <div id="home">
 
-<section class="flight" id="top" aria-label="Introduction"><script>/* leave room for the scroll through the chip before anything is drawn */if(window.WebGL2RenderingContext&&"DecompressionStream"in window){document.currentScript.parentNode.classList.add("live");let y=0,met=0;/* met: the opening was seen a moment ago, so it does not play again on the way back */try{const n=performance.getEntriesByType("navigation")[0],k=n&&n.type;if(k==="back_forward")y=+sessionStorage.y||0;if(k!=="reload")met=sessionStorage.met}catch{}if(met)document.currentScript.parentNode.classList.add("met");if(!y&&(!location.hash||location.hash==="#top")){document.querySelector(".top").classList.add("over");if(!met)document.documentElement.classList.add("enter");addEventListener("animationend",function done(e){if(e.animationName==="enter"&&e.target.matches(".portrait")){document.documentElement.classList.remove("enter");removeEventListener("animationend",done)}});new Image().src="img/first-"+(innerWidth<innerHeight?"tall":"wide")+".webp?v=4"}}</script>
+<section class="flight" id="top" aria-label="Introduction"><script>/* leave room for the scroll through the chip before anything is drawn */if(window.WebGL2RenderingContext&&"DecompressionStream"in window){document.currentScript.parentNode.classList.add("live");let y=0,met=0;/* met: the opening was seen a moment ago, so it does not play again on the way back */try{const n=performance.getEntriesByType("navigation")[0],k=n&&n.type;if(k==="back_forward")y=+sessionStorage.y||0;if(k!=="reload")met=sessionStorage.met}catch{}if(met)document.currentScript.parentNode.classList.add("met");if(!y&&(!location.hash||location.hash==="#top")){document.querySelector(".top").classList.add("over");if(!met)document.documentElement.classList.add("enter");addEventListener("animationend",function done(e){if(e.animationName==="drop"&&e.target.matches(".cv")){document.documentElement.classList.remove("enter");removeEventListener("animationend",done)}});new Image().src="img/first-"+(innerWidth<innerHeight?"tall":"wide")+".webp?v=4"}}</script>
   <div class="stick">
     <canvas role="img" aria-label="A 3D view of the Game of Life chip. Lights move across it as the game runs."></canvas>
     <img class="still" src="img/first-wide.webp?v=4" loading="lazy" alt="The Game of Life chip, seen from above and one side" width="1902" height="960">

@@ -626,3 +626,6 @@ html.pcbar::-webkit-scrollbar-thumb{min-height:44px;background:#a9a9a7 padding-b
   .route li::before{left:5px;right:auto;top:12px;bottom:-12px;width:1.5px;height:auto}.route li:last-child::before{bottom:6px}.route i{left:2px;top:8px}
 }
 /* a small phone has no room for the line under the name next to "About" */@media(max-width:385px){.top .name small{display:none}.top .wrap{gap:14px}.top nav{gap:16px}}
+/* the top bar opens with the front page: its line runs from left to right, and the name and the links come down behind it, one after the other */
+@keyframes unroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes drop{from{opacity:0;transform:translateY(-9px)}}
+@media(prefers-reduced-motion:no-preference){.enter .top{animation:unroll .7s cubic-bezier(.22,.7,.25,1) backwards}.enter .top :is(.name,nav a,.cv){animation:drop .5s cubic-bezier(.22,.7,.25,1) var(--at,.06s) backwards}.enter .top nav a:nth-child(1){--at:.16s}.enter .top nav a:nth-child(2){--at:.21s}.enter .top nav a:nth-child(3){--at:.26s}.enter .top nav a:nth-child(4){--at:.31s}.enter .top nav a:nth-child(5){--at:.36s}.enter .top nav a:nth-child(6){--at:.41s}.enter .top .cv{--at:.47s}}
