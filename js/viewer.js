@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=135';
-import { ChipView, loadChip } from './chip.js?v=135';
+import { Pointer } from './point.js?v=136';
+import { ChipView, loadChip } from './chip.js?v=136';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#a01222', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -28,6 +28,16 @@ export function makeView(canvas, layout, over = {}) {
 // Fast screens show 144 to 240 pictures a second. 70 to 90 look just as smooth, for half the work or less, so there every second or third one is drawn. Up to
 // 120 a screen gets every picture. Call it with the time of each frame; it gives back how long to wait since the last drawing, in ms
 export const pace = () => { let beat = 16.7, was = 0; return now => { const d = now - was; was = now; if (d > 2 && d < 40) beat += (Math.min(d, 17) - beat) * .06; return (Math.max(1, Math.round(11.5 / beat)) - .5) * beat; }; };
+// Is this wheel event from a touchpad? A mouse wheel turns in notches of 120, or of 4.000244 pixels on a Mac. Fingers move in small steps and in any direction.
+// Decided at the start of every swipe, and remembered for the next visit, so the text under the chip fits from the beginning
+let pad = (() => { try { const p = localStorage.getItem('touchpad'); if (p) return p === '1'; } catch { /* no storage: guess */ } return /Mac/.test(navigator.platform) && !navigator.maxTouchPoints; })(), padAt = 0;
+function fingers(e) {
+  const now = performance.now(), fresh = now - padAt > 180, x = Math.abs(e.deltaX), y = Math.abs(e.deltaY), was = pad; padAt = now;
+  if (e.deltaMode) pad = false; else if (x && y) pad = true; else if (e.ctrlKey) { if (y && y < 45) pad = true; else if (y) pad = false; } // a pinch arrives as small turns of the wheel with ctrl held down
+  else if (fresh) { const n = Math.abs(e.wheelDeltaY || e.wheelDeltaX || 0), d = x + y, m = d / 4.000244140625; pad = !(n >= 120 && n % 120 === 0 || d % 1 && Math.abs(m - Math.round(m)) < 1e-3); }
+  if (pad !== was) try { localStorage.setItem('touchpad', pad ? '1' : '0'); } catch { /* fine without */ }
+  return { fresh, changed: pad !== was };
+}
 // Run a long job a few milliseconds at a time so the page stays smooth.
 export const spread = (gen, onStep) => new Promise(res => { const go = () => { const t = performance.now(); let s; do { s = gen.next(); if (s.done) return res(s.value); } while (performance.now() - t < 9); onStep?.(s.value); requestAnimationFrame(go); }; go(); });
 
@@ -105,7 +115,7 @@ export class Explorer {
   }
   say(lit) {
     const touch = matchMedia('(hover: none)').matches; this.lit = lit; this.root.classList.toggle('lit', lit);
-    this.root.querySelector('.hint').textContent = lit ? (this.o.from || 'Drawn from the layout, not a real photo') + (touch ? '' : '. Drag to turn, move the mouse to move the light') : touch ? `Swipe sideways to ${this.top ? 'move' : 'turn'}, pinch to zoom` : this.top ? 'Drag to move, scroll to zoom' : 'Drag to turn, right or wheel button to move, scroll to zoom';
+    this.root.querySelector('.hint').textContent = lit ? (this.o.from || 'Drawn from the layout, not a real photo') + (touch ? '' : '. Drag to turn, move the mouse to move the light') : touch ? `Swipe sideways to ${this.top ? 'move' : 'turn'}, pinch to zoom` : this.top ? `Drag to move, ${pad ? 'pinch' : 'scroll'} to zoom` : pad ? 'Drag to turn, pinch to zoom, then two fingers to move' : 'Drag to turn, right or wheel button to move, scroll to zoom';
   }
   // between 3D and the top view the place and the zoom stay, unless the part still sits in its own pose: then it is centred again
   look(top) {
@@ -215,21 +225,45 @@ export class Explorer {
     cv.addEventListener('pointerdown', e => { if (!this.view) return; this.zoom = null; P.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId); this.awake = true; stop(); this.down = at(e); this.root.classList.add('used'); });
     cv.addEventListener('pointermove', e => {
       const v = this.view, o = this.seenAt; this.seenAt = [e.clientX, e.clientY]; if (o && Math.hypot(e.clientX - o[0], e.clientY - o[1]) > 2) this.over = true; if (!v) return; const p = at(e), q = P.get(e.pointerId); if (this.photo && e.pointerType === 'mouse') { this.hand = v.ground(p[0], p[1], 0); this.handAt = performance.now(); this.draw(); } if (!q) return this.hover(p); const c = v.cam, per = c.width / cv.clientWidth; this.tip.hidden = true;
-      if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1], move = !!(this.top || e.shiftKey || e.buttons & 6); trail.push([performance.now(), dx, dy, move]); if (trail.length > 24) trail.shift(); if (move) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
+      if (P.size === 1) { const dx = p[0] - q[0], dy = p[1] - q[1], move = !!(this.top || e.shiftKey || e.ctrlKey || e.buttons & 6); trail.push([performance.now(), dx, dy, move]); if (trail.length > 24) trail.shift(); if (move) this.pan(dx * per, dy * per); else { c.az -= dx * .32; c.el = Math.min(89.9, Math.max(8, c.el + dy * .28)); } }
       else { trail = []; const o = [...P].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(q[0] - o[0], q[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]); this.pan((p[0] - q[0]) / 2 * per, (p[1] - q[1]) / 2 * per); this.zoomAt((p[0] + o[0]) / 2, (p[1] + o[1]) / 2, d0 / Math.max(20, d1)); }
       P.set(e.pointerId, p); this.draw();
     });
     cv.addEventListener('pointerup', e => { const d = this.down; if (P.size === 1 && d && Math.hypot(at(e)[0] - d[0], at(e)[1] - d[1]) >= 5) this.letGo(trail); trail = []; if (P.size === 1 && d && this.view) { const p = at(e); if (Math.hypot(p[0] - d[0], p[1] - d[1]) < 5 && !(this.view.mix > .5)) { this.hover(p); this.o.tap?.(this, p); } } P.delete(e.pointerId); });
     cv.addEventListener('pointercancel', e => P.delete(e.pointerId)); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('pointerleave', e => { this.over = false; this.seenAt = null; if (e.pointerType === 'mouse') this.tip.hidden = true; });
-    this.away = e => { if (!this.root.contains(e.target)) this.awake = false; }; document.addEventListener('pointerdown', this.away);
+    this.away = e => { this.mine = this.root.contains(e.target); if (!this.mine) this.awake = false; }; document.addEventListener('pointerdown', this.away);
     // the wheel zooms as soon as the mouse is over the chip. Two things keep the page easy to scroll: a scroll that began on the page
     // goes on when the chip slides under the mouse, and with the whole part in view, zooming out further scrolls the page until you click
     this.rolled = () => { this.pageAt = performance.now(); }; addEventListener('scroll', this.rolled, { passive: true });
+    // On a touchpad, pinching zooms. Two fingers scroll the page while the whole chip is in view, or turn the chip when they go sideways. Zoomed in, they move
+    // the chip, and once it reaches its edge the page scrolls on. What a swipe does is decided when it starts, so it never changes halfway
+    const swipe = (e, fresh) => {
+      const v = this.view, c = v.cam, now = performance.now(), full = !!document.fullscreenElement || this.root.classList.contains('wide'), dx = e.deltaX, dy = e.deltaY;
+      if (fresh || !this.swiped) { this.swiped = { as: '', x: 0, y: 0, n: 0, far: 0, went: 0 }; } const s = this.swiped; s.x += dx; s.y += dy; s.n++;
+      if (!s.as) {
+        if (Math.abs(s.x) + Math.abs(s.y) < 4 && s.n < 4) { e.preventDefault(); return; }
+        const near = c.width < this.pose(this.part ? this.at : Math.max(0, this.whole())).width * .9, page = !this.mine && !this.over && now - (this.pageAt || -1e9) < 400;
+        s.as = full || this.mine && near ? 'move' : page ? 'page' : Math.abs(s.x) > Math.abs(s.y) * 1.4 ? 'turn' : 'page'; if (s.as !== 'page') { this.zoom = null; stop(); this.root.classList.add('used'); }
+      }
+      if (s.as === 'page') return; e.preventDefault();
+      if (s.as === 'turn' && !this.top) c.az += dx * .22;
+      else {
+        const x = c.x, y = c.y, per = c.width / cv.clientWidth, w = Math.hypot(dx, dy) * per; this.pan(-dx * per, -dy * per); s.far += w; s.went += Math.hypot(c.x - x, c.y - y);
+        if (!full && s.n < 12 && s.far > c.width * .02 && s.went < s.far * .15) s.as = 'page'; // already at the edge
+      }
+      this.draw();
+    };
+    // Safari on a Mac tells about a pinch in its own way. Without this it would zoom the whole page
+    let grew = 1; const own = e => { e.preventDefault(); return !P.size && this.view; };
+    cv.addEventListener('gesturestart', e => { grew = 1; if (own(e)) { this.mine = true; stop(); this.root.classList.add('used'); } });
+    cv.addEventListener('gesturechange', e => { if (!own(e)) return; const k = grew / e.scale; grew = e.scale; this.zoomTo(at(e), k, .04); });
+    cv.addEventListener('gestureend', e => e.preventDefault());
     cv.addEventListener('wheel', e => {
-      if (!this.view) return; const now = performance.now(), sure = this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement;
+      if (!this.view) return; const f = fingers(e); if (f.changed) this.say(this.lit); if (pad && !e.ctrlKey && !e.metaKey) { swipe(e, f.fresh); return; } if (pad) { this.swiped = null; this.mine = true; }
+      const now = performance.now(), sure = this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement;
       if (!sure && !this.over && now - (this.pageAt || -1e9) < 400) return;
       if (!sure && e.deltaY > 0 && (this.path?.to.width ?? this.zoom?.to ?? this.view.cam.width) > this.pose(this.part ? this.at : Math.max(0, this.whole())).width * (this.over ? 1.3 : .97)) { if (now - (this.zoomedAt || -1e9) < 500) { this.zoomedAt = now; e.preventDefault(); } return; }
-      this.zoomedAt = now; this.root.classList.add('used'); e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1); this.zoomTo(p, Math.exp(Math.max(-.5, Math.min(.5, d * (e.ctrlKey ? .009 : .0018)))), e.ctrlKey || Math.abs(d) < 40 ? .05 : .10); }, { passive: false });
+      this.zoomedAt = now; this.root.classList.add('used'); e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1), pinch = pad && e.ctrlKey; this.zoomTo(p, Math.exp(Math.max(-.5, Math.min(.5, d * (pinch ? .0105 : pad ? .004 : .0018)))), pinch ? .04 : pad || Math.abs(d) < 40 ? .05 : .10); }, { passive: false });
     cv.addEventListener('dblclick', e => { if (!this.view) return; const p = at(e), g = this.view.ground(p[0], p[1], 0); if (g) this.fly({ ...this.view.cam, x: g[0], y: g[1], width: this.clampW(this.view.cam.width * .35) }); });
     cv.addEventListener('keydown', e => { const v = this.view; if (!v) return; const s = v.cam.width * .08, t = this.top, k = { ArrowLeft: () => { if (t) this.pan(s, 0); else v.cam.az += 6; }, ArrowRight: () => { if (t) this.pan(-s, 0); else v.cam.az -= 6; }, ArrowUp: () => { if (t) this.pan(0, s); else v.cam.el = Math.min(89.9, v.cam.el + 5); }, ArrowDown: () => { if (t) this.pan(0, -s); else v.cam.el = Math.max(8, v.cam.el - 5); }, '+': () => this.nudge(.7), '=': () => this.nudge(.7), '-': () => this.nudge(1.4) }[e.key]; if (k) { e.preventDefault(); stop(); k(); this.draw(); } });
   }

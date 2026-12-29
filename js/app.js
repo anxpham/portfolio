@@ -1,16 +1,16 @@
 // app.js: decides which page is showing and starts the 3D views when they are needed.
-import { Flight } from './home.js?v=135';
+import { Flight } from './home.js?v=136';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const top = $('.top'), home = $('#home'), pages = $$('.page'), title = document.title; let flight = null, open = null, back = 0;
 const gl = (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c && 'DecompressionStream' in window; } catch { return false; } })();
 
 // ---- the top bar: a line under the section on screen, and a glide to the one you click
-const links = $$('.top nav a'), line = $('.here'), stops = links.map(a => document.getElementById(a.hash.slice(1))), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const links = $$('.top nav a'), line = $('.here'), stops = [$('#top'), ...links.map(a => document.getElementById(a.hash.slice(1)))], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let aimed = null, heading = null, trip = 0, marked;                // aimed: the section just clicked, kept until the visitor scrolls
 function mark() {
-  let on = heading || (open ? $('#projects') : aimed); if (!on) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (on === stops[0] && scrollY > innerHeight * .36) on = null; /* the zoom into the chip belongs to no link */ if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
-  const a = links[stops.indexOf(on)], key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
+  let on = heading || (open ? $('#projects') : aimed); if (!on) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
+  const a = links[stops.indexOf(on) - 1], key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
   links.forEach(l => { if (l === a) l.setAttribute('aria-current', open ? 'true' : 'location'); else l.removeAttribute('aria-current'); });
   if (a?.offsetWidth) { line.style.transition = was ? '' : 'opacity .3s'; line.style.width = a.offsetWidth + 'px'; line.style.transform = `translateX(${a.offsetLeft}px)`; } line.style.opacity = a?.offsetWidth ? 1 : 0;
 }
@@ -43,7 +43,7 @@ addEventListener('scroll', mark, { passive: true }); addEventListener('resize', 
 
 function bar() { const f = $('#top'), over = !home.hidden && !!flight && scrollY < f.offsetTop + f.offsetHeight - 80 && f.classList.contains('live'); top.classList.toggle('over', over); top.classList.toggle('solid', over && scrollY > 6); night(); }
 function night() { document.documentElement.classList.toggle('night', top.matches('.over.dark')); } // the scrollbar goes dark with the room around the chip
-if (innerWidth > document.documentElement.clientWidth) document.documentElement.classList.add('bars');
+if (innerWidth > document.documentElement.clientWidth) document.documentElement.classList.add('pcbar');
 function show(first) {
   let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken link opens the front page */ }
   const page = pages.find(p => p.id === id);
@@ -51,7 +51,7 @@ function show(first) {
     if (!open && page) back = scrollY;
     if (open) { open.hidden = true; open.close?.(); }
     home.hidden = !!page; document.documentElement.classList.remove('deep'); if (flight) flight.paused = !!page;
-    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; page.built = import('./projects.js?v=135').then(m => { if (open === page) { page.sides = () => sides(page); page.close = m.open(page, gl); sides(page); } }); }
+    if (page) { page.hidden = false; document.title = $('h1', page).textContent + ', An Pham'; page.built = import('./projects.js?v=136').then(m => { if (open === page) { page.sides = () => sides(page); page.close = m.open(page, gl); sides(page); } }); }
     else { document.title = title; if (!flight && gl) startFlight(); }
     // keyboard and screen reader users continue from the new page's title, or from the card they came from
     const at = first ? null : page ? $('h1', page) : open && $(`.job[href="#${open.id}"]`); if (page) $('h1', page).tabIndex = -1; at?.focus({ preventScroll: true });
