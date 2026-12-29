@@ -9,13 +9,15 @@ const top = $('.top'), home = $('#home'), page = $('.page'), body = home || page
 const gl = (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c && 'DecompressionStream' in window; } catch { return false; } })();
 
 // ---- the top bar: a line under the section on screen, and a glide to the one you click
-// near: the names that lead to a place on this page. fixed: the name of the page itself, on every page but the front one
-const links = $$('.top nav a'), line = $('.here'), near = links.filter(a => a.getAttribute('href')[0] === '#'), fixed = home ? null : $('.top nav [aria-current]'), stops = [...home ? [$('#top')] : [], ...near.map(a => $(a.hash))], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let aimed = null, trip = 0, marked;                // aimed: the section just clicked, kept until the visitor scrolls
+// near: the names that lead to a place on this page. fixed: on a project page the line stays under Projects. own: on the About page it starts under About, and goes to a section as you come to it
+const links = $$('.top nav a'), line = $('.here'), near = links.filter(a => a.getAttribute('href')[0] === '#'), about = $('.about'), own = about && $('.top nav [aria-current]'), fixed = page && $('.top nav [aria-current]'), after = (a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1, stops = [...home ? [$('#top')] : about ? [about] : [], ...near.map(a => $(a.hash)).sort(after)], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let trip = 0, marked;
+// aimed: the section just clicked, kept until the visitor scrolls. Also the one a link from another page leads to: in a tall window the page ends before Education reaches the top, and the bar would say Contact
+let aimed = (home || about) && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward' && stops.find(s => s && s.id && s.id !== 'top' && '#' + s.id === location.hash) || null;
 function mark() {
-  let on = aimed; if (!on && home) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
-  const a = fixed || near[stops.indexOf(on) - 1], key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
-  if (home) links.forEach(l => { if (l === a) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current'); });
+  let on = aimed; if (!on && !page) { for (const s of stops) if (s.getBoundingClientRect().top < innerHeight * .38) on = s; if (scrollY > 200 && scrollY + innerHeight > document.documentElement.scrollHeight - 4) on = stops[stops.length - 1]; }
+  const to = near.find(l => on && l.hash === '#' + on.id), a = fixed || (about && !to?.offsetWidth ? own : to), key = a ? a.hash + a.offsetLeft + '/' + a.offsetWidth : ''; if (key === marked) return; const was = marked; marked = key;
+  if (!page) links.forEach(l => { if (l === a) l.setAttribute('aria-current', l === own ? 'page' : 'location'); else l.removeAttribute('aria-current'); });
   if (a?.offsetWidth) { line.style.transition = was ? '' : fixed ? 'none' : 'opacity .3s'; line.style.width = a.offsetWidth + 'px'; line.style.transform = `translateX(${a.offsetLeft}px)`; } line.style.opacity = a?.offsetWidth ? 1 : 0;
 }
 const spot = el => el.id === 'top' ? 0 : Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - parseFloat(getComputedStyle(el).scrollMarginTop)));
@@ -76,7 +78,7 @@ function soon(go) {
   addEventListener('scroll', look, { passive: true }); look();
 }
 if (home) {
-  if (gl) import('./home.js?v=153').then(({ Flight }) => {
+  if (gl) import('./home.js?v=155').then(({ Flight }) => {
     const f = $('#top'); flight = new Flight(f); flight.onroom = d => { top.classList.toggle('dark', d); night(); }; bar(); mark();
     const start = () => flight.start().then(() => { try { sessionStorage.met = 1; } catch { /* private window */ } });
     if (scrollY < 9 && (!location.hash || location.hash === '#top')) start(); else requestAnimationFrame(() => requestAnimationFrame(() => soon(start)));
@@ -86,10 +88,10 @@ if (home) {
 }
 // ---- the page of a project: its 3D view, its demo and its charts
 let shut = null, m = null; const begin = () => { page.sides = () => sides(page); shut = m.open(page, gl); sides(page); spied = null; spy(); };
-if (page) import('./projects.js?v=153').then(p => { m = p; begin(); });
+if (page) import('./projects.js?v=155').then(p => { m = p; begin(); });
 bar(); spy(); mark();
-// ---- the About page: the wire from Vietnam to Seattle draws itself once, when it comes into the picture
-const route = $('.route'); if (route && !calm()) { route.classList.add('wait'); const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); route.classList.replace('wait', 'draw'); }, { rootMargin: '0px 0px -18% 0px', threshold: .3 }); io.observe(route); }
+// ---- the About page: the line from Vietnam to Seattle, with a light that rests where today is
+const way = $('.way'); if (way) import('./way.js?v=155').then(({ Way }) => new Way(way, calm()));
 // always the newest resume: a browser may keep an old copy of a file for some minutes, but not under a new address
 for (const el of $$('a[href^="files/An-Pham-Resume.pdf"]')) el.href = 'files/An-Pham-Resume.pdf?' + Math.floor(Date.now() / 6e4);
 

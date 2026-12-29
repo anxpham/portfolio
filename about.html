@@ -24,17 +24,19 @@
 <link rel="preload" href="fonts/be-vietnam-pro-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/about.webp" as="image" type="image/webp" imagesrcset="img/about-small.webp 640w, img/about.webp 1200w" imagesizes="(max-width: 760px) 92vw, 470px">
-<link rel="stylesheet" href="style.css?v=153">
+<link rel="stylesheet" href="style.css?v=155">
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
-<script type="module" src="js/app.js?v=153"></script>
+<script type="module" src="js/app.js?v=155"></script>
+<link rel="modulepreload" href="js/way.js?v=155">
+<link rel="modulepreload" href="js/trace.js?v=155">
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".job,.explore,.next,.back,[href^=about]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="name" href="./">An Pham<small>Digital VLSI / ASIC<span> - ECE, UW Seattle</span></small></a>
-  <nav aria-label="Main"><a href="./#projects">Projects</a><a class="opt" href="./#experience">Experience</a><a class="opt" href="./#skills">Skills</a><a class="opt" href="./#education">Education</a><a href="about.html" aria-current="page">About</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
+  <nav aria-label="Main"><a href="./#projects">Projects</a><a class="opt" href="./#experience">Experience</a><a class="opt" href="#skills">Skills</a><a class="opt" href="#education">Education</a><a href="about.html" aria-current="page">About</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
   <a class="cv" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume</a>
 </div></header>
 <script>/* the line under "About" is there from the start */{const a=document.querySelector(".top nav [aria-current]"),i=document.querySelector(".here");i.style.cssText="transition:none;opacity:1;width:"+a.offsetWidth+"px;transform:translateX("+a.offsetLeft+"px)"}</script>
@@ -44,22 +46,22 @@
   <div class="say">
     <h1>About me</h1>
     <p class="first">I’m An Pham, a Vietnamese international student and a senior in Electrical and Computer Engineering at the University of Washington in&nbsp;Seattle.</p>
-    <p>I came to chips from computer science. After my associate degree at Shoreline Community College, where I also tutored math, physics and programming, I moved to UW and closer to the hardware: digital circuits, then computer architecture, then whole&nbsp;chips.</p>
-    <p>I like working at both ends of chip design, from writing RTL for a parallel accelerator to laying out the transistors that store a single&nbsp;bit.</p>
-    <p>My other interest is photography. From 2020 to early 2025 I led photo and advertising campaigns across Vietnam with Helianthus, a photography club in Ho Chi Minh City, and helped its page grow past 31,000&nbsp;followers.</p>
+    <p>Making an idea real sparks something in me. It starts as a thought in my head, and some weeks later it is there: it runs, it lights up, and I can show it to a&nbsp;friend.</p>
+    <p>That feeling is what pulled me into chips. I love that a few lines of Verilog can turn, step by step, into transistors and wires, and that the finished layout can play a whole&nbsp;game.</p>
+    <p>I knew the feeling from photography first. With my club in Ho Chi Minh City, we started with nothing but an idea and ended with a picture. I’m still after that same moment. These days the picture is less than a millimeter&nbsp;wide.</p>
   </div>
   <figure class="cafe"><img src="img/about.webp" srcset="img/about-small.webp 640w, img/about.webp 1200w" sizes="(max-width: 760px) 92vw, 470px" width="1200" height="1500" alt="An Pham at a café table, in a white shirt and glasses, with coffee and breakfast in front of him"></figure>
 </div></section>
 
 <section class="band wash" id="education"><div class="wrap">
   <div class="head"><h2>Education</h2></div>
-  <ol class="route">
-    <li><i></i><p class="when">Home</p><h3>Vietnam</h3></li>
-    <li><i></i><p class="when">March 2025</p><h3>Shoreline Community College</h3><p class="deg">Associate degree in Computer Science</p><p>GPA 3.9 out of 4.0</p></li>
-    <li><i></i><p class="when">Expected June 2027</p><h3>University of Washington, Seattle</h3><p class="deg">B.S. in Electrical and Computer Engineering</p><p>GPA 3.62 / 4.00</p></li>
-  </ol>
+  <div class="way"><ol class="route">
+    <li><i></i><p class="when">Home</p><h3>Ho Chi Minh City</h3><p>Vietnam</p></li>
+    <li><i></i><p class="when">Sept 23, 2022 to March 2025</p><h3>Shoreline Community College</h3><p class="deg">Associate degree in Computer Science</p><p>GPA 3.9 out of 4.0, President’s List</p></li>
+    <li data-from="2025-09-23" data-to="2027-06"><i></i><p class="when">Sept 23, 2025 to June 2027 (expected)</p><h3>University of Washington, Seattle</h3><p class="deg">B.S. in Electrical and Computer Engineering</p><p>GPA 3.62 / 4.00</p></li>
+  </ol></div>
   <dl class="rows ed">
-    <div><dt>Coursework</dt><dd class="one"><span>Digital VLSI series, Computer Architecture series, Digital Circuits and Systems, Embedded Systems, Analog&nbsp;IC</span></dd></div>
+    <div><dt>Coursework</dt><dd class="one"><span>Digital VLSI series, Computer Architecture series, Digital Circuits and Systems, Embedded Systems, Analog IC&nbsp;Design</span></dd></div>
     <div><dt>Honors</dt><dd>Dean’s List Scholar. Clayton E. and Helen N. Danner Endowed Scholarship, September&nbsp;2025</dd></div>
     <div><dt>Certification</dt><dd>Microsoft Office Specialist in Excel, score 975 out of 1000, September 2025</dd></div>
   </dl>
