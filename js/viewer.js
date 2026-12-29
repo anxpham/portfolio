@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=142';
-import { ChipView, loadChip, smooth } from './chip.js?v=142';
+import { Pointer } from './point.js?v=143';
+import { ChipView, loadChip, smooth } from './chip.js?v=143';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#a01222', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -212,7 +212,7 @@ export class Explorer {
   nearby() { return !small() && !this.weak && this.view.cam.width < 570; }
   // paint every layer by itself. From then on the layers of the whole chip can come apart, and the real wires start much further out
   async strip() { const v = this.view; this.busy = true; if (await spread(v.bakeSheets(small() || this.weak ? 1024 : 2048))) this.reach(!small() && !this.weak); this.busy = false; this.draw(); }
-  reach(on) { Object.assign(this.view.o, on ? { mapFrom: 470, mapSoft: .84 } : { mapFrom: 260, mapSoft: .55 }); }
+  reach(on) { Object.assign(this.view.o, on ? { mapFrom: 1400, mapSoft: .45, fullFrom: 330 } : { mapFrom: 260, mapSoft: .55, fullFrom: 0 }); }
   // the names beside the layers, when someone pulls the whole chip apart
   naming() { const v = this.view, on = this.lift > .3 && !v.cut && !this.top && this.o.ruler !== false && !!this.o.size; if (on === !!this.named) return; this.named = on; if (on) { this.namesOf([0, 0, v.W, v.H], true); this.cutTags = true; } else if (!v.cut) this.tags(this.o.spots[this.at].tags || []); }
   upkeep(now) {

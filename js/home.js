@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=142';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=142';
-import { Life, LifeOnChip } from './live.js?v=142';
-import { spark } from './spark.js?v=142';
-import { Edges, outline } from './edges.js?v=142';
+import { loadChip, hex, smooth } from './chip.js?v=143';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=143';
+import { Life, LifeOnChip } from './live.js?v=143';
+import { spark } from './spark.js?v=143';
+import { Edges, outline } from './edges.js?v=143';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -14,7 +14,7 @@ const CUTS = [
   [/met2|^via$/, 2.66, 2.98, [203.2, 577], [183, 564.5, 223, 589.3]], [/met1|mcon/, 3.20, 3.66, [203.1, 575], [197.6, 570.8, 208.4, 577.6]], [/li1|licon/, 4.20, 4.70, [206, 574.4], [204.4, 572.8, 206.95, 575.25]]];
 
 // the still pictures of the first view: size in px, how many px make 1 um, and where the corner lies from the middle of the window
-const STILL = { wide: { src: 'img/first-wide.webp?v=2', w: 1902, h: 960, scale: 1.56611, x: -876.0, y: -352.9 }, tall: { src: 'img/first-tall.webp?v=2', w: 1014, h: 834, scale: 1.00396, x: -507.0, y: -341.2 } };
+const STILL = { wide: { src: 'img/first-wide.webp?v=3', w: 1901, h: 960, scale: 1.56581, x: -875.5, y: -352.8 }, tall: { src: 'img/first-tall.webp?v=3', w: 975, h: 812, scale: 0.96535, x: -487.5, y: -333.2 } };
 
 export class Flight {
   constructor(root) {
