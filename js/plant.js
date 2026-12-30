@@ -1,5 +1,5 @@
 // plant.js: the hands-on part of the plant monitor. A bottle you can empty, the monitor's screen, light and buzzer, and the program behind them.
-import { Plant, schedule, CORE, LOW } from './plant-core.js?v=182';
+import { Plant, schedule, CORE, LOW } from './plant-core.js?v=183';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], now = () => performance.now(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const WATER = '#1f6fb5', AIR = '#0b7a5c', PRESS = '#9a3d06', SEND = '#6f3fae';
