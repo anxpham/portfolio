@@ -46,8 +46,8 @@ button,input,select{font:inherit;color:inherit}
 .top.over{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.top.over.dark{border-color:#2b2b2b}
 .top.over.solid{background:var(--glass);-webkit-backdrop-filter:var(--pane);backdrop-filter:var(--pane);border-color:var(--rim);transition-duration:.18s}
 .top.over.solid.dark{background:var(--night);border-color:#ffffff24}
-/* turn: the bar goes from dark to light, or back. It is solid all the way, so nothing shows through. The words change color quickly in the middle, or they would be gray on gray for a while. near: the end of the chip is close, so the bar gets solid in time */
-.top.over.solid.dark:is(.near,.turn){--night:#0c0c0e}.top.turn:not(.over){--glass:#fbfbfc}.top.over.solid.dark.near{transition-duration:.3s}
+/* turn: the bar goes from dark to light, or back. It is solid all the way, so nothing shows through. The words change color quickly in the middle, or they would be gray on gray for a while. Close to the end of the chip the glass gets darker little by little, see bar() in app.js, so it is solid in time */
+.top.over.solid.dark.turn{--night:#0c0c0e}.top.turn:not(.over){--glass:#fbfbfc}
 .top.turn{--mid:.19s}.top.over.turn{--mid:.235s}.top.turn.turn.turn.turn{transition:background-color .5s cubic-bezier(.45,.05,.55,.95),border-color .5s,color .07s var(--mid)}.top.turn.turn.turn :is(a,small){transition:color .07s linear var(--mid),background-color .07s linear var(--mid),border-color .07s linear var(--mid)}.top.turn:not(.over) :is(.name,nav a[aria-current]){color:var(--ink)}
 .top.over.dark{color:var(--pale)}.top.over.dark a:hover{color:var(--mint)}
 .top.over.dark .cv{background:var(--pale);border-color:var(--pale);color:#ffffff}.top.over.dark .cv:hover{background:var(--mint);border-color:var(--mint);color:#ffffff}
@@ -619,7 +619,7 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 /* the second stop stands exactly above the second column of the table below it. --side1 is how wide the first column of that table is, with its gap */
 .route{--side1:calc((100% - 40px)/4.6 + 40px);list-style:none;margin:0;padding:0;display:grid;grid-template-columns:var(--side1) minmax(0,1fr) minmax(0,1fr)}@media(min-width:1660px){.route{--side1:calc((100% - 40px)/3.85 + 40px)}}@media(min-width:1001px) and (max-width:1659px){.route{--side1:202px}}
 .route li{position:relative;padding:26px 28px 0 0}.route li:nth-child(3){padding-right:0}
-.route li::before{content:"";position:absolute;left:0;right:0;top:3px;height:1.5px;background:#d2d2d0}.route li:last-child::before{background:linear-gradient(90deg,#d2d2d0 60%,#d2d2d000)}.route i{position:absolute;left:0;top:0;width:8px;height:8px;border-radius:50%;background:var(--accent)}.way.on .route li::before,.way.on .route i{display:none}
+.route li::before{content:"";position:absolute;left:0;right:0;top:3px;height:1.5px;background:#d2d2d0}.route i{position:absolute;left:0;top:0;width:8px;height:8px;border-radius:50%;background:var(--accent)}.way.on .route li::before,.way.on .route i{display:none}
 .route .when{color:var(--soft);font-size:15px}.route h3{margin-top:3px;font-size:21px}.route .deg{margin-top:5px;color:var(--accent);font-weight:500;font-size:15.5px}.route p:not(.when,.deg){color:var(--soft);font-size:15.5px;margin-top:3px}
 /* a stop is gray until the light comes by */
 .route :is(h3,.deg){transition:color .4s}.way.on li:not(.lit) :is(h3,.deg){color:#6e6e6c}

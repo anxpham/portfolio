@@ -48,10 +48,13 @@ document.addEventListener('click', e => {
 addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); document.fonts?.ready.then(mark);
 
 // past: only the last bit of the dark room is left behind the bar. It would show through as a gray stripe, with the button in it, so there the bar is solid
-top.addEventListener('transitionend', e => { if (e.target === top && e.propertyName === 'background-color') top.classList.remove('turn'); }); // the change from dark to light is done
+top.addEventListener('transitionend', e => { if (e.target === top && e.propertyName === 'background-color' && top.classList.contains('turn')) { top.classList.remove('turn'); bar(); } }); // the change from dark to light is done
+// the dark glass closes slowly over the last 320 px of the dark room, so it is never black all of a sudden, and never see-through when it turns light. left: 1 is clear glass, 0 is solid
+const GLASS = /^#(..)(..)(..)(..)$/.exec(getComputedStyle(top).getPropertyValue('--night').trim())?.slice(1).map(x => parseInt(x, 16)); let tone = ''
+function dusk(left) { if (!GLASS) return; const t = Math.max(0, Math.min(1, left)), s = t * t * (3 - 2 * t), a = GLASS[3] / 255, v = left >= 1 ? '' : `rgb(${GLASS.slice(0, 3)},${(1 - (1 - a) * s).toFixed(3)})`; if (v !== tone) { tone = v; v ? top.style.setProperty('--night', v) : top.style.removeProperty('--night'); } }
 function bar() { const f = $('#top'), end = f ? f.offsetTop + f.offsetHeight : 0, there = !!flight && f.classList.contains('live'), over = there && scrollY < end - top.offsetHeight;
   if (there && over !== top.classList.contains('over') && top.classList.contains('dark')) top.classList.add('turn');
-  top.classList.toggle('near', over && scrollY > end - top.offsetHeight - 260);
+  dusk(over && !top.classList.contains('turn') ? (end - top.offsetHeight - scrollY - 24) / 296 : 1);
   top.classList.toggle('over', over); top.classList.toggle('past', there && !over && scrollY < end); top.classList.toggle('solid', over && scrollY > 6); f?.classList.toggle('leaving', there && scrollY > end - innerHeight * .72); night(); }
 function night() { document.documentElement.classList.toggle('night', top.matches('.over.dark')); } // the scrollbar goes dark with the room around the chip
 if (innerWidth > document.documentElement.clientWidth) { document.documentElement.classList.add('pcbar'); try { sessionStorage.bar = 1; } catch { /* private window */ } }
@@ -82,7 +85,7 @@ function soon(go) {
   addEventListener('scroll', look, { passive: true }); look();
 }
 if (home) {
-  if (gl) import('./home.js?v=184').then(({ Flight }) => {
+  if (gl) import('./home.js?v=185').then(({ Flight }) => {
     const f = $('#top'); flight = new Flight(f); flight.onroom = d => { top.classList.toggle('dark', d); night(); }; bar(); mark();
     const start = () => flight.start().then(() => { try { sessionStorage.met = 1; } catch { /* private window */ } });
     if (scrollY < 9 && (!location.hash || location.hash === '#top')) start(); else requestAnimationFrame(() => requestAnimationFrame(() => soon(start)));
@@ -92,10 +95,10 @@ if (home) {
 }
 // ---- the page of a project: its 3D view, its demo and its charts
 let shut = null, m = null; const begin = () => { page.sides = () => sides(page); shut = m.open(page, gl); sides(page); spied = null; spy(); };
-if (page) import('./projects.js?v=184').then(p => { m = p; begin(); });
+if (page) import('./projects.js?v=185').then(p => { m = p; begin(); });
 bar(); spy(); mark();
 // ---- the About page: the line from Vietnam to Seattle, with a light that rests where today is
-const way = $('.way'); if (way) import('./way.js?v=184').then(({ Way }) => new Way(way, calm()));
+const way = $('.way'); if (way) import('./way.js?v=185').then(({ Way }) => new Way(way, calm()));
 // always the newest resume: a browser may keep an old copy of a file for some minutes, but not under a new address
 for (const el of $$('a[href^="files/An-Pham-Resume.pdf"]')) el.href = 'files/An-Pham-Resume.pdf?' + Math.floor(Date.now() / 6e4);
 
