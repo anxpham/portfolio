@@ -1,5 +1,5 @@
 // edges.js: the highlight in the opening. Everything around the chosen circuits goes dark. Light rises from the edge of the circuits, like a low curtain, and fades out above them. There is no drawn outline. The rays in that light move by themselves, see rays.js.
-import { Rays } from './rays.js?v=185';
+import { Rays } from './rays.js?v=187';
 const rgb = (c, a) => `rgba(${c},${a})`, SPILL = [[74, 232, 150], [52, 206, 236], [128, 118, 255]]; // green, blue, violet
 // how the rising light thins out with height: on the far side, on the near side, where it must not hide the circuits, and the bright foot that sets the circuits apart
 const FAR = [[0, 1], [.13, .84], [.30, .46], [.58, .17], [1, 0]], NEAR = [[0, 1], [.12, .70], [.26, .30], [.52, .10], [1, 0]], FOOT = [[0, 1], [.08, .8], [.20, 0]];

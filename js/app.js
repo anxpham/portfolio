@@ -31,30 +31,37 @@ async function cross(old, put) {
   const out = old.animate({ opacity: [1, 0] }, { duration: 130, easing: 'ease-in', fill: 'forwards' }); await out.finished.catch(() => {});
   if (me === turn) { put(); body.animate({ opacity: [0, 1] }, { duration: 240, easing: 'ease-out' }); } out.cancel();
 }
+// a very fast scroll, but not a real one: that would have to draw the whole zoom of the chip on the way. Two pictures, the screen you leave and the place you go to,
+// slide by as one long page, and the top bar stays where it is. put: jumps to the place, unseen
+let ride = null;
+function rush(down, put) {
+  if (!document.startViewTransition) { cross(body, put); return; } ++turn; const c = document.documentElement.classList, names = ['rush', down ? 'down' : 'up', ...c.contains('night') ? ['dusk'] : []];
+  c.remove('down', 'up', 'dusk', 'tail'); c.add(...names); if (top.classList.contains('past')) c.add('tail'); // tail: the last bit of the dark room, always behind the bar, would pass by as a black stripe
+  const t = ride = document.startViewTransition(() => { c.remove('tail'); put(); mark(); bar(); top.classList.remove('turn'); if (top.classList.contains('past')) c.add('tail'); });
+  for (const k of ['ready', 'updateCallbackDone']) t[k].catch(() => {}); t.finished.catch(() => {}).then(() => { if (ride === t) { ride = null; c.remove('rush', 'down', 'up', 'dusk', 'tail'); } });
+}
 async function glide(el) {
   const me = ++trip, still = () => me === trip; aimed = el; mark(); let to = spot(el);
   if (calm()) { scrollTo(0, to); return; }
   // a long way, or any way through the chip: straight to the place, so the zoom never plays at high speed
   const f = $('#top'), far = Math.abs(to - scrollY) / innerHeight, chip = !!f?.classList.contains('live') && far > .6 && Math.min(scrollY, to) < f.offsetTop + f.offsetHeight - innerHeight;
-  if (chip || far > 3.2) { cross(body, () => { if (still()) { scrollTo(0, spot(el)); settle(); } }); return; }
+  if (chip || far > 3.2) { const go = () => { if (still()) { scrollTo(0, spot(el)); settle(); } }; if (home) rush(to > scrollY, go); else cross(body, go); return; }
   const from = scrollY, ms = Math.min(1000, 480 + Math.abs(to - from) * .22); let t0 = 0;
   const step = now => { if (!still()) return; t0 ||= now; const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) ** 3; to = spot(el); scrollTo(0, from + (to - from) * (t < 1 ? e : 1)); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
-for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, () => { trip++; aimed = null; }, { passive: true }); // the visitor takes over
+for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, () => { trip++; aimed = null; ride?.skipTransition(); }, { passive: true }); // the visitor takes over
+// the first pictures of the projects are loaded as soon as the page has time, or the mouse is on the way to a button, so they are there when the page rushes by
+if (home) { const early = () => $$('#projects img').slice(0, 3).forEach(i => { i.loading = 'eager'; }); addEventListener('load', () => setTimeout(early, 1500)); document.addEventListener('pointerover', e => { if (e.target.closest?.('a[href="#projects"]')) early(); }, { passive: true }); }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const el = document.getElementById(a.hash.slice(1)); if (!stops.includes(el)) return;
   e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash); el.tabIndex = -1; el.focus({ preventScroll: true }); glide(el);
 });
 addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); document.fonts?.ready.then(mark);
 
-// past: only the last bit of the dark room is left behind the bar. It would show through as a gray stripe, with the button in it, so there the bar is solid
-top.addEventListener('transitionend', e => { if (e.target === top && e.propertyName === 'background-color' && top.classList.contains('turn')) { top.classList.remove('turn'); bar(); } }); // the change from dark to light is done
-// the dark glass closes slowly over the last 320 px of the dark room, so it is never black all of a sudden, and never see-through when it turns light. left: 1 is clear glass, 0 is solid
-const GLASS = /^#(..)(..)(..)(..)$/.exec(getComputedStyle(top).getPropertyValue('--night').trim())?.slice(1).map(x => parseInt(x, 16)); let tone = ''
-function dusk(left) { if (!GLASS) return; const t = Math.max(0, Math.min(1, left)), s = t * t * (3 - 2 * t), a = GLASS[3] / 255, v = left >= 1 ? '' : `rgb(${GLASS.slice(0, 3)},${(1 - (1 - a) * s).toFixed(3)})`; if (v !== tone) { tone = v; v ? top.style.setProperty('--night', v) : top.style.removeProperty('--night'); } }
+// past: only the last bit of the dark room is left behind the bar. It would show through as a gray stripe, with the button in it, so there the bar is solid. While it turns light it keeps its blur, so only soft colors shine through, never a shape
+top.addEventListener('transitionend', e => { if (e.target === top && e.propertyName === 'background-color') top.classList.remove('turn'); }); // the change from dark to light is done
 function bar() { const f = $('#top'), end = f ? f.offsetTop + f.offsetHeight : 0, there = !!flight && f.classList.contains('live'), over = there && scrollY < end - top.offsetHeight;
   if (there && over !== top.classList.contains('over') && top.classList.contains('dark')) top.classList.add('turn');
-  dusk(over && !top.classList.contains('turn') ? (end - top.offsetHeight - scrollY - 24) / 296 : 1);
   top.classList.toggle('over', over); top.classList.toggle('past', there && !over && scrollY < end); top.classList.toggle('solid', over && scrollY > 6); f?.classList.toggle('leaving', there && scrollY > end - innerHeight * .72); night(); }
 function night() { document.documentElement.classList.toggle('night', top.matches('.over.dark')); } // the scrollbar goes dark with the room around the chip
 if (innerWidth > document.documentElement.clientWidth) { document.documentElement.classList.add('pcbar'); try { sessionStorage.bar = 1; } catch { /* private window */ } }
@@ -85,7 +92,7 @@ function soon(go) {
   addEventListener('scroll', look, { passive: true }); look();
 }
 if (home) {
-  if (gl) import('./home.js?v=185').then(({ Flight }) => {
+  if (gl) import('./home.js?v=187').then(({ Flight }) => {
     const f = $('#top'); flight = new Flight(f); flight.onroom = d => { top.classList.toggle('dark', d); night(); }; bar(); mark();
     const start = () => flight.start().then(() => { try { sessionStorage.met = 1; } catch { /* private window */ } });
     if (scrollY < 9 && (!location.hash || location.hash === '#top')) start(); else requestAnimationFrame(() => requestAnimationFrame(() => soon(start)));
@@ -95,10 +102,10 @@ if (home) {
 }
 // ---- the page of a project: its 3D view, its demo and its charts
 let shut = null, m = null; const begin = () => { page.sides = () => sides(page); shut = m.open(page, gl); sides(page); spied = null; spy(); };
-if (page) import('./projects.js?v=185').then(p => { m = p; begin(); });
+if (page) import('./projects.js?v=187').then(p => { m = p; begin(); });
 bar(); spy(); mark();
 // ---- the About page: the line from Vietnam to Seattle, with a light that rests where today is
-const way = $('.way'); if (way) import('./way.js?v=185').then(({ Way }) => new Way(way, calm()));
+const way = $('.way'); if (way) import('./way.js?v=187').then(({ Way }) => new Way(way, calm()));
 // always the newest resume: a browser may keep an old copy of a file for some minutes, but not under a new address
 for (const el of $$('a[href^="files/An-Pham-Resume.pdf"]')) el.href = 'files/An-Pham-Resume.pdf?' + Math.floor(Date.now() / 6e4);
 

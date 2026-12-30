@@ -46,8 +46,8 @@ button,input,select{font:inherit;color:inherit}
 .top.over{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.top.over.dark{border-color:#2b2b2b}
 .top.over.solid{background:var(--glass);-webkit-backdrop-filter:var(--pane);backdrop-filter:var(--pane);border-color:var(--rim);transition-duration:.18s}
 .top.over.solid.dark{background:var(--night);border-color:#ffffff24}
-/* turn: the bar goes from dark to light, or back. It is solid all the way, so nothing shows through. The words change color quickly in the middle, or they would be gray on gray for a while. Close to the end of the chip the glass gets darker little by little, see bar() in app.js, so it is solid in time */
-.top.over.solid.dark.turn{--night:#0c0c0e}.top.turn:not(.over){--glass:#fbfbfc}
+/* turn: the bar goes from dark glass to light, or back. The glass keeps its colors until the light part of the page is there, and its blur all the way, so no shape shows through. The words change color quickly in the middle, or they would be gray on gray for a while */
+.top.turn:not(.over){--glass:#fbfbfc}
 .top.turn{--mid:.19s}.top.over.turn{--mid:.235s}.top.turn.turn.turn.turn{transition:background-color .5s cubic-bezier(.45,.05,.55,.95),border-color .5s,color .07s var(--mid)}.top.turn.turn.turn :is(a,small){transition:color .07s linear var(--mid),background-color .07s linear var(--mid),border-color .07s linear var(--mid)}.top.turn:not(.over) :is(.name,nav a[aria-current]){color:var(--ink)}
 .top.over.dark{color:var(--pale)}.top.over.dark a:hover{color:var(--mint)}
 .top.over.dark .cv{background:var(--pale);border-color:var(--pale);color:#ffffff}.top.over.dark .cv:hover{background:var(--mint);border-color:var(--mint);color:#ffffff}
@@ -554,7 +554,7 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 /* one page dissolves into the next, see cross() in app.js */
 /* from one page to the next, the old one fades out and the new one fades in, and the top bar stays where it is */@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}::view-transition{pointer-events:none}.top{view-transition-name:bar}::view-transition-old(bar){display:none}::view-transition-new(bar){animation:none}
 /* going: the picture of the page you leave is being taken. The bar is part of it as it is, with its blur. On the page you come to it is solid from the first moment */.going .top{view-transition-name:none}
-:root:not(.going):active-view-transition .top:not(.over),.top.past{--glass:#fbfbfc;--pane:none}:root:not(.going):active-view-transition .top:not(.over){transition:none}
+:root:not(.going):active-view-transition .top:not(.over),.top.past:not(.turn){--glass:#fbfbfc;--pane:none}:root:not(.going):active-view-transition .top:not(.over){transition:none}
 /* the page you leave is gone before the next one comes in, so two pages never lie on top of each other */
 ::view-transition{background:var(--bg)}::view-transition-group(root){animation-duration:.28s}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
 /* the next page fades in over the one you leave, so the screen is never empty in between */::view-transition-old(root){animation:none}::view-transition-new(root){animation:appear .24s ease-out both}
@@ -653,3 +653,10 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 .ico{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.go .ico{margin-right:8px}
 .end .mail,.end .touch .mail,.end ul a.doc:not(.soc){display:flex;align-items:center;gap:9px;width:max-content;text-decoration:none}.end ul a.doc:not(.soc){gap:7px}.end .doc .ico{width:19px;height:19px}
 @media(max-width:430px){.go .ico{margin-right:6px}}
+/* rush: from the first screen of the front page to a section, like a very fast scroll. The two pictures move as one page, the bar stays, and turns light when the light part of the page reaches it */
+@keyframes by-up{to{transform:translateY(-100%)}}@keyframes in-up{from{transform:translateY(calc(100% - 1px))}}@keyframes by-down{to{transform:translateY(100%)}}@keyframes in-down{from{transform:translateY(calc(-100% + 1px))}}@keyframes vanish{to{opacity:0}}
+html.rush::view-transition-old(root),html.rush::view-transition-new(root){mix-blend-mode:normal;animation:.85s cubic-bezier(.72,0,.14,1) both}
+html.rush.down::view-transition-old(root){animation-name:by-up}html.rush.down::view-transition-new(root){animation-name:in-up}html.rush.up::view-transition-old(root){animation-name:by-down}html.rush.up::view-transition-new(root){animation-name:in-down}
+html.rush::view-transition-old(bar){display:block;animation:none}html.rush.down::view-transition-new(bar){animation:appear .16s ease-out both}html.rush.down.dusk::view-transition-new(bar){animation:appear .26s linear .44s both}
+html.rush.up::view-transition-old(bar){animation:vanish .22s linear .56s both}html.rush.up::view-transition-new(bar){animation:appear .22s linear .56s both}
+html.rush.up.dusk::view-transition-old(bar),html.rush.up.dusk::view-transition-new(bar){animation-delay:.2s}html.rush.tail .flight .stick{visibility:hidden}html.rush .top{transition:none!important}html.rush.dusk::view-transition-group(bar){-webkit-backdrop-filter:saturate(1.9) blur(22px);backdrop-filter:saturate(1.9) blur(22px)}
