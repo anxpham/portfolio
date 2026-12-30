@@ -1,6 +1,6 @@
 // viewer.js: the controls around a chip. Drag to turn, scroll to zoom, spread the layers, hide them, fly to a spot.
-import { Pointer } from './point.js?v=187';
-import { ChipView, loadChip, smooth } from './chip.js?v=187';
+import { Pointer } from './point.js?v=188';
+import { ChipView, loadChip, smooth } from './chip.js?v=188';
 
 export const PALETTE = {
   nwell: ['#262626', 0], pwell: ['#5c5c5c', 0], diff: ['#4fa884', 0], tap: ['#3f7f8f', 0], poly: ['#a01222', 0], licon: ['#b7c1c3', 1], li1: ['#90a5ad', 1], mcon: ['#b7c1c3', 1],
@@ -71,7 +71,7 @@ export class Explorer {
     const views = $('.views'), tools = $('.tools'), room = () => { this.head = views.offsetHeight + 30; root.style.setProperty('--views', views.offsetHeight + 'px'); root.style.setProperty('--tools', tools.offsetHeight + 'px'); };
     this.fits = new ResizeObserver(room); this.fits.observe(tools); this.fits.observe(views); room(); // the picture takes the room the layers leave, and the chip the room under the buttons
     this.controls(); this.wake = () => this.draw(); document.addEventListener('fullscreenchange', this.wake);
-    this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.draw(); }, { rootMargin: '320px 0px' }); this.io.observe(root);
+    this.io = new IntersectionObserver(q => { const e = q.at(-1); /* the newest message, there can be more than one */ this.seen = e.isIntersecting; if (this.seen) this.draw(); }, { rootMargin: '320px 0px' }); this.io.observe(root);
   }
   async start() {
     const bar = this.bar.lastChild;

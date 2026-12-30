@@ -1,5 +1,5 @@
 // plant.js: the hands-on part of the plant monitor. A bottle you can empty, the monitor's screen, light and buzzer, and the program behind them.
-import { Plant, schedule, CORE, LOW } from './plant-core.js?v=187';
+import { Plant, schedule, CORE, LOW } from './plant-core.js?v=188';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], now = () => performance.now(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const WATER = '#1f6fb5', AIR = '#0b7a5c', PRESS = '#9a3d06', SEND = '#6f3fae';
@@ -46,7 +46,7 @@ export function plant(demo, bye, calm) {
   pot.drag(v => { take(); p.level = v; wake(); });
   function mute(on) { if (on) { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), gain = ctx.createGain(); o.type = 'square'; o.frequency.value = 2000; gain.gain.value = 0; o.connect(gain).connect(ctx.destination); o.start(); sound = { ctx, gain }; } else if (sound) { sound.ctx.close(); sound = null; } const b = $('[data-a=sound]', demo); b?.classList.toggle('on', !!sound); b?.setAttribute('aria-pressed', !!sound); }
   const vis = () => { if (document.hidden && sound) sound.gain.gain.value = 0; wake(); }; document.addEventListener('visibilitychange', vis);
-  const io = new IntersectionObserver(([x]) => { seen = x.isIntersecting; if (!seen && sound) sound.gain.gain.value = 0; wake(); }, { rootMargin: '80px' }); io.observe(demo); const ro = new ResizeObserver(() => { lcd.size(); lcd.draw(p.lines); if (trace && thin !== plot.clientWidth < 560) tell(); }); ro.observe(demo);
+  const io = new IntersectionObserver(q => { const x = q.at(-1); seen = x.isIntersecting; if (!seen && sound) sound.gain.gain.value = 0; wake(); }, { rootMargin: '80px' }); io.observe(demo); const ro = new ResizeObserver(() => { lcd.size(); lcd.draw(p.lines); if (trace && thin !== plot.clientWidth < 560) tell(); }); ro.observe(demo);
   bye(() => { document.removeEventListener('visibilitychange', vis); io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); raf = 0; seen = false; mute(false); });
   // start with one press already on show
   p.run(2600); p.press(); cap = { t: p.t }; p.run(120); p.release(); p.run(220); trace = { t: cap.t, log: p.log.slice(), pin: Object.assign(Object.create(Object.getPrototypeOf(p)), { edge: cap.t, held: true }), up: p.edge }; cap = null; p.page = 0; p.run(300);

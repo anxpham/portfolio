@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=187';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=187';
-import { Life, LifeOnChip } from './live.js?v=187';
-import { spark } from './spark.js?v=187';
-import { Edges, outline } from './edges.js?v=187';
+import { loadChip, hex, smooth } from './chip.js?v=188';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=188';
+import { Life, LifeOnChip } from './live.js?v=188';
+import { spark } from './spark.js?v=188';
+import { Edges, outline } from './edges.js?v=188';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -27,9 +27,9 @@ export class Flight {
     this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; this.chosen = this.playing = this.dirty = true; this.pick(g); this.clock = 0; });
     // a click on the flat board adds a cell or takes one away. The game waits half a second after the last click, so there is time for the next one
     this.cv.addEventListener('click', e => { const i = this.point(e); if (i < 0) return; this.life.flip(i >> 5, i & 31); this.chosen = this.playing = this.dirty = true; this.clock = -.5; }); this.cv.addEventListener('pointerleave', () => this.point(null));
-    new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
+    new IntersectionObserver(q => { const e = q.at(-1); /* the newest message, there can be more than one */ this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
     // further down the page the chip's screens are given back, and made again just before they come into the picture
-    new IntersectionObserver(([e]) => { clearTimeout(this.far); if (e.isIntersecting) this.wake(); else this.far = setTimeout(() => this.shrink(), 3000); }, { rootMargin: '90% 0px' }).observe(root);
+    new IntersectionObserver(q => { const e = q.at(-1); /* the newest message, there can be more than one */ clearTimeout(this.far); if (e.isIntersecting) this.wake(); else this.far = setTimeout(() => this.shrink(), 3000); }, { rootMargin: '90% 0px' }).observe(root);
   }
   // the cell under the mouse, while the board is out
   point(e) { const L = this.lights; if (!L) return -1; const r = this.cv.getBoundingClientRect(), i = e && !this.low ? L.at(e.clientX - r.left, e.clientY - r.top) : -1; if (i !== L.hot) { L.hot = i; this.dirty = true; this.cv.style.cursor = i < 0 ? '' : 'pointer'; } return i; }
