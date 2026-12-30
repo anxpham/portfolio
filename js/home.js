@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=189';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=189';
-import { Life, LifeOnChip } from './live.js?v=189';
-import { spark } from './spark.js?v=189';
-import { Edges, outline } from './edges.js?v=189';
+import { loadChip, hex, smooth } from './chip.js?v=190';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=190';
+import { Life, LifeOnChip } from './live.js?v=190';
+import { spark } from './spark.js?v=190';
+import { Edges, outline } from './edges.js?v=190';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -60,9 +60,6 @@ export class Flight {
   // a project page has no use for the chip of the opening, so everything big is given back at once when you open one. The browser may keep this page for the way back; then the chip is made again
   leave() { const v = this.view; if (!v || v.lost) return; this.shrink(); this.turnNo = (this.turnNo || 0) + 1; this.asleep = true; this.root.classList.remove('ready'); v.letGo(); }
   back() { if (this.asleep && this.view && !this.view.lost) this.paint(); }
-  get awake() { return !!this.view && !this.view.lost && !this.asleep && this.root.classList.contains('ready'); }
-  // a fast flight through all of it: the camera follows sooner, the picture is a little coarser, and what nobody can see at that speed is left out
-  speed(on) { const v = this.view; if (!v || on === !!this.fast) return; this.fast = on; if (on) { this.keep = v.dpr; v.dpr = Math.max(.7, v.dpr * .72); } else { v.dpr = this.keep; this.k = this.goal; this.dirty = true; } }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
   measure() { const vh = innerHeight; this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
     // a chapter is "on" when its text sits in the middle of a wide screen, or near the bottom of a phone
@@ -160,15 +157,15 @@ export class Flight {
       // 30 pictures a second are plenty while only the game plays, and about 70 while the view only leans with the mouse. A scroll gets all a normal screen can show, see pace
       const zooms = Math.abs(this.goal - this.k) > .0008, leans = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002, calmly = !zooms && !leans && !this.dirty; if (now - last < (calmly ? 30 : zooms ? each : 12)) return;
       const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now;
-      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * (this.fast ? 13 : 7)); this.rest(gone);
+      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.rest(gone);
       const shows = this.k < 2.92; if (this.playing && this.plays) { // closer in, no light of the game is in the picture any more, so nothing has to be drawn again
         this.clock += gone; if (this.clock > .12) { this.clock = 0; const was = this.life.now; this.life.step(); this.idle = this.life.now.some((v, i) => v !== was[i]) ? 0 : (this.idle || 0) + 1; if (!this.chosen && (this.life.gen > 520 || this.idle > 14)) this.begin(); } } // nothing moves any more: on to the next one
       const moving = shows && this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.dirty = false;
       // the light comes after the chip, so both have the same camera
-      this.update(dt); const wait = this.view.render(); if (!this.fast) this.light(dt); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
-      if (!wait && !calmly && !this.fast) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
+      this.update(dt); const wait = this.view.render(); this.light(dt); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
+      if (!wait && !calmly) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }
 }

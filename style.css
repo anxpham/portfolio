@@ -660,3 +660,14 @@ html.rush.down::view-transition-old(root){animation-name:by-up}html.rush.down::v
 html.rush::view-transition-old(bar){display:block;animation:none}html.rush.down::view-transition-new(bar){animation:appear .16s ease-out both}html.rush.down.dusk::view-transition-new(bar){animation:appear .26s linear .44s both}
 html.rush.up::view-transition-old(bar){animation:vanish .22s linear .56s both}html.rush.up::view-transition-new(bar){animation:appear .22s linear .56s both}
 html.rush.up.dusk::view-transition-old(bar),html.rush.up.dusk::view-transition-new(bar){animation-delay:.2s}html.rush.tail .flight .stick{visibility:hidden}html.rush .top{transition:none!important}html.rush.dusk::view-transition-group(bar){-webkit-backdrop-filter:saturate(1.9) blur(22px);backdrop-filter:saturate(1.9) blur(22px)}
+/* long: past the whole chip. Top to bottom: the first screen, the smeared picture of the zoom (2.5 screens high), the section. They pass as one column. The two sharp pictures lose their sharpness while they are fast */
+.reel{position:fixed;inset:0;width:100%;height:100%;z-index:-1;visibility:hidden;pointer-events:none}html:not(.rush.long) .reel{display:none}html.rush.long .reel{view-transition-name:reel;visibility:visible}
+@keyframes long-up{to{transform:translateY(-350%)}}@keyframes long-in-up{from{transform:translateY(350%)}}@keyframes reel-up{from{transform:translateY(40%)}to{transform:translateY(-100%)}}
+@keyframes long-down{to{transform:translateY(350%)}}@keyframes long-in-down{from{transform:translateY(-350%)}}@keyframes reel-down{from{transform:translateY(-100%)}to{transform:translateY(40%)}}
+@keyframes smear-out{0%,10%{filter:blur(0)}34%,100%{filter:blur(9px)}}@keyframes smear-in{0%,56%{filter:blur(9px)}86%,100%{filter:blur(0)}}
+html.rush.long{--run:1.1s cubic-bezier(.62,0,.16,1) both}html.rush.long::view-transition{background:#f2f2f1}
+html.rush.long::view-transition-old(root){animation:long-up var(--run),smear-out 1.1s linear both}html.rush.long::view-transition-new(root){animation:long-in-up var(--run),smear-in 1.1s linear both}
+html.rush.long.up::view-transition-old(root){animation-name:long-down,smear-out}html.rush.long.up::view-transition-new(root){animation-name:long-in-down,smear-in}
+html.rush.long::view-transition-group(reel){top:-1px;width:100%;height:calc(250% + 2px);transform:none;animation:reel-up var(--run)}html.rush.long.up::view-transition-group(reel){animation-name:reel-down}
+html.rush.long::view-transition-old(reel){display:none}html.rush.long::view-transition-new(reel){width:100%;height:100%;object-fit:fill;animation:none;opacity:1;mix-blend-mode:normal}
+html.rush.long.up::view-transition-old(bar),html.rush.long.up::view-transition-new(bar){animation-delay:.8s}
