@@ -310,7 +310,7 @@ void main(){
   vec2 uv = (vP.xy - uCore.xy) / uSpan, e = min(vP.xy - uCore.xy, uCore.zw - vP.xy); float in_ = min(e.x, e.y);
   vec3 V = normalize(uLook - vP), A = normalize(uLamp - vP), B = normalize(uSide[0] - vP), C = normalize(uSide[1] - vP);
   vec2 s = A.xy + V.xy, b = B.xy + V.xy, d = C.xy + V.xy; float r2 = dot(s, s);
-  float soft = .35 + .32 * exp(-r2 / 1.1) + .62 * exp(-r2 / .13) + .10 * exp(-dot(b, b) / .9) + .10 * exp(-dot(d, d) / .9); // a big soft lamp, and two smaller ones
+  float soft = .25 + .34 * exp(-r2 / 1.1) + .70 * exp(-r2 / .13) + .10 * exp(-dot(b, b) / .9) + .10 * exp(-dot(d, d) / .9); // a big soft lamp, and two smaller ones
   vec3 c;
   if (in_ > 0.) {
     vec4 m = texture(uAttr, uv, -.8), near = texture(uAttr, uv, 2.5), wide = texture(uAttr, uv, 4.5);
@@ -322,6 +322,9 @@ void main(){
     for (int i = 0; i < 3; i++) { vec2 q = L[i]; lit += W[i] * (rays(m.r, gap.x, q.x, q.y) + rays(m.g, gap.y, q.x, q.y) + rays(m.b, gap.z, q.y, q.x)); }
     float g = dot(lit, vec3(.30, .55, .15)); lit = mix(vec3(g), lit, .80 * uBow) * mix(.62, 1., uBow);        // pale, like through glass
     c = metal * soft * .74 + lit * 2.35;
+    // the glass on top is smooth, so it mirrors the lamp: a wide, soft window of light that slides over the chip as it turns. Bright metal takes less of it
+    vec2 k = abs(s) - vec2(.30, .17); float lamp = 1. - smoothstep(-.05, .09, length(max(k, 0.)) + min(max(k.x, k.y), 0.)), fres = .045 + .5 * pow(1. - V.z, 5.);
+    c += (lamp * 1.15 + .08) * fres * vec3(.97, .985, 1.) + lamp * metal * .15 / (1. + 1.6 * near.a);
     c *= 1. + .35 * (m.a - near.a) * (1.3 - .5 * m.a);
     c *= smoothstep(0., uSpan * .004, in_) * .4 + .6;
   } else {

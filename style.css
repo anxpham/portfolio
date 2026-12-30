@@ -613,7 +613,7 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 .meet p{color:var(--soft);max-width:64ch}.meet p+p{margin-top:clamp(12px,2.3svh,22px)}@media(min-width:1001px){/* even on both sides. A long word may be cut, or the gaps between words get too wide. Phones stay even on the left only */.meet p:not(.tag){font-size:clamp(15.8px,.98vw,18px);line-height:1.65;text-align:justify;text-wrap:wrap;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:8 4 4}}
 .meet .tag{font-size:16px;font-weight:500;line-height:20px}.meet h1{margin-top:clamp(8px,1.3svh,13px)}.meet h1+p{margin-top:clamp(16px,2.9svh,28px)}
 /* the photo is as tall as the words: from the top of the first words to the line the last sentence stands on. The two numbers are the empty space a line has above and below its letters */
-.cafe{position:relative;width:clamp(272px,24.4vw,480px);margin:calc(20px + clamp(8px,1.3svh,13px) + .15*var(--big)) 0 .44em;font-size:clamp(15.8px,.98vw,18px)}.cafe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;border-radius:4px;background:#3b2c22}
+.cafe{position:relative;width:clamp(272px,24.4vw,480px);margin:calc(20px + clamp(8px,1.3svh,13px) + .15*var(--big)) 0 .44em;font-size:clamp(15.8px,.98vw,18px)}.cafe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;border-radius:22px;background:#3b2c22}
 /* the line from Vietnam to Seattle: the thin line of the front page, with its light. way.js draws it. The plain line here is only for a browser without scripts */
 .way{position:relative;margin:clamp(20px,3.4svh,34px) 0 clamp(26px,4.4svh,44px)}.way canvas{position:absolute;pointer-events:none}
 /* the second stop stands exactly above the second column of the table below it. --side1 is how wide the first column of that table is, with its gap */
@@ -628,7 +628,7 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 @media(prefers-reduced-motion:no-preference){.meet .wrap{animation:rise .28s ease-out backwards}}
 @media(max-width:760px){
   .meet{padding-block:calc(var(--bar) + 26px) 38px}.meet .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.say{display:contents}.meet :is(.tag,h1){order:-1}.meet h1{font-size:42px}
-  .cafe{width:auto;margin:22px 0 4px;order:-1}.cafe img{position:static;width:100%;height:auto;aspect-ratio:1/1.08;object-position:50% 38%}
+  .cafe{width:auto;margin:22px 0 4px;order:-1}.cafe img{position:static;width:100%;height:auto;aspect-ratio:1/1.08;object-position:50% 38%;border-radius:18px}
   /* the same line going down */.route{grid-template-columns:minmax(0,1fr)}.route li,.route li:nth-child(n){padding:0 0 28px 32px}.route li:nth-child(3){padding-bottom:64px}
   .route li::before{left:5px;right:auto;top:12px;bottom:-12px;width:1.5px;height:auto}.route li:last-child::before{bottom:0;background:linear-gradient(#d2d2d0 60%,#d2d2d000)}.route i{left:2px;top:8px}
 }
