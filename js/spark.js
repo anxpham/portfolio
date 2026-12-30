@@ -1,7 +1,7 @@
 // spark.js: the wire beside the opening scroll. It is not there at the top of the page: it comes in with the first text, and its light is on the move from the start.
 // A spark runs along it as you scroll, past one via for each stop, and it stops at the last one, the projects.
-import { calm, pace } from './viewer.js?v=175';
-import { Trace } from './trace.js?v=175';
+import { calm, pace } from './viewer.js?v=176';
+import { Trace } from './trace.js?v=176';
 
 const STOPS = ['The chip', 'One cell', 'One transistor', 'Projects'], N = STOPS.length - 1;
 export function spark(flight) {
