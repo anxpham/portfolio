@@ -63,7 +63,7 @@ button,input,select{font:inherit;color:inherit}
 .go{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:clamp(16px,2.9svh,30px);align-items:center;justify-content:center;max-width:none}
 /* LinkedIn, Instagram and Facebook: 24 px to look at, 44 px to press. Each in its own color under the mouse */
 .soc{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px;color:var(--ink);transition:color .15s}.soc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
-.li{--c:#0a66c2}.ig{--c:#d62976}.fb{--c:#1877f2}a.soc.soc:is(:hover,:focus-visible){color:var(--c)}.go .soc{margin-left:-2px}
+.li{--c:#0a66c2}.gh{--c:#1c24f5}.ig{--c:#d62976}.fb{--c:#1877f2}a.soc.soc:is(:hover,:focus-visible){color:var(--c)}.go .soc{margin-left:-2px}
 .btn.main{background:var(--ink);color:var(--bg)}
 .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
 .chapter{display:none}
@@ -561,7 +561,7 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 /* opening the front page: the name, then the text, the buttons one by one, and the chip fades in behind them. Once, and only with
    position and opacity, so the graphics card does it without redrawing anything */
 @keyframes enter{from{opacity:0;transform:translateY(16px)}}@keyframes appear{from{opacity:0}}
-@media(prefers-reduced-motion:no-preference){.enter .hero :is(h1,.lead,.go>*){animation:enter .62s cubic-bezier(.22,.7,.25,1) var(--at,0s) backwards}.enter .hero .lead{--at:.06s}.enter .hero .go>:nth-child(1){--at:.12s}.enter .hero .go>:nth-child(2){--at:.16s}.enter .hero .go>:nth-child(3){--at:.2s}.enter .stick .instant{animation:appear .7s ease-out .06s backwards}.enter .stick :is(.cue,.jump){animation:appear .5s ease-out .36s backwards}}
+@media(prefers-reduced-motion:no-preference){.enter .hero :is(h1,.lead,.go>*){animation:enter .62s cubic-bezier(.22,.7,.25,1) var(--at,0s) backwards}.enter .hero .lead{--at:.06s}.enter .hero .go>:nth-child(1){--at:.12s}.enter .hero .go>:nth-child(2){--at:.16s}.enter .hero .go>:nth-child(3){--at:.2s}.enter .hero .go>:nth-child(4){--at:.24s}.enter .stick .instant{animation:appear .7s ease-out .06s backwards}.enter .stick :is(.cue,.jump){animation:appear .5s ease-out .36s backwards}}
 /* a project page opens the same way, but quicker: title, text, the numbers one by one, the facts, then the picture. It plays when the page is shown */
 /* a project page comes in once, as one piece */@media(prefers-reduced-motion:no-preference){.page>.wrap:first-child{animation:rise .28s ease-out backwards}.page>.local,.page>.local+*{animation:appear .28s ease-out backwards}}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 /* sections that took two screens for what fits on one */
@@ -632,7 +632,7 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
   /* the same line going down */.route{grid-template-columns:minmax(0,1fr)}.route li,.route li:nth-child(n){padding:0 0 28px 32px}.route li:nth-child(3){padding-bottom:64px}
   .route li::before{left:5px;right:auto;top:12px;bottom:-12px;width:1.5px;height:auto}.route li:last-child::before{bottom:0;background:linear-gradient(#d2d2d0 60%,#d2d2d000)}.route i{left:2px;top:8px}
 }
-/* a small phone has no room for the line under the name next to "About" */@media(max-width:385px){.play button{padding:0 9px}.jump{padding:0 11px}.go{gap:6px}.go .btn{padding:0 11px;font-size:14px}.go .soc{margin-inline:-6px -10px}.top .name small{display:none}.top .wrap{gap:14px}.top nav{gap:16px}}
+/* two buttons and two icons on one line of a phone. On the smallest ones the icons get their own line */@media(max-width:430px){.go{gap:6px}.go .btn{padding:0 11px;font-size:14px}.go .soc{margin-inline:-6px -10px}}@media(max-width:371px){.go::after{content:"";flex-basis:100%;order:1;margin-top:-6px}.go .soc{order:2;margin-inline:0}}/* a small phone has no room for the line under the name next to "About" */@media(max-width:385px){.play button{padding:0 9px}.jump{padding:0 11px}.top .name small{display:none}.top .wrap{gap:14px}.top nav{gap:16px}}
 /* the top bar opens with the front page: its line runs from left to right, and the name and the links come down behind it, one after the other */
 @keyframes unroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes drop{from{opacity:0;transform:translateY(-9px)}}
 @media(prefers-reduced-motion:no-preference){.enter .top{animation:unroll .7s cubic-bezier(.22,.7,.25,1) backwards}.enter .top :is(.name,nav a,.cv){animation:drop .5s cubic-bezier(.22,.7,.25,1) var(--at,.06s) backwards}.enter .top nav a:nth-child(1){--at:.16s}.enter .top nav a:nth-child(2){--at:.21s}.enter .top nav a:nth-child(3){--at:.26s}.enter .top nav a:nth-child(4){--at:.31s}.enter .top nav a:nth-child(5){--at:.36s}.enter .top nav a:nth-child(6){--at:.41s}.enter .top .cv{--at:.47s}}
