@@ -644,10 +644,11 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 #pipelined-cpu-design .dia .w{stroke:#8b8b88}#pipelined-cpu-design .dia :is(.a,.dot){fill:#757572}#pipelined-cpu-design .dia .w.fwd{stroke:var(--accent)}#pipelined-cpu-design .dia :is(.a,.dot).fwd{fill:var(--accent)}#pipelined-cpu-design .dia .w.br{stroke:#1c1c1c;stroke-width:2.3}#pipelined-cpu-design .dia :is(.a,.l,.sig).br{fill:#1c1c1c}
 #pipelined-cpu .dia figcaption :is(.sF,.sD,.sE,.sM,.sW)::before{background:var(--f);border-color:var(--s)}#pipelined-cpu .dia figcaption .own::before{width:34px;border-color:#a8a8a6;background:linear-gradient(90deg,#dcebf9 25%,#d9f0e6 0 50%,#fbebb3 0 75%,#e9dff7 0)}#pipelined-cpu .dia figcaption .br::before{background:#1c1c1c;border-color:#1c1c1c}#pipelined-cpu .dia figcaption .off::before{background:#f4f4f3;border:1px dashed #8a8a88}
 #pipelined-cpu .bar i{background:#8f959c}#pipelined-cpu .bar.c i{background:#3f444a}#pipelined-cpu .bar:is(.sF,.sD,.sE,.sW) i{background:var(--s)}#pipelined-cpu .bar.sE i{background:#d9a21b}#pipelined-cpu .steps li::before{background:var(--ink)}#pipelined-cpu .list .at{background:#efefed}
-/* contact: small and quiet. On a computer "Get in touch" stands on the line of the address, and the sentence on the line of the icons */
+/* contact: small and quiet. On a computer the sentence has two even lines: the address stands on the first, the icons on the second */
 .end .wrap h2{font-size:15px;line-height:24px}.end .open{margin-top:6px;max-width:none;font-size:22px;line-height:1.3;letter-spacing:-.012em}.end .mail,.end .touch .mail{font-size:17px;line-height:24px;letter-spacing:-.01em}.end ul{font-size:15px}.end .soc svg{width:21px;height:21px}.end .foot{font-size:13.5px}
-@media(min-width:861px){.end .touch{align-items:flex-start}.end .touch .mail{display:block;width:max-content}.end .touch ul{margin-top:4px}.end .open{font-size:clamp(20px,1.52vw,26px);margin-top:4px;padding-top:calc((44px - 1.3em)/2)}.end .foot{margin-top:clamp(18px,1.8vw,30px)}}
+@media(min-width:861px){.end .touch{align-items:flex-end}.end .touch .mail{width:max-content;height:34px}.end .touch ul{margin:-5px 0}.end .open{max-width:23em;font-size:24.5px;line-height:34px;margin-top:4px}.end .foot{margin-top:clamp(24px,2vw,34px)}}
+@media(max-width:860px){.end br.wide{display:none}}
 /* a small drawing before the address and the resume, and no lines under them */
 .ico{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.go .ico{margin-right:8px}
 .end .mail,.end .touch .mail,.end ul a.doc:not(.soc){display:flex;align-items:center;gap:9px;width:max-content;text-decoration:none}.end ul a.doc:not(.soc){gap:7px}.end .doc .ico{width:19px;height:19px}
-@media(max-width:430px){:is(.go,.end) .kind{display:none}.go .ico{margin-right:6px}}
+@media(max-width:430px){.go .ico{margin-right:6px}}
