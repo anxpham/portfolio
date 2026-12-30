@@ -648,6 +648,7 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 .end .wrap h2{font-size:15px;line-height:24px}.end .open{margin-top:6px;max-width:none;font-size:22px;line-height:1.3;letter-spacing:-.012em}.end .mail,.end .touch .mail{font-size:17px;line-height:24px;letter-spacing:-.01em}.end ul{font-size:15px}.end .soc svg{width:21px;height:21px}.end .foot{font-size:13.5px}
 @media(min-width:861px){.end .touch{align-items:flex-end}.end .touch .mail{width:max-content;height:34px}.end .touch ul{margin:-5px 0}.end .open{max-width:23em;font-size:24.5px;line-height:34px;margin-top:4px}.end .foot{margin-top:clamp(24px,2vw,34px)}}
 @media(max-width:860px){.end br.wide{display:none}}
+@media(min-width:861px){/* starts under the address */.end .foot p:last-child{width:272px;white-space:nowrap}}
 /* a small drawing before the address and the resume, and no lines under them */
 .ico{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.go .ico{margin-right:8px}
 .end .mail,.end .touch .mail,.end ul a.doc:not(.soc){display:flex;align-items:center;gap:9px;width:max-content;text-decoration:none}.end ul a.doc:not(.soc){gap:7px}.end .doc .ico{width:19px;height:19px}
