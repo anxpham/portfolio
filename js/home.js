@@ -1,9 +1,9 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=188';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=188';
-import { Life, LifeOnChip } from './live.js?v=188';
-import { spark } from './spark.js?v=188';
-import { Edges, outline } from './edges.js?v=188';
+import { loadChip, hex, smooth } from './chip.js?v=189';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=189';
+import { Life, LifeOnChip } from './live.js?v=189';
+import { spark } from './spark.js?v=189';
+import { Edges, outline } from './edges.js?v=189';
 const NIGHT = '#1f1f1f';                          // neutral charcoal behind the chip; it falls off to black at the edges (view.edge)
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -27,7 +27,7 @@ export class Flight {
     this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; this.chosen = this.playing = this.dirty = true; this.pick(g); this.clock = 0; });
     // a click on the flat board adds a cell or takes one away. The game waits half a second after the last click, so there is time for the next one
     this.cv.addEventListener('click', e => { const i = this.point(e); if (i < 0) return; this.life.flip(i >> 5, i & 31); this.chosen = this.playing = this.dirty = true; this.clock = -.5; }); this.cv.addEventListener('pointerleave', () => this.point(null));
-    new IntersectionObserver(q => { const e = q.at(-1); /* the newest message, there can be more than one */ this.seen = e.isIntersecting; this.dirty = true; }).observe(root.querySelector('.stick'));
+    new IntersectionObserver(q => { const e = q.at(-1); /* the newest message, there can be more than one */ this.seen = e.isIntersecting; this.dirty = true; }, { rootMargin: '-54px 0px 0px' }).observe(root.querySelector('.stick')); // what is left of it behind the top bar does not count
     // further down the page the chip's screens are given back, and made again just before they come into the picture
     new IntersectionObserver(q => { const e = q.at(-1); /* the newest message, there can be more than one */ clearTimeout(this.far); if (e.isIntersecting) this.wake(); else this.far = setTimeout(() => this.shrink(), 3000); }, { rootMargin: '90% 0px' }).observe(root);
   }
@@ -60,6 +60,9 @@ export class Flight {
   // a project page has no use for the chip of the opening, so everything big is given back at once when you open one. The browser may keep this page for the way back; then the chip is made again
   leave() { const v = this.view; if (!v || v.lost) return; this.shrink(); this.turnNo = (this.turnNo || 0) + 1; this.asleep = true; this.root.classList.remove('ready'); v.letGo(); }
   back() { if (this.asleep && this.view && !this.view.lost) this.paint(); }
+  get awake() { return !!this.view && !this.view.lost && !this.asleep && this.root.classList.contains('ready'); }
+  // a fast flight through all of it: the camera follows sooner, the picture is a little coarser, and what nobody can see at that speed is left out
+  speed(on) { const v = this.view; if (!v || on === !!this.fast) return; this.fast = on; if (on) { this.keep = v.dpr; v.dpr = Math.max(.7, v.dpr * .72); } else { v.dpr = this.keep; this.k = this.goal; this.dirty = true; } }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
   measure() { const vh = innerHeight; this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
     // a chapter is "on" when its text sits in the middle of a wide screen, or near the bottom of a phone
@@ -72,7 +75,7 @@ export class Flight {
   follow() {
     const y = scrollY - this.top, a = this.anchor, p = this.path; let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
     const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
-    // the hint comes in under the buttons as soon as you scroll, or after two seconds at the very top, rides up with them, then stays at its own height until the first text comes in. On a phone the chip passes there, so it leaves for a moment
+    // the hint comes in under the buttons as soon as you scroll, or after one second at the very top, rides up with them, then stays at its own height until the first text comes in. On a phone the chip passes there, so it leaves for a moment
     const at = y / innerHeight, under = this.heroEnd - y + (this.low ? 12 : 34), here = innerHeight * (this.low ? .60 : .44), first = this.low && at < .5, seen = (a, b, c, d) => smooth(a, b, at) * (1 - smooth(c, d, at));
     this.cue.style.top = (first ? under : this.low ? here : Math.max(here, under)).toFixed(1) + 'px'; this.cue.classList.toggle('first', first);
     this.root.classList.toggle('scrolled', at > .45); this.at = at; const clear = this.low ? 1 : smooth(16, 16 + innerHeight * .1, this.parts[1].firstElementChild.getBoundingClientRect().top - this.cue.offsetTop - this.cue.offsetHeight); // gone before the text comes up to it
@@ -88,7 +91,7 @@ export class Flight {
   }
   rest(dt) { // seconds spent at the very top
     if (this.at >= .07) { if (this.rested) { this.rested = 0; this.hint(); } this.waited = 0; return; } if (this.at < .02) this.waited += dt;
-    if (this.waited > 2 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .7); this.hint(); this.clear(); }
+    if (this.waited > 1 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .5); this.hint(); this.clear(); }
   }
   // how the chip lies on the first screen: just below the buttons, however tall the window is
   first(w = this.stick.clientWidth, h = this.stick.clientHeight) {
@@ -157,15 +160,15 @@ export class Flight {
       // 30 pictures a second are plenty while only the game plays, and about 70 while the view only leans with the mouse. A scroll gets all a normal screen can show, see pace
       const zooms = Math.abs(this.goal - this.k) > .0008, leans = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002, calmly = !zooms && !leans && !this.dirty; if (now - last < (calmly ? 30 : zooms ? each : 12)) return;
       const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now;
-      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.rest(gone);
+      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * (this.fast ? 13 : 7)); this.rest(gone);
       const shows = this.k < 2.92; if (this.playing && this.plays) { // closer in, no light of the game is in the picture any more, so nothing has to be drawn again
         this.clock += gone; if (this.clock > .12) { this.clock = 0; const was = this.life.now; this.life.step(); this.idle = this.life.now.some((v, i) => v !== was[i]) ? 0 : (this.idle || 0) + 1; if (!this.chosen && (this.life.gen > 520 || this.idle > 14)) this.begin(); } } // nothing moves any more: on to the next one
       const moving = shows && this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
       if (!(gap || moving || sway || this.dirty)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.dirty = false;
       // the light comes after the chip, so both have the same camera
-      this.update(dt); const wait = this.view.render(); this.light(dt); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
-      if (!wait && !calmly) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
+      this.update(dt); const wait = this.view.render(); if (!this.fast) this.light(dt); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
+      if (!wait && !calmly && !this.fast) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }
 }

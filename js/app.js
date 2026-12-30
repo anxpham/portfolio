@@ -40,12 +40,23 @@ function rush(down, put) {
   const t = ride = document.startViewTransition(() => { c.remove('tail'); put(); mark(); bar(); top.classList.remove('turn'); if (top.classList.contains('past')) c.add('tail'); });
   for (const k of ['ready', 'updateCallbackDone']) t[k].catch(() => {}); t.finished.catch(() => {}).then(() => { if (ride === t) { ride = null; c.remove('rush', 'down', 'up', 'dusk', 'tail'); } });
 }
+// "See projects" from the first screen flies through the whole zoom, in two seconds, so everyone sees that there is a chip to scroll through. The zoom is drawn a
+// little coarser on the way, see speed() in home.js. A computer that cannot keep up gets the two pictures of rush() from there on
+const FLY = 2050, course = t => { const a = .6, b = .36, v = 1 / (1 - a / 2 - b / 2); return t < a ? v * t * t / 2 / a : t < 1 - b ? v * (t - a / 2) : 1 - v * (1 - t) ** 2 / 2 / b; }; // sets off gently, keeps its speed, and slows into place
+function fly(el, still, go) {
+  const from = scrollY; let t0 = 0, n = 0, was = 0; flight.speed(true);
+  const step = now => {
+    if (!still()) { flight.speed(false); return; } t0 ||= was = now; const gone = now - t0, t = Math.min(1, gone / FLY), gap = now - was; was = now;
+    if (t < .8 && (gap > 220 || ++n > 4 && gone / n > 40)) { flight.speed(false); rush(true, go); return; }
+    scrollTo(0, from + (spot(el) - from) * course(t)); if (t < 1) requestAnimationFrame(step); else flight.speed(false);
+  }; requestAnimationFrame(step);
+}
 async function glide(el) {
   const me = ++trip, still = () => me === trip; aimed = el; mark(); let to = spot(el);
   if (calm()) { scrollTo(0, to); return; }
   // a long way, or any way through the chip: straight to the place, so the zoom never plays at high speed
   const f = $('#top'), far = Math.abs(to - scrollY) / innerHeight, chip = !!f?.classList.contains('live') && far > .6 && Math.min(scrollY, to) < f.offsetTop + f.offsetHeight - innerHeight;
-  if (chip || far > 3.2) { const go = () => { if (still()) { scrollTo(0, spot(el)); settle(); } }; if (home) rush(to > scrollY, go); else cross(body, go); return; }
+  if (chip || far > 3.2) { const go = () => { if (still()) { scrollTo(0, spot(el)); settle(); } }; if (home && el.id === 'projects' && scrollY < innerHeight * .6 && flight?.awake) fly(el, still, go); else if (home) rush(to > scrollY, go); else cross(body, go); return; }
   const from = scrollY, ms = Math.min(1000, 480 + Math.abs(to - from) * .22); let t0 = 0;
   const step = now => { if (!still()) return; t0 ||= now; const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) ** 3; to = spot(el); scrollTo(0, from + (to - from) * (t < 1 ? e : 1)); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
@@ -92,7 +103,7 @@ function soon(go) {
   addEventListener('scroll', look, { passive: true }); look();
 }
 if (home) {
-  if (gl) import('./home.js?v=188').then(({ Flight }) => {
+  if (gl) import('./home.js?v=189').then(({ Flight }) => {
     const f = $('#top'); flight = new Flight(f); flight.onroom = d => { top.classList.toggle('dark', d); night(); }; bar(); mark();
     const start = () => flight.start().then(() => { try { sessionStorage.met = 1; } catch { /* private window */ } });
     if (scrollY < 9 && (!location.hash || location.hash === '#top')) start(); else requestAnimationFrame(() => requestAnimationFrame(() => soon(start)));
@@ -102,10 +113,10 @@ if (home) {
 }
 // ---- the page of a project: its 3D view, its demo and its charts
 let shut = null, m = null; const begin = () => { page.sides = () => sides(page); shut = m.open(page, gl); sides(page); spied = null; spy(); };
-if (page) import('./projects.js?v=188').then(p => { m = p; begin(); });
+if (page) import('./projects.js?v=189').then(p => { m = p; begin(); });
 bar(); spy(); mark();
 // ---- the About page: the line from Vietnam to Seattle, with a light that rests where today is
-const way = $('.way'); if (way) import('./way.js?v=188').then(({ Way }) => new Way(way, calm()));
+const way = $('.way'); if (way) import('./way.js?v=189').then(({ Way }) => new Way(way, calm()));
 // always the newest resume: a browser may keep an old copy of a file for some minutes, but not under a new address
 for (const el of $$('a[href^="files/An-Pham-Resume.pdf"]')) el.href = 'files/An-Pham-Resume.pdf?' + Math.floor(Date.now() / 6e4);
 
