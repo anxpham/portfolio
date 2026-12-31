@@ -9,6 +9,7 @@
 :root{--good:#16803c;--bad:#c22a18;
   color-scheme:only light;
   --bg:#ffffff;--ink:#171717;--soft:#555555;--line:#dededc;--wash:#f8f8f7;--accent:#9a3d06;--lit:#0b7a5c;--second:#454543;--grey:#b4b4b2;--room:#f2f2f1;
+  --matte-dark:#0a0a0add;--matte-light:#ffffffc9;
   --plate:#f2f2f1;--mint:#9a3d06;--pale:#1c1c1c;--mute:#5a5a5a;--plateline:#dcdcda;
   --side:max(20px,5vw);--wide:min(1390px,max(980px,min(77.3vw,100vw - 318px))); /* how wide the text gets: a little over three quarters of the window, with room on the left for the names of the stops */
   --title:"Times New Roman",Times,Tinos,serif} /* the big titles. Tinos has the same shapes, for phones that lack Times New Roman */
@@ -41,7 +42,7 @@ button,input,select{font:inherit;color:inherit}
 .top nav{display:flex;gap:28px}
 .top nav a{padding:11px 0}
 .top .cv,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 21px;border-radius:99px;text-decoration:none;font-weight:500;font-size:16px;cursor:pointer;border:1px solid var(--ink)}
-.top .cv{min-height:34px;padding:0 14px;font-size:14px;letter-spacing:-.01em;background:#0a0a0add;border-color:transparent;color:var(--bg)}
+.top .cv{min-height:34px;padding:0 14px;font-size:14px;letter-spacing:-.01em;background:var(--matte-dark);border-color:transparent;color:var(--bg)}
 .top.over:not(.solid) .cv{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .top .cv:hover,.btn.main:hover{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .top.over{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.top.over.dark{border-color:#2b2b2b}
@@ -51,7 +52,7 @@ button,input,select{font:inherit;color:inherit}
 .top.turn:not(.over){--glass:#fbfbfc}
 .top.turn{--mid:.19s}.top.over.turn{--mid:.235s}.top.turn.turn.turn.turn{transition:background-color .5s cubic-bezier(.45,.05,.55,.95),border-color .5s,color .07s var(--mid)}.top.turn.turn.turn :is(a,small){transition:color .07s linear var(--mid),background-color .07s linear var(--mid),border-color .07s linear var(--mid)}.top.turn:not(.over) :is(.name,nav a[aria-current]){color:var(--ink)}
 .top.over.dark{color:var(--pale)}.top.over.dark a:hover{color:var(--mint)}
-.top.over.dark .cv{background:#ffffffc9;color:#171717}.top.over.dark .cv:hover{background:var(--mint);border-color:var(--mint);color:#ffffff}
+.top.over.dark .cv{background:var(--matte-light);color:#171717}.top.over.dark .cv:hover{background:var(--mint);border-color:var(--mint);color:#ffffff}
 
 /* the opening flight through the chip */
 @property --dark{syntax:"<number>";inherits:false;initial-value:0}.flight{position:relative;background:var(--room)}
@@ -65,7 +66,8 @@ button,input,select{font:inherit;color:inherit}
 /* LinkedIn, Instagram and Facebook: 24 px to look at, 44 px to press. Each in its own color under the mouse */
 .soc{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px;color:var(--ink);transition:color .15s}.soc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 .li{--c:#0a66c2}.gh{--c:#1c24f5}.ig{--c:#d62976}.fb{--c:#1877f2}a.soc.soc:is(:hover,:focus-visible){color:var(--c)}.go .soc{margin-left:-2px}
-.btn.main{background:var(--ink);color:var(--bg)}
+.btn.main{background:var(--matte-dark);border-color:transparent;color:var(--bg)}
+.btn.ghost{background:var(--matte-light);border-color:var(--matte-dark)}
 .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
 .chapter{display:none}
 .chapter p{margin-top:18px;color:var(--soft)}.chapter .fine{font-size:15px}
@@ -110,7 +112,7 @@ button,input,select{font:inherit;color:inherit}
 .play button:hover{background:#212121;color:#ffffff}.play button.on{background:#484848;color:#ffffff}.play button:focus-visible{outline:2px solid #ffffff;outline-offset:-3px}
 .play{left:calc(max(20px,(100% - var(--wide))/2,var(--side)) + 190px);bottom:26px}.play .clear{position:relative;margin-left:9px}.play .clear::before{content:"";position:absolute;left:-6px;top:8px;bottom:8px;width:1px;background:#454545}
 @media(max-width:760px),(orientation:portrait),(hover:none){.fine .mouse{display:none}}
-.jump{left:max(20px,(100% - var(--wide))/2,var(--side));bottom:26px;min-height:48px;padding:0 24px;font-size:16px;font-weight:500;background:var(--ink);color:#ffffff;text-decoration:none}
+.jump{left:max(20px,(100% - var(--wide))/2,var(--side));bottom:26px;min-height:48px;padding:0 24px;font-size:16px;font-weight:500;background:var(--matte-dark);color:#ffffff;text-decoration:none}
 .play,.jump{visibility:hidden}.ready.dark .play,.ready.dark .jump{opacity:1;visibility:visible;transition-delay:0s}.ready.dark .play{opacity:var(--play,1);transform:translateY(calc((1 - var(--play,1))*14px))}.ready.dark .play.off{opacity:0;visibility:hidden;transition-delay:0s,.35s,0s,0s}.jump:hover{background:var(--mint)}
 /* on the way out the button has done its job, so it is gone before it would pass under the bar */.ready.dark.leaving .jump{opacity:0;visibility:hidden;transition-delay:0s,.35s,0s,0s}
 .live .stick .ruler{opacity:var(--dark);background:#0d0d0dd9;padding:5px 10px 9px;border-radius:2px}
@@ -119,9 +121,9 @@ button,input,select{font:inherit;color:inherit}
 .live.dark .chapter,.live.dark .chapter h2,.live.dark .chapter p{color:#f1f1ef}.live.dark .chapter .fine{color:#c9c9c6}.live.dark .ruler{color:#f1f1ef}.live.dark .ruler i{border-color:#f1f1ef}
 .live.dark .mark{background:#111111f2;color:#f1f1ef}.live.dark .mark::before,.live.dark .mark::after{background:#ffffff;box-shadow:0 0 9px 1px #0000008c}
 .live .explore{display:inline-block;margin-top:12px;padding:10px 0;color:#f1f1ef;font-size:17px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:#ffffff8c;transition:color .15s,text-decoration-color .15s}.live .explore:hover{color:#f08a48;text-decoration-color:currentColor}/* while the chip still loads, the room is light */.live:not(.ready):not(.dark) .explore{color:#171717;text-decoration-color:#17171766}
-.live .jump{background:#ffffff;color:#171717;font-weight:600}.live .jump:hover{background:var(--mint);color:#ffffff}
+.live .jump{background:var(--matte-light);color:#171717;font-weight:600}.live .jump:hover{background:var(--mint);color:#ffffff}
 .top.over.dark a:not(.cv){color:#f1f1ef}
-@media(prefers-reduced-transparency:reduce){.top .cv{background:var(--ink)}.top.over.dark .cv{background:#fff}.top.over:not(.solid) .cv{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){:root{--matte-dark:var(--ink);--matte-light:#fff}.top.over:not(.solid) .cv{-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* sections */
 .band{padding-block:clamp(52px,5.4vw,80px)}
