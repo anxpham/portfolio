@@ -29,7 +29,7 @@
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=201"></script>
+<script type="module" src="js/app.js?v=211"></script>
 <link rel="modulepreload" href="js/home.js?v=201">
 <link rel="modulepreload" href="js/chip.js?v=192">
 <link rel="modulepreload" href="js/viewer.js?v=192">
@@ -45,7 +45,26 @@
   <nav aria-label="Main"><a href="#projects">Projects</a><a class="opt" href="#experience">Experience</a><a class="opt" href="#skills">Skills</a><a class="opt" href="#education">Education</a><a href="about.html">About</a><a class="opt" href="#contact">Contact</a><i class="here" aria-hidden="true"></i></nav>
   <a class="cv" href="files/An-Pham-Resume.pdf" target="_blank" rel="noopener">Resume</a>
 </div></header>
-<script>/* coming to a section, like #projects: the line under its name is there from the start */if(/^#[a-z]+$/.test(location.hash)){const a=document.querySelector('.top nav a[href="'+location.hash+'"]'),i=document.querySelector(".here");if(a)i.style.cssText="transition:none;opacity:1;width:"+a.offsetWidth+"px;transform:translateX("+a.offsetLeft+"px)"}</script>
+<script>{
+// Position the underline before first paint. app.js slides it to the active tab.
+const line = document.querySelector('.here');
+const target = /^#[a-z]+$/.test(location.hash) && document.querySelector('.top nav a[href="'+location.hash+'"]') || document.querySelector('.top nav [aria-current]');
+let from;
+try {
+  const saved = sessionStorage.navSlide;
+  sessionStorage.removeItem('navSlide');
+  if (saved) from = JSON.parse(saved);
+} catch {}
+if (from && from.to === location.href && Date.now() - from.time < 15000 && performance.getEntriesByType('navigation')[0]?.type === 'navigate' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  line.dataset.slide = 'start';
+  line.style.transition = 'none';
+  line.style.width = (from.opacity ? from.width : 0) + 'px';
+  line.style.transform = 'translateX(' + (from.opacity ? from.x : 0) + 'px)';
+  line.style.opacity = from.opacity;
+} else if (target) {
+  line.style.cssText = 'transition:none;opacity:1;width:' + target.offsetWidth + 'px;transform:translateX(' + target.offsetLeft + 'px)';
+}
+}</script>
 
 <main id="main">
 <div id="home">

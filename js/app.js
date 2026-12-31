@@ -11,7 +11,15 @@ const gl = (() => { try { const c = document.createElement('canvas').getContext(
 // ---- the top bar: a line under the section on screen, and a glide to the one you click
 // near: the names that lead to a place on this page. fixed: on a project page the line stays under Projects. own: on the About page it starts under About, and goes to a section as you come to it
 const links = $$('.top nav a'), line = $('.here'), near = links.filter(a => a.getAttribute('href')[0] === '#'), about = $('.about'), own = about && $('.top nav [aria-current]'), fixed = page && $('.top nav [aria-current]'), after = (a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1, stops = [...home ? [$('#top')] : about ? [about] : [], ...near.map(a => $(a.hash)).sort(after)], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let trip = 0, marked;
+// Cross-page links keep normal browser navigation. The next header starts at the
+// current position, even if the underline is halfway through another slide.
+top.querySelector('nav').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a || a.getAttribute('href').startsWith('#') || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || calm()) return;
+  const r = line.getBoundingClientRect(), x = r.left - line.parentElement.getBoundingClientRect().left;
+  try { sessionStorage.navSlide = JSON.stringify({ to: a.href, time: Date.now(), x, width: r.width, opacity: +getComputedStyle(line).opacity }); } catch {}
+});
+let trip = 0, marked = line.dataset.slide;
 // aimed: the section just clicked, kept until the visitor scrolls. Also the one a link from another page leads to: in a tall window the page ends before Education reaches the top, and the bar would say Contact
 let aimed = (home || about) && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward' && stops.find(s => s && s.id && s.id !== 'top' && '#' + s.id === location.hash) || null;
 function mark() {
