@@ -44,7 +44,8 @@ button,input,select{font:inherit;color:inherit}
 .top .cv,.btn{transition-duration:.2s;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 21px;border-radius:99px;text-decoration:none;font-weight:500;font-size:16px;cursor:pointer;border:1px solid var(--ink)}
 .top .cv{min-height:34px;padding:0 14px;font-size:14px;letter-spacing:-.01em;background:var(--matte-dark);border-color:transparent;color:var(--bg)}
 .top.over:not(.solid) .cv{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.top .cv:hover,.btn.main:hover,.jump:hover{background:#101010;color:var(--bg)}
+.top .cv:hover,.btn.main:hover{background:#484848;color:var(--bg)}
+.top .cv:active,.btn.main:active,.jump:hover{background:#101010;color:var(--bg)}
 .top.over{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.top.over.dark{border-color:#2b2b2b}
 .top.over.solid{background:var(--glass);-webkit-backdrop-filter:var(--pane);backdrop-filter:var(--pane);border-color:var(--rim);transition-duration:.18s}
 .top.over.solid.dark{background:var(--night);border-color:#ffffff24}
