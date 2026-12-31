@@ -38,7 +38,7 @@ button,input,select{font:inherit;color:inherit}
 .top{position:fixed;inset:0 0 auto;z-index:50;background:var(--glass);-webkit-backdrop-filter:var(--pane);backdrop-filter:var(--pane);color:var(--ink);border-bottom:1px solid var(--rim);transition:background .35s,color .35s,border-color .35s}
 .top .wrap{display:flex;align-items:center;gap:6px 28px;height:var(--bar);width:min(var(--wide),100% - 2*var(--side))}
 .top a{text-decoration:none;font-size:14.5px;letter-spacing:-.014em}
-.top .name{font-weight:600;font-size:16px;letter-spacing:-.022em;margin-right:auto}
+.top .name{font-weight:600;font-size:18px;letter-spacing:-.022em;margin-right:auto}
 .top nav{display:flex;gap:28px}
 .top nav a{padding:11px 0}
 .top .cv,.btn{transition-duration:.2s;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 21px;border-radius:99px;text-decoration:none;font-weight:500;font-size:16px;cursor:pointer;border:1px solid var(--ink)}
@@ -539,7 +539,7 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
 }
 /* sizes on a computer: name 85, zoom 42, project 41, section 36, card 30, text 15.8 */
 @media(min-width:761px){
-  .top a{font-size:15px}.top .name{font-size:17px}.top .name small{font-size:13px}.top .cv{min-height:36px;padding:0 18px;font-size:14.5px}
+  .top a{font-size:15px}.top .name{font-size:19px}.top .name small{font-size:13px}.top .cv{min-height:36px;padding:0 18px;font-size:14.5px}
   body{font-size:15.8px}h2,.head h2,.end h2{font-size:clamp(27px,min(2.13vw,4.5svh),37px)}
   .btn{min-height:44px;padding:0 22px;font-size:15.5px}
   .live .chapter h2{font-size:clamp(28px,min(2.55vw,5.35svh),45px)}.live .chapter p{font-size:16px}.live .explore{font-size:16px}
@@ -662,6 +662,7 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
   .route li::before{left:5px;right:auto;top:12px;bottom:-12px;width:1.5px;height:auto}.route li:last-child::before{bottom:0;background:linear-gradient(#d2d2d0 60%,#d2d2d000)}.route i{left:2px;top:8px}
 }
 /* two buttons and two icons on one line of a phone. On the smallest ones the icons get their own line */@media(max-width:430px){.go{gap:6px}.go .btn{padding:0 11px;font-size:14px}.go .soc{margin-inline:-6px -10px}}@media(max-width:325px){.go::after{content:"";flex-basis:100%;order:1;margin-top:-6px}.go .soc{order:2;margin-inline:0}}/* a small phone has no room for the line under the name next to "About" */@media(max-width:385px){.play button{padding:0 9px}.jump{padding:0 11px}.top .name small{display:none}.top .wrap{gap:14px}.top nav{gap:16px}}
+@media(max-width:339px){.top .wrap{width:calc(100% - 32px)}.top .name{font-size:17px}}
 /* the top bar opens with the front page: its line runs from left to right, and the name and the links come down behind it, one after the other */
 @keyframes unroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes drop{from{opacity:0;transform:translateY(-9px)}}
 @media(prefers-reduced-motion:no-preference){.enter .top{animation:unroll .7s cubic-bezier(.22,.7,.25,1) backwards}.enter .top :is(.name,nav a,.cv){animation:drop .5s cubic-bezier(.22,.7,.25,1) var(--at,.06s) backwards}.enter .top nav a:nth-child(1){--at:.16s}.enter .top nav a:nth-child(2){--at:.21s}.enter .top nav a:nth-child(3){--at:.26s}.enter .top nav a:nth-child(4){--at:.31s}.enter .top nav a:nth-child(5){--at:.36s}.enter .top nav a:nth-child(6){--at:.41s}.enter .top .cv{--at:.47s}}
