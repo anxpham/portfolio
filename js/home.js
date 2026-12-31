@@ -20,8 +20,22 @@ export class Flight {
   constructor(root) {
     this.root = root; this.cv = root.querySelector('canvas'); this.parts = [...root.querySelectorAll('.story > *')]; this.marks = [...root.querySelectorAll('.mark')].map(el => ({ el, k: +el.dataset.k, at: el.dataset.at.split(',').map(Number) }));
     this.jump = root.querySelector('.jump'); this.cue = root.querySelector('.cue'); this.stick = root.querySelector('.stick'); this.k = this.goal = 0; this.sway = [0, 0]; this.swayTo = [0, 0]; this.playing = !calm(); this.clock = 0; this.waited = this.rested = 0;
+    // Keep the desktop camera and the project viewers independent of the phone's scroll settings.
+    this.touching = false;
+    this.phoneScreen = matchMedia('(pointer: coarse) and (hover: none) and (max-width: 760px), (pointer: coarse) and (hover: none) and (max-height: 520px)');
     root.classList.add('live'); this.measure();
-    addEventListener('resize', () => this.measure()); addEventListener('scroll', () => this.follow(), { passive: true });
+    // Keep one resolution through a drag, even when touch updates arrive far apart.
+    if (this.phone) {
+      const contact = e => { this.touching = e.touches.length > 0; };
+      for (const type of ['touchstart', 'touchend', 'touchcancel']) addEventListener(type, contact, { passive: true });
+      addEventListener('pagehide', () => { this.touching = false; });
+    }
+    addEventListener('resize', () => {
+      // Mobile browser chrome changes innerHeight mid-swipe. The sticky scene uses 100svh.
+      if (this.phone && this.phoneScreen.matches && this.sceneH === this.stick.clientHeight && this.sceneW === this.stick.clientWidth) return;
+      this.measure();
+    });
+    addEventListener('scroll', () => this.follow(), { passive: true });
     if (matchMedia('(hover: hover)').matches && !calm()) addEventListener('pointermove', e => { this.swayTo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
     this.cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') this.point(e); });
     this.panel = root.querySelector('.play'); this.panel.addEventListener('click', e => { const g = e.target.closest('button')?.dataset.g; if (!g || !this.life) return; this.chosen = this.playing = this.dirty = true; this.pick(g); this.clock = 0; });
@@ -53,7 +67,9 @@ export class Flight {
     await spread(v.bakeMap(2048, PHOTO), p => step?.(.55 + p * .45)); if (off()) return;
     v.drop(203, 579, 260); // the zoom only ever goes to the chosen cell
     this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) { await new Promise(requestAnimationFrame); if (off()) return; } // finish the first picture before showing it
-    this.asleep = false; this.dirty = true; this.root.classList.add('ready', 'met'); v.warm(203, 579, 200, 115); // get the blocks around the chosen cell ready before anyone scrolls there
+    this.asleep = false; this.dirty = true; this.root.classList.add('ready', 'met');
+    // Without idle callbacks warm() would build the entire queue in one timer on a phone.
+    if (!this.phone || window.requestIdleCallback) v.warm(203, 579, 200, 115);
   }
   shrink() { const e = this.edges; for (const c of [this.cv, e?.cv, e?.soft?.canvas, e?.wall?.canvas, e?.rays?.cv]) if (c) c.width = c.height = 1; if (e) { e.live = false; e.key = ''; } this.dirty = true; }
   wake() { if (!this.view || this.view.lost || this.asleep || this.cv.width > 1 || !this.cv.clientWidth) return; this.follow(); this.k = this.goal; this.update(0); this.view.render(); this.light(0); this.dirty = true; }
@@ -61,7 +77,11 @@ export class Flight {
   leave() { const v = this.view; if (!v || v.lost) return; this.shrink(); this.turnNo = (this.turnNo || 0) + 1; this.asleep = true; this.root.classList.remove('ready'); v.letGo(); }
   back() { if (this.asleep && this.view && !this.view.lost) this.paint(); }
   still() { this.root.classList.remove('live', 'ready'); this.root.classList.add('flat'); cancelAnimationFrame(this.raf); }
-  measure() { const vh = innerHeight; this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
+  measure() {
+    this.phone = this.phoneScreen.matches;
+    if (this.phone) this.sceneW = this.stick.clientWidth;
+    const vh = this.sceneH = this.phone ? this.stick.clientHeight || innerHeight : innerHeight;
+    this.low = matchMedia('(max-width: 760px), (orientation: portrait)').matches; this.top = this.root.offsetTop; this.story = this.root.querySelector('.story').offsetTop;
     // a chapter is "on" when its text sits in the middle of a wide screen, or near the bottom of a phone
     this.anchor = this.parts.map((el, i) => { if (!i) return 0; const b = el.firstElementChild, y = el.offsetTop + b.offsetTop - (b.offsetParent === el ? 0 : el.offsetTop); return this.low ? y + b.offsetHeight - vh + 82 : y + b.offsetHeight / 2 - vh / 2; });
     // where the camera is on the way down, as [scroll, k]. The first text covers two views, the chip and the board coming out of it.
@@ -71,11 +91,15 @@ export class Flight {
     const go = this.root.querySelector('.go').getBoundingClientRect(); this.heroEnd = go.bottom + scrollY - this.top; this.root.classList.toggle('scrolled', scrollY - this.top > vh * .45); /* someone who comes back to the projects never sees the first picture */ this.stand(); this.follow(); this.dirty = true; }
   follow() {
     const y = scrollY - this.top, a = this.anchor, p = this.path; let i = 0; while (i < p.length - 2 && y > p[i + 1][0]) i++;
-    const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap; this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < innerHeight ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / innerHeight)).toFixed(3); });
+    const vh = this.phone ? this.sceneH : innerHeight;
+    const t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0]))), k = p[i][1], next = p[i + 1][1]; const [gap, soft] = this.low ? [2, 14] : [14, 46], edge = this.jump.getBoundingClientRect().top - gap;
+    // Read the chapter bounds together before changing masks and opacity.
+    const bounds = this.phone && this.parts.map((el, n) => n && el.firstElementChild.getBoundingClientRect());
+    this.parts.forEach((el, n) => { if (n) { const b = el.firstElementChild, r = bounds ? bounds[n] : b.getBoundingClientRect(), cut = r.bottom > edge - soft + 2 && r.top < vh ? `linear-gradient(#000 ${edge - r.top - soft}px, #0000 ${edge - r.top}px)` : ''; b.style.maskImage = b.style.webkitMaskImage = cut; /* the text is gone before it reaches the button */ } if (n) el.style.opacity = (1 - smooth(this.low ? .10 : .26, this.low ? .34 : .46, Math.abs(y - a[n]) / vh)).toFixed(3); });
     // the hint comes in under the buttons as soon as you scroll, or after one second at the very top, rides up with them, then stays at its own height until the first text comes in. On a phone the chip passes there, so it leaves for a moment
-    const at = y / innerHeight, under = this.heroEnd - y + (this.low ? 12 : 34), here = innerHeight * (this.low ? .60 : .44), first = this.low && at < .5, seen = (a, b, c, d) => smooth(a, b, at) * (1 - smooth(c, d, at));
+    const at = y / vh, under = this.heroEnd - y + (this.low ? 12 : 34), here = vh * (this.low ? .60 : .44), first = this.low && at < .5, seen = (a, b, c, d) => smooth(a, b, at) * (1 - smooth(c, d, at));
     this.cue.style.top = (first ? under : this.low ? here : Math.max(here, under)).toFixed(1) + 'px'; this.cue.classList.toggle('first', first);
-    this.root.classList.toggle('scrolled', at > .45); this.at = at; const clear = this.low ? 1 : smooth(16, 16 + innerHeight * .1, this.parts[1].firstElementChild.getBoundingClientRect().top - this.cue.offsetTop - this.cue.offsetHeight); // gone before the text comes up to it
+    this.root.classList.toggle('scrolled', at > .45); this.at = at; const clear = this.low ? 1 : smooth(16, 16 + vh * .1, this.parts[1].firstElementChild.getBoundingClientRect().top - this.cue.offsetTop - this.cue.offsetHeight); // gone before the text comes up to it
     this.scrolled = clear * (this.low && !first ? seen(.60, .70, .84, .96) : this.low ? seen(.02, .07, .30, .38) : seen(.02, .07, .74, .86)); this.hint(); if (this.view?.VP) this.clear();
     this.goal = calm() ? (t < .5 ? k : next) : k + (next - k) * [() => smooth(.02, .96, t), () => smooth(.04, 1, t), () => smooth(.2, .86, t), () => Math.max(0, Math.min(1, (t - .14) / .76))][i]();
   }
@@ -150,21 +174,48 @@ export class Flight {
     const v = this.view, w = this.cv.clientWidth, h = this.cv.clientHeight;
     for (const m of this.marks) { const show = Math.abs(this.k - m.k) < .16 && this.root.classList.contains('ready'); m.el.classList.toggle('show', show); if (show) { const p = v.project(...m.at); m.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translateY(-50%)`; const text = this.low ? 0 : this.parts[m.k === 3 ? 2 : 3].querySelector('p').getBoundingClientRect().right, left = (m.el.dataset.side === 'left' && p[0] - 60 - m.el.offsetWidth > Math.max(130, text)) || p[0] > w - 170; m.el.classList.toggle('left', left); if (left) m.el.style.transform += ' translateX(-100%)'; if (p[1] < 0 || p[1] > h) m.el.classList.remove('show'); } }
   }
+  // Use the existing overview texture farther into a swipe. Restore the original
+  // pixel ratio and detail thresholds together, even if the Life board is running.
+  swipeDetail(active) {
+    if (!!active === !!this.savedDetail) return;
+    const v = this.view, o = v.o;
+    if (active) {
+      this.savedDetail = { dpr: v.dpr, mapFrom: o.mapFrom, gatesFrom: o.gatesFrom, plainFrom: o.plainFrom };
+      v.dpr = Math.min(1, v.dpr);
+      o.mapFrom = 100; o.gatesFrom = 72; o.plainFrom = 54;
+    } else {
+      const { dpr, ...options } = this.savedDetail;
+      v.dpr = dpr; Object.assign(o, options); this.savedDetail = null;
+    }
+    this.dirty = true;
+  }
   loop() {
-    let last = performance.now(), slow = 0, moved = 0, low = 0; const full = this.view.dpr, beat = pace();
+    let last = performance.now(), slow = 0, moved = 0, low = 0, swipeUntil = 0; const full = this.view.dpr, beat = pace();
     const tick = now => {
       this.raf = requestAnimationFrame(tick); const each = beat(now); if (!this.seen || document.hidden || this.paused || this.asleep) { last = now; return; }
       // 30 pictures a second are plenty while only the game plays, and about 70 while the view only leans with the mouse. A scroll gets all a normal screen can show, see pace
       const zooms = Math.abs(this.goal - this.k) > .0008, leans = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002, calmly = !zooms && !leans && !this.dirty; if (now - last < (calmly ? 30 : zooms ? each : 12)) return;
       const gone = Math.min(.3, (now - last) / 1000), dt = Math.min(.05, gone); last = now;
-      const gap = this.goal - this.k; this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7); this.rest(gone);
+      const gap = this.goal - this.k;
+      if (this.phone) {
+        const instant = calm();
+        // Follow a finger with a short time-based ease, including after a missed frame.
+        this.k += !zooms || instant ? gap : gap * (1 - Math.exp(-gone * 24));
+        if (zooms && !instant) swipeUntil = now + 180;
+        this.swipeDetail(!instant && (now < swipeUntil || (this.touching && !!this.savedDetail)));
+      } else {
+        if (this.savedDetail) this.swipeDetail(false);
+        this.k += Math.abs(gap) < .0008 || calm() ? gap : gap * Math.min(1, dt * 7);
+      }
+      this.rest(gone);
       const shows = this.k < 2.92; if (this.playing && this.plays) { // closer in, no light of the game is in the picture any more, so nothing has to be drawn again
         this.clock += gone; if (this.clock > .12) { this.clock = 0; const was = this.life.now; this.life.step(); this.idle = this.life.now.some((v, i) => v !== was[i]) ? 0 : (this.idle || 0) + 1; if (!this.chosen && (this.life.gen > 520 || this.idle > 14)) this.begin(); } } // nothing moves any more: on to the next one
       const moving = shows && this.life.settle(dt), sway = Math.hypot(this.swayTo[0] - this.sway[0], this.swayTo[1] - this.sway[1]) > .002;
-      if (!(gap || moving || sway || this.dirty)) { if (this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
+      if (!(gap || moving || sway || this.dirty)) { if (!this.phone && this.view.dpr < full && now - moved > 250) { low = this.view.dpr; this.view.dpr = full; this.view.render(); } this.light(dt); this.view.tidy(); return; }
       moved = now; if (low) { this.view.dpr = low; low = 0; } this.dirty = false;
       // the light comes after the chip, so both have the same camera
       this.update(dt); const wait = this.view.render(); this.light(dt); if (wait) this.dirty = true; this.label(); this.clear(); scaleBar(this.ruler ??= this.root.querySelector('.ruler'), this.view);
+      if (this.phone) return; // swipeDetail manages resolution during touch scrolling
       if (!wait && !calmly) slow = slow * .92 + (dt > .034 ? .08 : 0); if (slow > .6 && this.view.dpr > .9) { this.view.dpr *= .82; slow = 0; }
     }; this.raf = requestAnimationFrame(tick);
   }
