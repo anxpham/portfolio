@@ -382,9 +382,9 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .top.over.dark .name small{color:#b9b9b6}
 .top .name:hover{color:var(--ink)}
 @media(hover:hover){
-  .top .name{position:relative;isolation:isolate;transition:color .2s ease-out,text-shadow .2s ease-out}
-  .top .name small{text-shadow:none}
-  .top .name:hover{color:#444c58;text-shadow:0 0 5px #fff,0 0 10px #ffffffaa}
+  .top .name{position:relative;isolation:isolate;transition:color .2s ease-out,text-shadow .2s ease-out,-webkit-text-stroke-width .2s ease-out}
+  .top .name small{text-shadow:none;-webkit-text-stroke-width:0}
+  .top:not(.over.dark) .name:hover{color:#000;-webkit-text-stroke-width:.35px}
   .top.over.dark .name:hover{color:#fff;text-shadow:0 0 5px #ffffff66,0 0 12px #dce9ff55}
   .top .name::before{
     content:"";position:absolute;inset:3px -6px;z-index:-1;pointer-events:none;
