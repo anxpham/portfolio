@@ -28,16 +28,6 @@ export function makeView(canvas, layout, over = {}) {
 // Fast screens show 144 to 240 pictures a second. 70 to 90 look just as smooth, for half the work or less, so there every second or third one is drawn. Up to
 // 120 a screen gets every picture. Call it with the time of each frame; it gives back how long to wait since the last drawing, in ms
 export const pace = () => { let beat = 16.7, was = 0; return now => { const d = now - was; was = now; if (d > 2 && d < 40) beat += (Math.min(d, 17) - beat) * .06; return (Math.max(1, Math.round(11.5 / beat)) - .5) * beat; }; };
-// Is this wheel event from a touchpad? A mouse wheel turns in notches of 120, or of 4.000244 pixels on a Mac. Fingers move in small steps and in any direction.
-// Decided at the start of every swipe, and remembered for the next visit, so the text under the chip fits from the beginning
-let pad = (() => { try { const p = localStorage.getItem('touchpad'); if (p) return p === '1'; } catch { /* no storage: guess */ } return /Mac/.test(navigator.platform) && !navigator.maxTouchPoints; })(), padAt = 0;
-function fingers(e) {
-  const now = performance.now(), fresh = now - padAt > 180, x = Math.abs(e.deltaX), y = Math.abs(e.deltaY), was = pad; padAt = now;
-  if (e.deltaMode) pad = false; else if (x && y) pad = true; else if (e.ctrlKey) { if (y && y < 45) pad = true; else if (y) pad = false; } // a pinch arrives as small turns of the wheel with ctrl held down
-  else if (fresh) { const n = Math.abs(e.wheelDeltaY || e.wheelDeltaX || 0), d = x + y, m = d / 4.000244140625; pad = !(n >= 120 && n % 120 === 0 || d % 1 && Math.abs(m - Math.round(m)) < 1e-3); }
-  if (pad !== was) try { localStorage.setItem('touchpad', pad ? '1' : '0'); } catch { /* fine without */ }
-  return { fresh, changed: pad !== was };
-}
 // Run a long job a few milliseconds at a time so the page stays smooth.
 export const spread = (gen, onStep) => new Promise(res => { const go = () => { const t = performance.now(); let s; do { s = gen.next(); if (s.done) return res(s.value); } while (performance.now() - t < 9); onStep?.(s.value); requestAnimationFrame(go); }; go(); });
 
@@ -133,8 +123,8 @@ export class Explorer {
     this.say(this.photo); this.root.classList.remove('used'); if (this.view && this.o.photo) this.grid(this.strapped(this.o.spots[this.at].lift));
   }
   say(lit) {
-    const touch = matchMedia('(hover: none)').matches; this.lit = lit; this.root.classList.toggle('lit', lit);
-    this.root.querySelector('.hint').textContent = lit ? (this.o.from || 'Drawn from the layout, not a real photo') + (touch ? '' : '. Drag to turn, move the mouse to move the light') : touch ? `Swipe sideways to ${this.top ? 'move' : 'turn'}, pinch to zoom` : this.top ? `Drag to move, ${pad ? 'pinch' : 'scroll'} to zoom` : pad ? 'Drag to turn, pinch to zoom, then two fingers to move' : 'Drag to turn, right or wheel button to move, scroll to zoom';
+    const touch = matchMedia('(hover: none)').matches; this.root.classList.toggle('lit', lit);
+    this.root.querySelector('.hint').textContent = lit ? (this.o.from || 'Drawn from the layout, not a real photo') + (touch ? '' : '. Drag to turn, move the mouse to move the light') : touch ? `Swipe sideways to ${this.top ? 'move' : 'turn'}, pinch to zoom` : this.top ? 'Drag to move, scroll to zoom' : 'Drag to turn, right or wheel button to move, scroll to zoom';
   }
   // between 3D and the top view the place and the zoom stay, unless the part still sits in its own pose: then it is centred again
   look(top) {
@@ -257,8 +247,8 @@ export class Explorer {
     // the wheel zooms as soon as the mouse is over the chip. Two things keep the page easy to scroll: a scroll that began on the page
     // goes on when the chip slides under the mouse, and with the whole part in view, zooming out further scrolls the page until you click
     this.rolled = () => { this.pageAt = performance.now(); }; addEventListener('scroll', this.rolled, { passive: true });
-    // On a touchpad, pinching zooms. Two fingers scroll the page while the whole chip is in view, or turn the chip when they go sideways. Zoomed in, they move
-    // the chip, and once it reaches its edge the page scrolls on. What a swipe does is decided when it starts, so it never changes halfway
+    // Keep sideways swipes for turning or panning. A vertical wheel or swipe always uses the zoom controls.
+    let wheelAt = -Infinity, sideways = false;
     const swipe = (e, fresh) => {
       const v = this.view, c = v.cam, now = performance.now(), full = !!document.fullscreenElement || this.root.classList.contains('wide'), dx = e.deltaX, dy = e.deltaY;
       if (fresh || !this.swiped) { this.swiped = { as: '', x: 0, y: 0, n: 0, far: 0, went: 0 }; } const s = this.swiped; s.x += dx; s.y += dy; s.n++;
@@ -281,11 +271,22 @@ export class Explorer {
     cv.addEventListener('gesturechange', e => { if (!own(e)) return; const k = grew / e.scale; grew = e.scale; this.zoomTo(at(e), k, .04); });
     cv.addEventListener('gestureend', e => e.preventDefault());
     cv.addEventListener('wheel', e => {
-      if (!this.view) return; const f = fingers(e); if (f.changed) this.say(this.lit); if (pad && !e.ctrlKey && !e.metaKey) { swipe(e, f.fresh); return; } if (pad) { this.swiped = null; this.mine = true; }
-      const now = performance.now(), sure = this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement;
+      if (!this.view) return;
+      const now = performance.now(), fresh = now - wheelAt > 180;
+      wheelAt = now;
+      // Lock the direction for this gesture so a little drift cannot switch between turning and zooming.
+      if (e.ctrlKey || e.metaKey) sideways = false;
+      else if (fresh) sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.4;
+      if (sideways) { swipe(e, fresh); return; }
+      if (!e.deltaY) return;
+      const sure = this.awake || e.ctrlKey || e.metaKey || document.fullscreenElement;
       if (!sure && !this.over && now - (this.pageAt || -1e9) < 400) return;
       if (!sure && e.deltaY > 0 && (this.path?.to.width ?? this.zoom?.to ?? this.view.cam.width) > this.pose(this.part ? this.at : Math.max(0, this.whole())).width * (this.over ? 1.3 : .97)) { if (now - (this.zoomedAt || -1e9) < 500) { this.zoomedAt = now; e.preventDefault(); } return; }
-      this.zoomedAt = now; this.root.classList.add('used'); e.preventDefault(); stop(); const p = at(e), d = e.deltaY * (e.deltaMode ? 16 : 1), pinch = pad && e.ctrlKey; this.zoomTo(p, Math.exp(Math.max(-.5, Math.min(.5, d * (pinch ? .0105 : pad ? .004 : .0018)))), pinch ? .04 : pad || Math.abs(d) < 40 ? .05 : .10); }, { passive: false });
+      this.zoomedAt = now; this.root.classList.add('used'); e.preventDefault(); stop();
+      const d = e.deltaY * (e.deltaMode ? 16 : 1), pinch = e.ctrlKey && !e.deltaMode && Math.abs(d) < 45;
+      if (pinch) this.mine = true;
+      this.zoomTo(at(e), Math.exp(Math.max(-.5, Math.min(.5, d * (pinch ? .0105 : .0018)))), pinch ? .04 : Math.abs(d) < 40 ? .05 : .10);
+    }, { passive: false });
     cv.addEventListener('dblclick', e => { if (!this.view) return; const p = at(e), g = this.view.ground(p[0], p[1], 0); if (g) this.fly({ ...this.view.cam, x: g[0], y: g[1], width: this.clampW(this.view.cam.width * .35) }); });
     cv.addEventListener('keydown', e => { const v = this.view; if (!v) return; const s = v.cam.width * .08, t = this.top, k = { ArrowLeft: () => { if (t) this.pan(s, 0); else v.cam.az += 6; }, ArrowRight: () => { if (t) this.pan(-s, 0); else v.cam.az -= 6; }, ArrowUp: () => { if (t) this.pan(0, s); else v.cam.el = Math.min(89.9, v.cam.el + 5); }, ArrowDown: () => { if (t) this.pan(0, -s); else v.cam.el = Math.max(8, v.cam.el - 5); }, '+': () => this.nudge(.7), '=': () => this.nudge(.7), '-': () => this.nudge(1.4) }[e.key]; if (k) { e.preventDefault(); stop(); k(); this.draw(); } });
   }
