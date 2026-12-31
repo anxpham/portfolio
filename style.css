@@ -41,19 +41,8 @@ button,input,select{font:inherit;color:inherit}
 .top nav{display:flex;gap:28px}
 .top nav a{padding:11px 0}
 .top .cv,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 21px;border-radius:99px;text-decoration:none;font-weight:500;font-size:16px;cursor:pointer;border:1px solid var(--ink)}
-/* Frosted Resume pill. The header already blurs the scene once it becomes solid. */
-.top .cv{
-  min-height:34px;padding:0 14px;font-size:14px;letter-spacing:-.01em;
-  color:#181a21;border-color:#28345226;
-  background:linear-gradient(165deg,#ffffffdb,#ffffff40 52%,#b5c0d52e 80%,#ffffff91) #dae0eb99;
-  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #ffffffbd,0 2px 6px #19243c17;
-  transition:background-color .2s,border-color .2s,color .2s,scale .15s;
-}
-.top.over:not(.solid) .cv{-webkit-backdrop-filter:blur(12px) saturate(155%);backdrop-filter:blur(12px) saturate(155%)}
-.top .cv:hover{background-color:#c7d2e6d9;border-color:#28345240}
-.top .cv:active{scale:.96}
-.top .cv:focus-visible{outline-color:currentColor}
-.btn.main:hover{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.top .cv{min-height:34px;padding:0 14px;font-size:14px;letter-spacing:-.01em;background:linear-gradient(#ffffff20,transparent 52%) var(--ink);color:var(--bg);box-shadow:inset 0 1px 0 #ffffff30}
+.top .cv:hover,.btn.main:hover{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .top.over{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.top.over.dark{border-color:#2b2b2b}
 .top.over.solid{background:var(--glass);-webkit-backdrop-filter:var(--pane);backdrop-filter:var(--pane);border-color:var(--rim);transition-duration:.18s}
 .top.over.solid.dark{background:var(--night);border-color:#ffffff24}
@@ -61,13 +50,7 @@ button,input,select{font:inherit;color:inherit}
 .top.turn:not(.over){--glass:#fbfbfc}
 .top.turn{--mid:.19s}.top.over.turn{--mid:.235s}.top.turn.turn.turn.turn{transition:background-color .5s cubic-bezier(.45,.05,.55,.95),border-color .5s,color .07s var(--mid)}.top.turn.turn.turn :is(a,small){transition:color .07s linear var(--mid),background-color .07s linear var(--mid),border-color .07s linear var(--mid)}.top.turn:not(.over) :is(.name,nav a[aria-current]){color:var(--ink)}
 .top.over.dark{color:var(--pale)}.top.over.dark a:hover{color:var(--mint)}
-.top.over.dark .cv{
-  color:#fff;border-color:#ffffff59;
-  background:linear-gradient(165deg,#ffffff4d,#ffffff1c 48%,#ffffff0f 75%,#ffffff36) #12141c70;
-  box-shadow:inset 0 1px 1px #ffffff70,inset 0 -1px 2px #ffffff29,0 2px 6px #0003;
-  text-shadow:0 1px 2px #0005;
-}
-.top.over.dark .cv:hover{color:#fff;background-color:#52566280;border-color:#ffffff8c}
+.top.over.dark .cv{background:var(--pale);border-color:var(--pale);color:#ffffff}.top.over.dark .cv:hover{background:var(--mint);border-color:var(--mint);color:#ffffff}
 
 /* the opening flight through the chip */
 @property --dark{syntax:"<number>";inherits:false;initial-value:0}.flight{position:relative;background:var(--room)}
@@ -136,7 +119,7 @@ button,input,select{font:inherit;color:inherit}
 .live.dark .mark{background:#111111f2;color:#f1f1ef}.live.dark .mark::before,.live.dark .mark::after{background:#ffffff;box-shadow:0 0 9px 1px #0000008c}
 .live .explore{display:inline-block;margin-top:12px;padding:10px 0;color:#f1f1ef;font-size:17px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:#ffffff8c;transition:color .15s,text-decoration-color .15s}.live .explore:hover{color:#f08a48;text-decoration-color:currentColor}/* while the chip still loads, the room is light */.live:not(.ready):not(.dark) .explore{color:#171717;text-decoration-color:#17171766}
 .live .jump{background:#ffffff;color:#171717;font-weight:600}.live .jump:hover{background:var(--mint);color:#ffffff}
-.top.over.dark a:not(.cv){color:#f1f1ef}
+.top.over.dark a:not(.cv){color:#f1f1ef}.top.over.dark .cv{background:linear-gradient(#fff,transparent 55%) #fffffff0;color:#171717;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 2px #0000000a}
 
 /* sections */
 .band{padding-block:clamp(52px,5.4vw,80px)}
