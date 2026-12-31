@@ -383,12 +383,17 @@ section[tabindex]:focus,footer[tabindex]:focus{outline:none}
 .top .name:hover{color:var(--ink)}
 @media(hover:hover){
   .top .name{position:relative;isolation:isolate}
-  .top .name::before{content:"";position:absolute;inset:-4px -9px;z-index:-1;pointer-events:none;border-radius:10px;background:#17171b10;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .2s ease-out}
-  .top.over.dark .name::before{background:#ffffff1c}
+  .top .name::before{
+    content:"";position:absolute;inset:3px -6px;z-index:-1;pointer-events:none;
+    background:#17171b12;border-radius:99px;filter:blur(8px);
+    opacity:0;transition:opacity .2s ease-out
+  }
+  .top.over.dark .name::before{background:#ffffff20}
   .top .name:hover::before{opacity:1}
   @media(prefers-reduced-transparency:reduce){
-    .top .name::before{background:#ececee;-webkit-backdrop-filter:none;backdrop-filter:none}
-    .top.over.dark .name::before{background:#29292b}
+    .top .name::before{display:none}
+    .top .name:hover{color:#555}
+    .top.over.dark .name:hover{color:#ccc}
   }
 }
 @media(max-width:920px){.top .name small span{display:none}}@media(max-width:760px){.top .name small{font-size:12.5px;margin-top:2px}}
