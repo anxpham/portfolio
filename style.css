@@ -661,6 +661,8 @@ main .band:last-child{padding-bottom:clamp(45.5px,4.725vw,70px)}
 @media(min-width:1001px){main .band:last-child{padding-bottom:clamp(28px,min(2.8vw,5.075svh),45.5px)}}
 .end .touch ul a.mail{margin:0;padding:0}
 @media(max-width:600px){
+  .end .foot br.slim{display:none}
+  .end .foot p:last-child{width:100%;font-size:clamp(12px,3.65vw,13.5px);text-wrap:balance}
   .end .touch ul>li:first-child{flex-basis:100%;display:flex;justify-content:center}
   .end .touch ul a.mail{min-height:44px}
 }
