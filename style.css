@@ -46,7 +46,7 @@ button,input,select{font:inherit;color:inherit}
 .top.over:not(.solid) .cv{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .top .cv:hover,.btn.main:hover{background:#484848;color:var(--bg)}
 .top .cv:active,.btn.main:active,.jump:hover{background:#101010;color:var(--bg)}
-.top:not(.over.dark) .cv:active,.btn.main:active{transition-duration:50ms}
+.top .cv:active,.btn:active{transition-duration:50ms}
 .top.over{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.top.over.dark{border-color:#2b2b2b}
 .top.over.solid{background:var(--glass);-webkit-backdrop-filter:var(--pane);backdrop-filter:var(--pane);border-color:var(--rim);transition-duration:.18s}
 .top.over.solid.dark{background:var(--night);border-color:#ffffff24}
@@ -124,6 +124,8 @@ button,input,select{font:inherit;color:inherit}
 .live.dark .mark{background:#111111f2;color:#f1f1ef}.live.dark .mark::before,.live.dark .mark::after{background:#ffffff;box-shadow:0 0 9px 1px #0000008c}
 .live .explore{display:inline-block;margin-top:12px;padding:10px 0;color:#f1f1ef;font-size:17px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:#ffffff8c;transition:color .15s,text-decoration-color .15s}.live .explore:hover{color:#f08a48;text-decoration-color:currentColor}/* while the chip still loads, the room is light */.live:not(.ready):not(.dark) .explore{color:#171717;text-decoration-color:#17171766}
 .live .jump{background:var(--matte-light);color:#171717;font-weight:600}
+.top.over.dark .cv:active,.btn.ghost:active,.live .jump:active{background:#bdbdbd;color:var(--ink)}
+.live .jump:active{transition-duration:.35s,0s,.05s,.05s}
 .top.over.dark a:not(.cv){color:#f1f1ef}
 @media(prefers-reduced-transparency:reduce){:root{--matte-dark:var(--ink);--matte-light:#fff;--matte-light-hover:#fff}.top.over:not(.solid) .cv{-webkit-backdrop-filter:none;backdrop-filter:none}}
 
