@@ -587,10 +587,11 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 .card.riscv{scroll-margin-top:42px}
 /* on a touchpad, swiping past the end of a wide diagram stays there, and never goes back to the page before */
 .scroll,.rtl,.local .wrap,.viewer .spots{overscroll-behavior-x:contain}
-/* the end of the page: what I am open to on the left, how to reach me on the right */
+/* Center the contact links below the message. */
 .end .wrap h2{font-family:inherit;font-size:16px;font-weight:500;letter-spacing:0;color:var(--soft)}
 .end .open{margin:10px 0 0;max-width:21em;font-family:var(--title);font-size:clamp(26px,min(2.13vw,4.5svh),37px);line-height:1.22;letter-spacing:-.018em;text-wrap:balance}
-@media(min-width:861px){.end .touch{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}.end .touch>div:last-child{flex:none}.end .touch .mail{margin-top:0}}
+.end .touch{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.end .touch ul{justify-content:center;margin:0}
 /* the realistic look has the sheen of the silicon it shows: pale while it waits, deep when it is chosen */
 .viewer .look [data-v=photo]{border-color:#b3b0bf;background:linear-gradient(100deg,#e3dff0,#d6e3ef 30%,#d3eae2 58%,#ecebcf 82%,#f0dfd2);color:#171717;font-weight:500}
 .viewer .look [data-v=photo]:hover{border-color:#6f6a86;color:#171717;background:linear-gradient(100deg,#d3cbea,#c2d8ec 30%,#bde3d6 58%,#e5e3b6 82%,#eccdb9)}
@@ -644,11 +645,11 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 #pipelined-cpu-design .dia .w{stroke:#8b8b88}#pipelined-cpu-design .dia :is(.a,.dot){fill:#757572}#pipelined-cpu-design .dia .w.fwd{stroke:var(--accent)}#pipelined-cpu-design .dia :is(.a,.dot).fwd{fill:var(--accent)}#pipelined-cpu-design .dia .w.br{stroke:#1c1c1c;stroke-width:2.3}#pipelined-cpu-design .dia :is(.a,.l,.sig).br{fill:#1c1c1c}
 #pipelined-cpu .dia figcaption :is(.sF,.sD,.sE,.sM,.sW)::before{background:var(--f);border-color:var(--s)}#pipelined-cpu .dia figcaption .own::before{width:34px;border-color:#a8a8a6;background:linear-gradient(90deg,#dcebf9 25%,#d9f0e6 0 50%,#fbebb3 0 75%,#e9dff7 0)}#pipelined-cpu .dia figcaption .br::before{background:#1c1c1c;border-color:#1c1c1c}#pipelined-cpu .dia figcaption .off::before{background:#f4f4f3;border:1px dashed #8a8a88}
 #pipelined-cpu .bar i{background:#8f959c}#pipelined-cpu .bar.c i{background:#3f444a}#pipelined-cpu .bar:is(.sF,.sD,.sE,.sW) i{background:var(--s)}#pipelined-cpu .bar.sE i{background:#d9a21b}#pipelined-cpu .steps li::before{background:var(--ink)}#pipelined-cpu .list .at{background:#efefed}
-/* contact: small and quiet. On a computer the sentence has two even lines: the address stands on the first, the icons on the second */
+/* Contact typography and spacing */
 .end .wrap h2{font-size:15px;line-height:24px}.end .open{margin-top:6px;max-width:none;font-size:22px;line-height:1.3;letter-spacing:-.012em}.end .mail,.end .touch .mail{font-size:17px;line-height:24px;letter-spacing:-.01em}.end ul{font-size:15px}.end .soc svg{width:21px;height:21px}.end .foot{font-size:13.5px}
-@media(min-width:861px){.end .touch{align-items:flex-end}.end .touch .mail{width:max-content;height:37px}.end .touch ul{margin:-3.5px 0}.end .open{max-width:23em;font-size:clamp(24px,2.6vw,28px);line-height:37px;margin-top:4px}.end .foot{margin-top:clamp(24px,2vw,34px)}}
+@media(min-width:861px){.end .touch .mail{width:max-content;height:37px}.end .touch ul{margin:-3.5px 0}.end .open{max-width:23em;font-size:clamp(24px,2.6vw,28px);line-height:37px;margin-top:4px}.end .foot{margin-top:clamp(24px,2vw,34px)}}
 @media(max-width:860px){.end br.wide{display:none}}
-/* the closing lines stand in the middle; on a phone they stay on the left like everything else */.end .foot{flex-direction:column;gap:4px}@media(min-width:561px){.end br.slim{display:none}}@media(min-width:861px){.end .foot{align-items:center;text-align:center;padding-top:22px}.end .wrap{padding-bottom:34px}}
+.end .foot{flex-direction:column;align-items:center;text-align:center;gap:4px}@media(min-width:561px){.end br.slim{display:none}}@media(min-width:861px){.end .foot{padding-top:22px}.end .wrap{padding-bottom:34px}}
 /* a small drawing before the address and the resume, and no lines under them */
 .ico{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.go .ico{margin-right:8px}
 .end .mail,.end .touch .mail,.end ul a.doc:not(.soc){display:flex;align-items:center;gap:9px;width:max-content;text-decoration:none}.end ul a.doc:not(.soc){gap:7px}.end .doc .ico{width:19px;height:19px}
