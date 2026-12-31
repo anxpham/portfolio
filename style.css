@@ -154,7 +154,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* closing */
 .end{background:var(--bg);color:var(--ink)}
-.end .wrap{padding-block:clamp(56px,7vw,105px) 36px}
+.end .wrap{padding-block:clamp(70px,8.75vw,131.25px) 36px}
 .end h2{font-size:clamp(34px,3.6vw,50px)}
 .end a{color:inherit}.end a:hover{color:var(--accent)}
 .end .mail{display:inline-block;margin-top:20px;font-size:clamp(19px,1.7vw,24px);letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -530,7 +530,7 @@ div.team{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(32px,5
   .work{gap:clamp(14px,1.35vw,22px)}.job{padding:clamp(14px,1.2vw,20px);gap:clamp(14px,1.3vw,20px)}.job:not(.first,.wide) img{aspect-ratio:2.2/1}.job.first img,.job.wide img{aspect-ratio:1.8/1}.job.first img[src*="block."]{object-fit:contain}.job .nums{padding-top:13px;margin-top:13px}.job .open{padding-top:13px}.job .uses{margin-top:9px}
   .rows>div{padding:15px 0}.ed>div{padding:11px 0}.ed dd{font-size:15.5px}.certs li{padding-block:15px}
   .part{padding-block:clamp(28px,2.3vw,38px)}.sh{margin-bottom:clamp(14px,1.4vw,20px)}.specs dl div{padding:10px 0}.next{padding-block:clamp(24px,2.3vw,34px)}
-  .end .wrap{padding-block:clamp(28px,2.8vw,44.8px) 26px}.end .mail{margin-top:14px;font-size:clamp(18px,1.3vw,21px)}.end ul{margin-top:8px}.end .foot{margin-top:clamp(26px,2.6vw,40px);padding-top:16px;font-size:14px}
+  .end .wrap{padding-block:clamp(35px,3.5vw,56px) 26px}.end .mail{margin-top:14px;font-size:clamp(18px,1.3vw,21px)}.end ul{margin-top:8px}.end .foot{margin-top:clamp(26px,2.6vw,40px);padding-top:16px;font-size:14px}
   .card .viewer .stage{height:clamp(360px,100svh - 172px - var(--tools,120px),720px)}
 }
 @media(min-width:1001px) and (max-width:1659px){.rows>div,.ed>div{grid-template-columns:180px minmax(0,1fr);column-gap:22px}.rows .when{font-size:14.4px;white-space:nowrap}.ed dd{font-size:14.2px;letter-spacing:-.008em}}
@@ -646,17 +646,17 @@ html.pcbar::-webkit-scrollbar-thumb{--grip:inherit;min-height:44px;background:va
 #pipelined-cpu .dia figcaption :is(.sF,.sD,.sE,.sM,.sW)::before{background:var(--f);border-color:var(--s)}#pipelined-cpu .dia figcaption .own::before{width:34px;border-color:#a8a8a6;background:linear-gradient(90deg,#dcebf9 25%,#d9f0e6 0 50%,#fbebb3 0 75%,#e9dff7 0)}#pipelined-cpu .dia figcaption .br::before{background:#1c1c1c;border-color:#1c1c1c}#pipelined-cpu .dia figcaption .off::before{background:#f4f4f3;border:1px dashed #8a8a88}
 #pipelined-cpu .bar i{background:#8f959c}#pipelined-cpu .bar.c i{background:#3f444a}#pipelined-cpu .bar:is(.sF,.sD,.sE,.sW) i{background:var(--s)}#pipelined-cpu .bar.sE i{background:#d9a21b}#pipelined-cpu .steps li::before{background:var(--ink)}#pipelined-cpu .list .at{background:#efefed}
 /* Contact typography and spacing */
-.end .wrap h2{font-size:15px;line-height:24px}.end .open{margin-top:6px;max-width:none;font-size:20px;line-height:1.3;letter-spacing:-.012em}.end .mail,.end .touch .mail{font-size:17px;line-height:24px;letter-spacing:-.01em}.end ul{font-size:15px}.end .soc svg{width:21px;height:21px}.end .foot{font-size:13.5px}
-@media(min-width:861px){.end .touch .mail{width:max-content;height:37px}.end .touch ul{margin:-3.5px 0}.end .open{font-size:clamp(20px,2.15vw,24px);line-height:1.35;margin-top:4px}.end .foot{margin-top:clamp(24px,2vw,34px)}}
+.end .wrap h2{font-size:15px;line-height:24px}.end .open{max-width:none;font-size:20px;line-height:1.3;letter-spacing:-.012em}.end .mail,.end .touch .mail{font-size:17px;line-height:24px;letter-spacing:-.01em}.end ul{font-size:15px}.end .soc svg{width:21px;height:21px}.end .foot{font-size:13.5px}
+@media(min-width:861px){.end .touch .mail{width:max-content;height:37px}.end .touch ul{margin:-3.5px 0}.end .open{font-size:clamp(20px,2.15vw,24px);line-height:1.35}.end .foot{margin-top:clamp(24px,2vw,34px)}}
 @media(max-width:860px){.end br.wide{display:none}}
 .end .foot{flex-direction:column;align-items:center;text-align:center;gap:4px}@media(min-width:561px){.end br.slim{display:none}}@media(min-width:861px){.end .foot{padding-top:22px}.end .wrap{padding-bottom:34px}}
 /* a small drawing before the address and the resume, and no lines under them */
 .ico{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.go .ico{margin-right:8px}
 .end .mail,.end .touch .mail,.end ul a.doc:not(.soc){display:flex;align-items:center;gap:9px;width:max-content;text-decoration:none}.end ul a.doc:not(.soc){gap:7px}.end .doc .ico{width:19px;height:19px}
 /* The last section and the footer share the space above Get in touch. */
-main .band:last-child{padding-bottom:clamp(36.4px,3.78vw,56px)}
-@media(min-width:761px){main .band:last-child{padding-bottom:clamp(30.8px,min(2.94vw,4.9svh),47.6px)}}
-@media(min-width:1001px){main .band:last-child{padding-bottom:clamp(22.4px,min(2.24vw,4.06svh),36.4px)}}
+main .band:last-child{padding-bottom:clamp(45.5px,4.725vw,70px)}
+@media(min-width:761px){main .band:last-child{padding-bottom:clamp(38.5px,min(3.675vw,6.125svh),59.5px)}}
+@media(min-width:1001px){main .band:last-child{padding-bottom:clamp(28px,min(2.8vw,5.075svh),45.5px)}}
 .end .touch ul a.mail{margin:0;padding:0}
 @media(max-width:600px){.end .mail span{display:none}.end .touch ul a.mail{width:44px;height:44px;justify-content:center;margin-inline:-11px}}
 .end .soc{display:flex;align-items:center;width:max-content;margin:0;gap:7px;text-decoration:none}
