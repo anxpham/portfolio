@@ -114,7 +114,7 @@ export class Flight {
   }
   rest(dt) { // seconds spent at the very top
     if (this.at >= .07) { if (this.rested) { this.rested = 0; this.hint(); } this.waited = 0; return; } if (this.at < .02) this.waited += dt;
-    if (this.waited > 1 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .5); this.hint(); this.clear(); }
+    if (this.waited > 1.5 && this.rested < 1) { this.rested = Math.min(1, this.rested + dt / .5); this.hint(); this.clear(); }
   }
   // how the chip lies on the first screen: just below the buttons, however tall the window is
   first(w = this.stick.clientWidth, h = this.stick.clientHeight) {
