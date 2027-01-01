@@ -268,7 +268,7 @@ void main(){                              // red, green: lines along x, wide and
 }`;
 const FS_PHOTO = `#version 300 es
 precision highp float;
-in vec3 vP; in vec2 vUV; uniform sampler2D uAttr, uSpec; uniform vec4 uCore; uniform vec3 uLamp, uLook, uSide[2], uPitch; /* um from one line to the next: wide and fine lines along x, lines along y */ uniform float uFade, uFlat, uBow; uniform float uSpan; out vec4 o; // uBow: how much of the rainbow is left, 1 from afar and less the closer you are
+in vec3 vP; in vec2 vUV; uniform sampler2D uAttr, uSpec; uniform vec4 uCore; uniform vec3 uLamp, uLook, uSide[2], uPitch; /* um from one line to the next: wide and fine lines along x, lines along y */ uniform float uFade, uFlat, uBow; uniform float uSpan, uFinish; out vec4 o; // uBow: how much of the rainbow is left, 1 from afar and less the closer you are
 vec3 split(float path){ return texture(uSpec, vec2(path / 3., .5)).rgb; }
 vec3 bend(vec4 m, vec2 s){                // the colours that fine lines throw, for the light of one lamp
   vec2 w = exp(-s.yx * s.yx); vec3 c = 4.0 * ((m.r * split(uPitch.x * abs(s.y)) + m.g * split(uPitch.y * abs(s.y))) * w.y + m.b * split(uPitch.z * abs(s.x)) * w.x); return mix(vec3(dot(c, vec3(.30, .55, .15))), c, .80 * uBow) * mix(.62, 1., uBow);
@@ -288,7 +288,9 @@ void main(){
   } else if (in_ > 0.) {
     vec4 m = texture(uAttr, (vP.xy - uCore.xy) / uSpan, -.7);
     vec2 look = normalize(uLook - vP).xy; vec3 rays = bend(m, s) + .85 * bend(m, normalize(uSide[0] - vP).xy + look) + .72 * bend(m, normalize(uSide[1] - vP).xy + look);
-    c = m.a * vec3(.90, .90, .89) * back * (.90 + .14 * mix(vec3(.5), film, uBow)) + rays;
+    c = m.a * vec3(.90, .90, .89) * back * (.90 + (.14 + .10 * uFinish) * mix(vec3(.5), film, uBow)) + rays;
+    // A faint angle-dependent passivation tint over the opening die, with no extra geometry or texture.
+    c += .012 * uFinish * (.4 + .6 * m.a) * film;
     c *= smoothstep(0., uSpan * .004, in_) * .35 + .65;
   } else {                                // the rim: bare silicon under glass, with two fine lines
     float d = -in_ / uSpan;
@@ -692,7 +694,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
     const gl = this.gl, { p, u } = this.prog.photo ??= this.build(VS_PLANE, this.o.lightsOver || this.o.analog ? FS_PHOTO : FS_REAL), S = Math.max(this.W, this.H), d = this.o.die || [0, 0, this.W, this.H];
     if (!this.spec) { this.spec = this.tex(512, 1, gl.RGBA8, gl.RGBA); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 512, 1, gl.RGBA, gl.UNSIGNED_BYTE, spectrum()); }
     gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform4f(u.uRect, ...d); gl.uniform1f(u.uPz, 0); gl.uniform4f(u.uCore, 0, 0, this.W, this.H); gl.uniform1f(u.uSpan, S);
-    gl.uniform1f(u.uFlat, this.o.analog ? 1 : 0); gl.uniform3f(u.uPitch, ...(this.o.pitch || [.68, .42, .46])); gl.uniform3f(u.uLamp, ...this.lamp); gl.uniform3f(u.uLook, ...this.eye); { const e = this.eye, t = .6 * S / Math.max(e[2], S * .3), X = this.W / 2 + (this.W / 2 - e[0]) * t, Y = this.H / 2 + (this.H / 2 - e[1]) * t; gl.uniform3fv(u.uSide, [X + S * .1, Y + S * 1.02, S * .6, X - S * 1.15, Y - S * .1, S * .6]); } gl.uniform1f(u.uFade, this.mix); gl.uniform1f(u.uBow, this.bow ?? 1);
+    gl.uniform1f(u.uFlat, this.o.analog ? 1 : 0); gl.uniform3f(u.uPitch, ...(this.o.pitch || [.68, .42, .46])); gl.uniform3f(u.uLamp, ...this.lamp); gl.uniform3f(u.uLook, ...this.eye); { const e = this.eye, t = .6 * S / Math.max(e[2], S * .3), X = this.W / 2 + (this.W / 2 - e[0]) * t, Y = this.H / 2 + (this.H / 2 - e[1]) * t; gl.uniform3fv(u.uSide, [X + S * .1, Y + S * 1.02, S * .6, X - S * 1.15, Y - S * .1, S * .6]); } gl.uniform1f(u.uFade, this.mix); gl.uniform1f(u.uBow, this.bow ?? 1); if (u.uFinish) gl.uniform1f(u.uFinish, this.o.photoFinish ?? 0);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shot); gl.uniform1i(u.uAttr, 2); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.spec); gl.uniform1i(u.uSpec, 3); gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(this.empty); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
@@ -804,7 +806,7 @@ void main(){ int L = int(vL + .5); float low = step(uZ[L].y, 1.2); // poly, diff
   thick() { const c = this.cut, m = c && Math.min(c[2] - c[0], c[3] - c[1]); return c ? m * (m < 6 ? .13 : .065) : this.o.slab ?? 0; }
   drawShadow(vp) {
     const gl = this.gl, { p, u } = this.prog.plane, d = this.cut || this.o.die || [0, 0, this.W, this.H], h = this.thick(), m = Math.max(d[2] - d[0], d[3] - d[1]) * .9; gl.useProgram(p); gl.uniformMatrix4fv(u.uVP, false, vp); this.setLight(u); gl.bindVertexArray(this.empty);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white); gl.uniform1i(u.uMap, 2); gl.uniform1i(u.uOver, 4); gl.uniform1f(u.uMapOn, 2); gl.uniform1f(u.uPlan, 0); gl.uniform1f(u.uFade, this.room * (1 - (this.cam.flat || 0))); gl.uniform4f(u.uDie, ...d); gl.uniform1f(u.uSoft, h * 1.25);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.map || this.white); gl.uniform1i(u.uMap, 2); gl.uniform1i(u.uOver, 4); gl.uniform1f(u.uMapOn, 2); gl.uniform1f(u.uPlan, 0); const finish = this.mix || 0, opacity = 1 - (1 - (this.o.shadowOpacity ?? 1)) * finish, softness = 1 + ((this.o.shadowSoftness ?? 1) - 1) * finish; gl.uniform1f(u.uFade, this.room * (1 - (this.cam.flat || 0)) * opacity); gl.uniform4f(u.uDie, ...d); gl.uniform1f(u.uSoft, h * 1.25 * softness);
     gl.uniform4f(u.uRect, d[0] - m, d[1] - m, d[2] + m, d[3] + m); gl.uniform1f(u.uPz, -h); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); gl.disable(gl.BLEND);
   }
   render() {

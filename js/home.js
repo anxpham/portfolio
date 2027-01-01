@@ -1,6 +1,6 @@
 // home.js: the flight on the front page, from the whole chip down to one transistor. Scrolling moves the camera.
-import { loadChip, hex, smooth } from './chip.js?v=192';
-import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=192';
+import { loadChip, hex, smooth } from './chip.js?v=193';
+import { makeView, spread, pace, flight, scaleBar, small, calm, PHOTO } from './viewer.js?v=193';
 import { Life, LifeOnChip } from './live.js?v=192';
 import { spark } from './spark.js?v=192';
 import { Edges, outline } from './edges.js?v=192';
@@ -51,7 +51,7 @@ export class Flight {
     const bar = this.root.querySelector('.load i');
     try {
       const [layout, places] = await Promise.all([loadChip('data/life.txt', n => { bar.style.width = Math.min(1, n / 2075068) * 60 + '%'; }), fetch('data/life.json').then(r => r.json())]);
-      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, gatesFrom: 200, lightsOver: true, onLost: () => this.still() });
+      const v = this.view = makeView(this.cv, layout, { slab: 44, silicon: '#4a4a4a', die: [-7, -7, layout.size[0] + 7, layout.size[1] + 7], budget: 7, gatesFrom: 200, lightsOver: true, photoFinish: 1, shadowOpacity: .70, shadowSoftness: 1.12, onLost: () => this.still() });
       this.life = new Life(places); this.life.load('Clear'); this.lights = new LifeOnChip(v, this.life); this.lights.up = 330; this.lights.night = true;
       const f = places.one, box = r => [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]], gate = [205.945, 574.155, .15, .65];
       this.edges = new Edges(this.stick, this.cv); this.cell = { loops: outline([...f.gates.map(q => q.slice(1)), f.flop]), z: 1.5, tall: 2.7, dim: .68 }; this.gate = { loops: [box(gate)], z: .285, tall: .095, dim: .24 }; // the 17 circuits of one cell, and the gate of one transistor
@@ -64,7 +64,9 @@ export class Flight {
   async paint(step) {
     const v = this.view, turn = this.turnNo = (this.turnNo || 0) + 1, off = () => turn !== this.turnNo; this.asleep = true;
     await spread(v.bakeMap(2048), p => step?.(p * .35)); if (off()) return; if (!small()) await spread(v.bakeMap(2048, null, [22, 363, 362.5]), p => step?.(.35 + p * .2)); if (off()) return;
-    await spread(v.bakeMap(2048, PHOTO), p => step?.(.55 + p * .45)); if (off()) return;
+    // Lower the reflectivity of the upper power straps for the opening photo only; keep their real geometry.
+    const openingPhoto = { ...PHOTO, met5: [.76, 0, 0, 0], via4: [.72, 0, 0, 0], met4: [.74, 0, 0, .12] };
+    await spread(v.bakeMap(2048, openingPhoto), p => step?.(.55 + p * .45)); if (off()) return;
     v.drop(203, 579, 260); // the zoom only ever goes to the chosen cell
     this.follow(); this.k = this.goal; this.update(0); for (let n = 0; n < 240 && v.render(); n++) { await new Promise(requestAnimationFrame); if (off()) return; } // finish the first picture before showing it
     this.asleep = false; this.dirty = true; this.root.classList.add('ready', 'met');

@@ -62,7 +62,7 @@ button,input,select{font:inherit;color:inherit}
 .story .wrap{width:min(var(--wide),100% - 2*var(--side))}
 /* the name, a few words and the buttons, one under the other in the middle. The name is in the letters of the AP icon */
 .hero .wrap{text-align:center;padding-block:clamp(96px,18.2svh,278px) 48px}
-.hero h1{font:500 clamp(56px,min(5vw,10.5svh),108px)/.8 Name,var(--title);letter-spacing:-.022em;white-space:nowrap}
+.hero h1{font:500 clamp(60px,min(5.4vw,11.3svh),116px)/.8 Name,var(--title);letter-spacing:-.022em;white-space:nowrap}
 .hero .lead{font-size:clamp(16px,1.07vw,18.5px);line-height:1.55;margin:clamp(18px,3.7svh,42px) auto 0;max-width:76ch;color:var(--soft);text-wrap:balance}/* three lines of nearly the same length: the block is as wide as the longest one, so both sides are even and the gaps stay small. Phones stay centered */@media(min-width:760px){.hero .lead{max-width:41em;text-align:justify;text-align-last:justify}}
 .go{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:clamp(16px,2.9svh,30px);align-items:center;justify-content:center;max-width:none}
 /* LinkedIn, Instagram and Facebook: 24 px to look at, 44 px to press. Each in its own color under the mouse */
@@ -315,7 +315,7 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
 
   body{font-size:16.5px}.top .opt{display:none}:root{--bar:54px}.top .wrap{gap:18px}
   .hero .wrap{padding-block:clamp(96px,17svh,150px) 30px}
-  .hero h1{font-size:clamp(52px,15.4vw,92px)}.hero .lead{margin-top:clamp(22px,4svh,34px);font-size:16.5px}.go{margin-top:20px}.go{gap:8px}.go .btn{min-height:44px;padding:0 12px;font-size:15px}
+  .hero h1{font-size:clamp(56px,16.3vw,98px)}.hero .lead{margin-top:clamp(22px,4svh,34px);font-size:16.5px}.go{margin-top:20px}.go{gap:8px}.go .btn{min-height:44px;padding:0 12px;font-size:15px}
     .mark{font-size:13.5px;margin-left:24px}.mark::before{width:24px}.mark::after{left:-29px}.mark.left{margin-left:-24px}.mark.left::after{right:-29px}.jump{bottom:18px;min-height:48px;padding:0 13px;font-size:15px}
   .work{grid-template-columns:1fr}.shot{display:none}.facts{display:block;padding-top:0;border-top:0}.facts div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:9px 0;border-top:1px solid var(--line)}.facts dt{margin:0}.facts dd{text-wrap:pretty}.page [id]{scroll-margin-top:calc(var(--bar) + 58px)}.checks td:first-child,.checks td:nth-child(2){width:auto}.rows>div{grid-template-columns:1fr;gap:4px}
   .viewer .tags .side{display:none}
@@ -719,3 +719,13 @@ html.rush.long.up::view-transition-old(root){animation-name:long-down}html.rush.
 html.rush.long::view-transition-group(reel-a){top:-1px;width:100%;height:calc(125% + 2px);transform:none;animation:a-up var(--run)}html.rush.long.up::view-transition-group(reel-a){animation-name:a-down}html.rush.long::view-transition-old(reel-a){display:none}html.rush.long::view-transition-new(reel-a){width:100%;height:100%;animation:none;opacity:1;mix-blend-mode:normal}
 html.rush.long::view-transition-group(reel-b){top:-1px;width:100%;height:calc(125% + 2px);transform:none;animation:b-up var(--run)}html.rush.long.up::view-transition-group(reel-b){animation-name:b-down}html.rush.long::view-transition-old(reel-b){display:none}html.rush.long::view-transition-new(reel-b){width:100%;height:100%;animation:none;opacity:1;mix-blend-mode:normal}
 html.rush.long.up::view-transition-old(bar),html.rush.long.up::view-transition-new(bar){animation-delay:.8s}
+
+/* Homepage social links: larger glyphs, no permanent button chrome, a soft lift on hover. */
+.hero .go .soc{border-radius:50%;flex-shrink:0}
+.hero .go .soc svg{width:27px;height:27px;stroke-width:1.65;transition:transform .2s cubic-bezier(.2,.7,.3,1)}
+.hero .go .soc.gh{--c:var(--ink)}
+@media(hover:hover){.hero .go .soc:hover svg{transform:translateY(-2px) scale(1.08)}}
+.hero .go .soc:focus-visible svg{transform:translateY(-2px) scale(1.08)}
+.hero .go .soc:active svg{transform:scale(.92);transition-duration:80ms}
+@media(prefers-reduced-motion:reduce){.hero .go .soc svg{transform:none!important}}
+@media(max-width:360px){.hero .go::after{content:"";flex-basis:100%;order:1;margin-top:-6px}.hero .go .soc{order:2;margin-inline:0}}
