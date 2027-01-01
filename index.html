@@ -29,8 +29,8 @@
 <link rel="expect" href="#main" blocking="render">
 <script>/* the look of the scrollbar, known from the page before */try{if(sessionStorage.bar)document.documentElement.classList.add("pcbar")}catch{}/* The browser takes a picture of a page before it opens the next one. The top bar is part of that picture, or it would lose its blur in it. A fade that is cut short is fine */for(const k of["pageswap","pagereveal"])addEventListener(k,e=>{const t=e.viewTransition;document.documentElement.classList.toggle("going",k==="pageswap");if(t)for(const q of["ready","finished"])t[q].catch(()=>{})})</script>
 <noscript><style>[hidden]{display:block!important}.stick{display:block}.stick>*:not(.still){display:none!important}[data-view],[data-demo]{display:none}</style></noscript>
-<script type="module" src="js/app.js?v=212"></script>
-<link rel="modulepreload" href="js/home.js?v=202">
+<script type="module" src="js/app.js?v=213"></script>
+<link rel="modulepreload" href="js/home.js?v=203">
 <link rel="modulepreload" href="js/chip.js?v=193">
 <link rel="modulepreload" href="js/viewer.js?v=193">
 <link rel="modulepreload" href="js/models.js?v=192">
